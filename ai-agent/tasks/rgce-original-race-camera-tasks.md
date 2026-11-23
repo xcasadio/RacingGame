@@ -201,7 +201,7 @@ Relevé en lecture seule par sept lecteurs indépendants (deux séries), faits d
 
 ## Phase 2 — La poursuite de l'original
 
-### 🚧 T2.1 — La poursuite normale (E4)
+### ✅ T2.1 — La poursuite normale (E4)
 
 - Objectif : `ChaseCameraRigComponent` suit la poursuite de l'original en course.
 - Fichiers : `RacingGame.Gameplay/Components/ChaseCameraRigComponent.cs`, `RaceWorldTemplates.cs` si une propriété sérialisée change (mondes recuits alors), ce plan.
@@ -209,7 +209,16 @@ Relevé en lecture seule par sept lecteurs indépendants (deux séries), faits d
 - Validation : build à 0 ; contrôles de l'outil à 0 ; capture de poursuite (vues `chase-*`) : **pour chaque piste et chaque vue, distance des yeux ≤ 5 mm, angles entre avants et entre hauts ≤ 1 mrad** par rapport à `views.json` de T0.1 ; deux passes identiques.
 - Commit : `feat(racing-casa): follow the car with the chase camera of the original`
 
-### ⏳ T2.2 — La descente de départ sur 3 s (E4)
+> Validation (2026-11-23), sorties dans `artifacts/original-race-camera/t21/`, `t21-chase-{a,b,legacy}/`, `t21-measure/report.md` :
+> - **Écart au déroulé** : `ChaseCameraRigComponent.cs` est réécrit d'un bloc, poursuite normale, descente (T2.2) et orbite de fin (T2.3) ensemble ; ce commit les porte toutes les trois, T2.2 et T2.3 ne portent que leurs contrôles. L'ancienne poursuite (distances, zoom, lissages, orbite de 15 m) disparaît ; ses propriétés publiques n'étaient pas sérialisées : `--worlds` écrit 0 fichier.
+> - Poursuite : point visé `racine + haut · 2`, vecteur de visée lissé à `60 · ln(1/0,9)` par seconde (P3) vers `haut · 0,8 − avant · d / 1,125`, haut de la racine non lissé, `d` de l'original avec la vitesse signée (P4), distance de vue de l'original (PageUp/PageDown, X/Y à 2 par seconde, molette `delta / 500` par `InputComponent.MouseManager.WheelDelta`, bornes 0,4 à 1,8 après le compte à rebours, minimum seul pendant ; P5). La caméra libre de débogage est inchangée et la poursuite se recale sans lissage à son relâchement (P8).
+> - **Précision de la capture** : la première passe montrait 0,05 à 0,07 mrad d'écart sur la voiture posée, que le bras de 123 m de la descente portait à 9 mm ; la cause était le passage des directions comme différence de deux points convertis, à 1000 m de l'origine. `ReferenceTrackSpace` gagne `DirectionToRaceWorld` et `DirectionToLegacy` (conversion de vecteur), que le validateur de T0.2 utilise désormais.
+> - Builds du jeu et de l'outil à 0 erreur ; contrôles de l'outil à 0.
+> - **Porte numérique, vues de poursuite (12)** : œil à **3,2 mm au plus** de celui de l'original (0,4 mm hors `Advanced-chase-sector-50`), avants et hauts à **0,16 mrad au plus**. Les 3,2 mm viennent de l'original : là, la direction de sa voiture a une longueur de 0,99917, car son repère n'est pas orthonormé (O5) ; sur le repère orthonormé, l'œil du portage est celui de la formule à 0,1 mm sur les 18 vues.
+> - Deux passes `linear` identiques à l'octet ; une passe `legacy`. Écart d'image moyen des vues de poursuite : **22,9** (`nopost`) contre 53,6 en T0.2 et 57,6 en T1.1.
+> - **E4 tenu pour la poursuite normale.**
+
+### 🚧 T2.2 — La descente de départ sur 3 s (E4)
 
 - Objectif : la descente de l'original pendant le compte à rebours du portage (D2, P6).
 - Fichiers : `ChaseCameraRigComponent.cs`, ce plan.

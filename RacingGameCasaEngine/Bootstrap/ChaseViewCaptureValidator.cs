@@ -361,15 +361,15 @@ internal sealed class ChaseViewCaptureValidator
         return true;
     }
 
-    // A direction of the original's coordinates in the race world, and back, as the track space converts points.
+    // A direction of the original's coordinates in the race world, and back, converted as vectors.
     private Vector3 RaceDirection(Vector3 legacyDirection)
     {
-        return Vector3.Normalize(_trackSpace!.ToRaceWorld(legacyDirection) - _trackSpace.ToRaceWorld(Vector3.Zero));
+        return _trackSpace!.DirectionToRaceWorld(legacyDirection);
     }
 
     private Vector3 LegacyDirection(Vector3 worldDirection)
     {
-        return Vector3.Normalize(_trackSpace!.ToLegacy(worldDirection) - _trackSpace.ToLegacy(Vector3.Zero));
+        return _trackSpace!.DirectionToLegacy(worldDirection);
     }
 
     private void RemoveCourseDebugLines()

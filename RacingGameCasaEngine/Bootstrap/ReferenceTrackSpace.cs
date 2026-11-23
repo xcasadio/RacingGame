@@ -63,6 +63,21 @@ internal sealed class ReferenceTrackSpace
     }
 
     /// <summary>
+    /// A direction of the original's coordinates in the race world, normalized. Converted as a vector, not as the difference of
+    /// two converted points: far from the origin that difference loses the precision of a float.
+    /// </summary>
+    public Vector3 DirectionToRaceWorld(Vector3 legacyDirection)
+    {
+        return Vector3.Normalize(Vector3.TransformNormal(RaceTrackSpace.ConvertLegacyVector(legacyDirection), RoadWorld));
+    }
+
+    /// <summary>A direction of the race world in the original's coordinates, normalized: the inverse of <see cref="DirectionToRaceWorld"/>.</summary>
+    public Vector3 DirectionToLegacy(Vector3 worldDirection)
+    {
+        return Vector3.Normalize(ConvertRuntimeToLegacyVector(Vector3.TransformNormal(worldDirection, _roadWorldInverse)));
+    }
+
+    /// <summary>
     /// A transform placed by <see cref="RaceTrackSpace.ConvertLegacyTransform"/> (relative to the track origin, as the layout
     /// gives them), in the original's coordinates: the inverse of that conversion.
     /// </summary>

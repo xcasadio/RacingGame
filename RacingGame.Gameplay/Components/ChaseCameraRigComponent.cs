@@ -1,73 +1,71 @@
 using CasaEngine.Framework.Gameplay;
 using Microsoft.Xna.Framework;
-using RacingGame.Gameplay.Entities;
 using RacingGame.Gameplay.GameFramework;
 using RacingGame.Gameplay.Race;
 
 namespace RacingGame.Gameplay.Components;
 
+/// <summary>
+/// The race camera of the original game (RacingGameOriginal/Core/GameLogic/CarPhysics.cs:1164-1214, ChaseCamera.cs:232-268 and
+/// 410-453, Player.cs:108-118; ADR-0047). The camera looks at the point 2 m above the car along the car's up and keeps the car's
+/// up; its eye is that point plus a look vector that moves towards its target by a tenth per frame at 60 frames per second.
+/// <list type="bullet">
+/// <item>During the race the target puts the eye d / 1.125 behind the car and 0.8 m above the point it looks at, with
+/// d = (4.25 + 9.75 · speed / top speed) · view distance.</item>
+/// <item>During the start countdown it replays the original's descent: the countdown of 3 s stands for the original's 5000 ms;
+/// while more than 1500 of those ms remain, the eye comes down from about 80 m above and 100 m behind the car, posed without
+/// smoothing while 3000 ms or more remain.</item>
+/// <item>At the finish the eye turns around the car at 30 m, 20 m above it, one turn in 2593 · 2π ms, looking at the car.</item>
+/// </list>
+/// The view distance (1 at the start, 0.4 to 1.8) changes with PageUp / PageDown, the X / Y buttons of the pad and the mouse
+/// wheel, as in the original. The collision shake and the collision zoom of the original are not reproduced.
+/// </summary>
 public sealed class ChaseCameraRigComponent : EntityComponent
 {
-    private Vector3 _smoothedPosition;
-    private Vector3 _smoothedForward = Vector3.Forward;
-    private Vector3 _smoothedUp = Vector3.Up;
-    private float _smoothedZoomFactor = 1.0f;
-    private float _targetZoomFactor = 1.0f;
-    private float _finishOrbitAngle;
+    /// <summary>CarPhysics.CarHeight: the camera looks at this height above the car, along its up.</summary>
+    private const float LookAtHeight = 2.0f;
+
+    private const float BaseDistance = 4.25f;
+    private const float DistanceBySpeed = 9.75f;
+    private const float ChaseDistanceDivisor = 1.125f;
+    private const float ChaseLowering = 0.8f;
+
+    /// <summary>BasePlayer.StartGameZoomTimeMilliseconds and StartGameZoomedInTime, and the thresholds of the descent.</summary>
+    private const float DescentMilliseconds = 5000f;
+    private const float ZoomedInMilliseconds = 3000f;
+    private const float DescentEndMilliseconds = 1500f;
+    private const float DescentForward = 250f;
+    private const float DescentDown = 200f;
+    private const float DescentLowering = 0.6f;
+
+    /// <summary>
+    /// The original moves its look vector by a tenth of the remaining distance per frame (ChaseCamera.cs:418-420). This is the
+    /// same rate per second at 60 frames per second: 60 · ln(1 / 0.9).
+    /// </summary>
+    private static readonly float LookVectorSmoothing = 60f * MathF.Log(1f / 0.9f);
+
+    private const float MinViewDistance = 0.4f;
+    private const float MaxViewDistance = 1.8f;
+    private const float ViewDistanceKeyRate = 2.0f;
+    private const float ViewDistanceWheelDivisor = 500f;
+
+    /// <summary>Player.cs:115-117, converted to the race world by (x, z, -y): the offset above the car and the orbit.</summary>
+    private static readonly Vector3 FinishOrbitOffset = new(0f, 20f, 5f);
+    private const float FinishOrbitRadius = 30f;
+    private const float FinishOrbitMillisecondsPerRadian = 2593f;
+
+    private Vector3 _lookVector;
     private bool _hasInitializedPosition;
-    private bool _hasInitializedOrientation;
     private bool _wasDebugCameraEnabled;
+    private float _viewDistance = 1f;
+    private float _finishSeconds;
 
-    public float FollowDistance { get; set; } = 8.5f;
-
-    public float FollowHeight { get; set; } = 3.2f;
-
-    public float LookAheadDistance { get; set; } = 9f;
-
-    public float DynamicDistanceBySpeed { get; set; } = 6.0f;
-
-    public float DynamicHeightBySpeed { get; set; } = 1.1f;
-
-    public float DynamicLookAheadBySpeed { get; set; } = 6.5f;
-
-    public float PositionSmoothing { get; set; } = 6f;
-
-    public float OrientationSmoothing { get; set; } = 7.5f;
-
-    public float ZoomSmoothing { get; set; } = 7.0f;
-
-    public float ZoomChangeRate { get; set; } = 1.2f;
-
-    public float MinZoomFactor { get; set; } = 0.55f;
-
-    public float MaxZoomFactor { get; set; } = 1.85f;
-
-    public float FinishOrbitDistance { get; set; } = 15.0f;
-
-    public float FinishOrbitHeight { get; set; } = 5.5f;
-
-    public float FinishOrbitSpeedRadiansPerSecond { get; set; } = MathHelper.TwoPi / 4.25f;
+    /// <summary>The view distance of the original (CarPhysics.viewDistance): 1 at the start, 0.4 to 1.8 after the countdown.</summary>
+    public float ViewDistance => _viewDistance;
 
     public override EntityComponent Clone()
     {
-        return new ChaseCameraRigComponent
-        {
-            FollowDistance = FollowDistance,
-            FollowHeight = FollowHeight,
-            LookAheadDistance = LookAheadDistance,
-            DynamicDistanceBySpeed = DynamicDistanceBySpeed,
-            DynamicHeightBySpeed = DynamicHeightBySpeed,
-            DynamicLookAheadBySpeed = DynamicLookAheadBySpeed,
-            PositionSmoothing = PositionSmoothing,
-            OrientationSmoothing = OrientationSmoothing,
-            ZoomSmoothing = ZoomSmoothing,
-            ZoomChangeRate = ZoomChangeRate,
-            MinZoomFactor = MinZoomFactor,
-            MaxZoomFactor = MaxZoomFactor,
-            FinishOrbitDistance = FinishOrbitDistance,
-            FinishOrbitHeight = FinishOrbitHeight,
-            FinishOrbitSpeedRadiansPerSecond = FinishOrbitSpeedRadiansPerSecond,
-        };
+        return new ChaseCameraRigComponent();
     }
 
     public override void Update(float elapsedTime)
@@ -82,8 +80,7 @@ public sealed class ChaseCameraRigComponent : EntityComponent
             return;
         }
 
-        bool debugCameraEnabled = game.RaceSession.IsDebugCameraEnabled;
-        if (debugCameraEnabled)
+        if (game.RaceSession.IsDebugCameraEnabled)
         {
             _wasDebugCameraEnabled = true;
             return;
@@ -91,8 +88,8 @@ public sealed class ChaseCameraRigComponent : EntityComponent
 
         if (_wasDebugCameraEnabled)
         {
+            // Back from the free camera: the next pose is applied without smoothing.
             _hasInitializedPosition = false;
-            _hasInitializedOrientation = false;
             _wasDebugCameraEnabled = false;
         }
 
@@ -105,152 +102,110 @@ public sealed class ChaseCameraRigComponent : EntityComponent
             return;
         }
 
-        UpdateZoom(game, session.PlayerController, elapsedTime, gameMode?.IsRaceFinished == true);
-
-        Vector3 anchor = car.GetChaseCameraFocusPosition();
-        Vector3 targetForward = NormalizeOrFallback(car.GetMovementForward(), car.GetVisualForward(), Vector3.Forward);
-        Vector3 targetUp = NormalizeOrFallback(car.RootComponent.Up, Vector3.Up);
-        UpdateSmoothedOrientation(targetForward, targetUp, elapsedTime);
+        Vector3 carPosition = car.RootComponent.Position;
+        Vector3 carUp = car.RootComponent.Up;
+        Vector3 carDirection = car.RootComponent.Forward;
 
         if (gameMode?.IsRaceFinished == true)
         {
-            UpdateFinishOrbit(camera, anchor, elapsedTime, gameMode.PinScreenAnimations);
+            UpdateFinishOrbit(camera, carPosition, carUp, elapsedTime, gameMode.PinScreenAnimations);
             return;
         }
 
-        UpdateFollowCamera(camera, anchor, carState, elapsedTime);
-    }
+        _finishSeconds = 0f;
 
-    private void UpdateFollowCamera(PerspectiveCameraComponent camera, Vector3 anchor, RaceCarStateComponent carState, float elapsedTime)
-    {
-        float speedRatio = carState.TargetTopSpeedMph <= 0.01f
-            ? 0f
-            : Math.Clamp(carState.CurrentSpeedMph / carState.TargetTopSpeedMph, 0f, 1f);
-        float desiredDistance = (FollowDistance + DynamicDistanceBySpeed * speedRatio) * _smoothedZoomFactor;
-        float desiredHeight = FollowHeight + DynamicHeightBySpeed * speedRatio + (_smoothedZoomFactor - 1f) * 1.35f;
-        float desiredLookAhead = LookAheadDistance + DynamicLookAheadBySpeed * speedRatio;
-        Vector3 desiredPosition = anchor - _smoothedForward * desiredDistance + _smoothedUp * desiredHeight;
-        Vector3 lookTarget = anchor + _smoothedForward * desiredLookAhead + _smoothedUp * 0.45f;
-        ApplyCameraPose(camera, desiredPosition, lookTarget, elapsedTime);
-    }
+        // The original's descent time: its 5000 ms are the 3 s of the game's countdown.
+        float countdownSeconds = gameMode?.CountdownSecondsRemaining ?? 0f;
+        float zoomInTime = DescentMilliseconds * countdownSeconds / RaceGameMode.CountdownStartSeconds;
+        float elapsedZoomTime = DescentMilliseconds * elapsedTime / RaceGameMode.CountdownStartSeconds;
 
-    private void UpdateFinishOrbit(PerspectiveCameraComponent camera, Vector3 anchor, float elapsedTime, bool isPinned)
-    {
-        // Under the UI capture the orbit stays behind the car and the pose is applied at once: the captured frame may show
-        // an earlier update than the current one, and the image must not depend on which (ADR-0009).
-        if (isPinned)
+        UpdateViewDistance(game, session.PlayerController, elapsedTime, zoomInTime);
+
+        float speedRatio = carState.TargetTopSpeedMph <= 0.01f ? 0f : carState.CurrentSpeedMph / carState.TargetTopSpeedMph;
+        float distance = (BaseDistance + DistanceBySpeed * speedRatio) * _viewDistance;
+        Vector3 lookAt = carPosition + carUp * LookAtHeight;
+
+        // The look vector of the original is LookAtPos minus the position its CarPhysics asks for (ChaseCamera.cs:239, 266),
+        // and the eye is LookAtPos plus that vector (ChaseCamera.cs:423): the eye ends up behind the car.
+        Vector3 targetLookVector;
+        bool snap;
+        if (zoomInTime > DescentEndMilliseconds)
         {
-            _finishOrbitAngle = 0f;
+            float descent = MathF.Max(zoomInTime - ZoomedInMilliseconds, 0f) / DescentMilliseconds;
+            Vector3 asked = carPosition + carUp * LookAtHeight
+                + carDirection * (distance + descent * DescentForward)
+                - carUp * (DescentLowering + descent * DescentDown);
+            targetLookVector = lookAt - asked;
+            snap = zoomInTime - elapsedZoomTime >= ZoomedInMilliseconds;
         }
         else
         {
-            _finishOrbitAngle += FinishOrbitSpeedRadiansPerSecond * elapsedTime;
-            if (_finishOrbitAngle > MathHelper.TwoPi)
-            {
-                _finishOrbitAngle -= MathHelper.TwoPi;
-            }
+            Vector3 asked = carPosition + carUp * LookAtHeight
+                + carDirection * (distance / ChaseDistanceDivisor)
+                - carUp * ChaseLowering;
+            targetLookVector = lookAt - asked;
+            snap = false;
         }
 
-        float orbitDistance = Math.Max(FinishOrbitDistance, FollowDistance * _smoothedZoomFactor + DynamicDistanceBySpeed * 0.75f);
-        Vector3 baseOffset = -_smoothedForward * orbitDistance;
-        Matrix orbitRotation = Matrix.CreateFromAxisAngle(_smoothedUp, _finishOrbitAngle);
-        Vector3 orbitOffset = Vector3.TransformNormal(baseOffset, orbitRotation);
-        Vector3 desiredPosition = anchor + orbitOffset + _smoothedUp * FinishOrbitHeight;
-        Vector3 lookTarget = anchor + _smoothedUp * 0.9f;
-        ApplyCameraPose(camera, desiredPosition, lookTarget, elapsedTime, isPinned);
-    }
-
-    private void UpdateZoom(IRaceGameHost game, RacingPlayerController? playerController, float elapsedTime, bool isRaceFinished)
-    {
-        if (isRaceFinished)
+        if (!_hasInitializedPosition || snap)
         {
-            return;
-        }
-
-        float zoomInput = 0f;
-        if (game.InputComponent.KeyboardManager.IsKeyPressed(Microsoft.Xna.Framework.Input.Keys.PageUp))
-        {
-            zoomInput -= 1f;
-        }
-
-        if (game.InputComponent.KeyboardManager.IsKeyPressed(Microsoft.Xna.Framework.Input.Keys.PageDown))
-        {
-            zoomInput += 1f;
-        }
-
-        CasaEngine.Engine.Input.GamePad? gamePad = TryGetPlayerGamePad(game, playerController);
-        if (gamePad?.IsConnected == true)
-        {
-            if (gamePad.XPressed)
-            {
-                zoomInput -= 1f;
-            }
-
-            if (gamePad.YPressed)
-            {
-                zoomInput += 1f;
-            }
-        }
-
-        if (zoomInput != 0f)
-        {
-            _targetZoomFactor = Math.Clamp(_targetZoomFactor + zoomInput * ZoomChangeRate * elapsedTime, MinZoomFactor, MaxZoomFactor);
-        }
-
-        if (!_hasInitializedOrientation)
-        {
-            _smoothedZoomFactor = _targetZoomFactor;
-            return;
-        }
-
-        float blend = 1f - MathF.Exp(-ZoomSmoothing * elapsedTime);
-        _smoothedZoomFactor = MathHelper.Lerp(_smoothedZoomFactor, _targetZoomFactor, blend);
-    }
-
-    private void UpdateSmoothedOrientation(Vector3 forward, Vector3 up, float elapsedTime)
-    {
-        if (!_hasInitializedOrientation)
-        {
-            _smoothedForward = forward;
-            _smoothedUp = up;
-            _hasInitializedOrientation = true;
-            return;
-        }
-
-        float blend = 1f - MathF.Exp(-OrientationSmoothing * elapsedTime);
-        _smoothedForward = NormalizeOrFallback(Vector3.Lerp(_smoothedForward, forward, blend), forward, Vector3.Forward);
-        _smoothedUp = NormalizeOrFallback(Vector3.Lerp(_smoothedUp, up, blend), up, Vector3.Up);
-
-        Vector3 right = NormalizeOrFallback(Vector3.Cross(_smoothedUp, _smoothedForward), Vector3.Right);
-        _smoothedForward = NormalizeOrFallback(Vector3.Cross(right, _smoothedUp), _smoothedForward, Vector3.Forward);
-        _smoothedUp = NormalizeOrFallback(Vector3.Cross(_smoothedForward, right), _smoothedUp, Vector3.Up);
-    }
-
-    private void ApplyCameraPose(PerspectiveCameraComponent camera, Vector3 desiredPosition, Vector3 lookTarget, float elapsedTime, bool snapToPose = false)
-    {
-        if (!_hasInitializedPosition || snapToPose)
-        {
-            _smoothedPosition = desiredPosition;
+            _lookVector = targetLookVector;
             _hasInitializedPosition = true;
         }
         else
         {
-            float blend = 1f - MathF.Exp(-PositionSmoothing * elapsedTime);
-            _smoothedPosition = Vector3.Lerp(_smoothedPosition, desiredPosition, blend);
+            float blend = 1f - MathF.Exp(-LookVectorSmoothing * elapsedTime);
+            _lookVector = Vector3.Lerp(_lookVector, targetLookVector, blend);
         }
 
-        // The camera is posed by its transform (it has no parent): it looks along the orientation's forward, at
-        // lookTarget, with the smoothed up.
-        camera.LocalPosition = _smoothedPosition;
-        camera.LocalOrientation = CreateCameraOrientation(lookTarget - _smoothedPosition, _smoothedUp);
+        ApplyCameraPose(camera, lookAt + _lookVector, lookAt, carUp);
     }
 
-    private static Quaternion CreateCameraOrientation(Vector3 forward, Vector3 up)
+    private void UpdateFinishOrbit(PerspectiveCameraComponent camera, Vector3 carPosition, Vector3 carUp, float elapsedTime, bool isPinned)
     {
-        Vector3 normalizedForward = NormalizeOrFallback(forward, Vector3.Forward);
-        Vector3 normalizedUp = NormalizeOrFallback(up, Vector3.Up);
-        Matrix orientation = Matrix.CreateWorld(Vector3.Zero, normalizedForward, normalizedUp);
-        return Quaternion.CreateFromRotationMatrix(orientation);
+        // The original turns with the clock of the game (Player.cs:116): here the angle starts at 0 at the finish. Under the UI
+        // capture it stays 0, so that two runs give the same race-finished image (ADR-0009).
+        _finishSeconds = isPinned ? 0f : _finishSeconds + elapsedTime;
+        float angle = _finishSeconds * 1000f / FinishOrbitMillisecondsPerRadian;
+        Vector3 eye = carPosition + FinishOrbitOffset + Vector3.Transform(new Vector3(FinishOrbitRadius, 0f, 0f), Matrix.CreateRotationY(angle));
+        _hasInitializedPosition = false;
+        ApplyCameraPose(camera, eye, carPosition, carUp);
+    }
+
+    private void UpdateViewDistance(IRaceGameHost game, RacingPlayerController? playerController, float elapsedTime, float zoomInTime)
+    {
+        // CarPhysics.cs:620-635: the keys and the pad change the distance by 2 per second, the wheel by its delta / 500; the
+        // range applies once the countdown is over, before it only the minimum.
+        float moveFactor = Math.Clamp(elapsedTime, 0.001f, 0.5f);
+        CasaEngine.Engine.Input.GamePad? gamePad = TryGetPlayerGamePad(game, playerController);
+        bool padConnected = gamePad?.IsConnected == true;
+        if (game.InputComponent.KeyboardManager.IsKeyPressed(Microsoft.Xna.Framework.Input.Keys.PageUp) || (padConnected && gamePad!.XPressed))
+        {
+            _viewDistance -= moveFactor * ViewDistanceKeyRate;
+        }
+
+        if (game.InputComponent.KeyboardManager.IsKeyPressed(Microsoft.Xna.Framework.Input.Keys.PageDown) || (padConnected && gamePad!.YPressed))
+        {
+            _viewDistance += moveFactor * ViewDistanceKeyRate;
+        }
+
+        int wheelDelta = game.InputComponent.MouseManager.WheelDelta;
+        if (wheelDelta != 0)
+        {
+            _viewDistance -= wheelDelta / ViewDistanceWheelDivisor;
+        }
+
+        _viewDistance = zoomInTime <= 0f
+            ? Math.Clamp(_viewDistance, MinViewDistance, MaxViewDistance)
+            : Math.Max(_viewDistance, MinViewDistance);
+    }
+
+    private static void ApplyCameraPose(PerspectiveCameraComponent camera, Vector3 eye, Vector3 lookAt, Vector3 up)
+    {
+        // The camera is posed by its transform (it has no parent): it looks at lookAt with the given up, as
+        // Matrix.CreateLookAt(eye, lookAt, up) does in the original.
+        camera.LocalPosition = eye;
+        camera.LocalOrientation = Quaternion.CreateFromRotationMatrix(Matrix.CreateWorld(Vector3.Zero, Vector3.Normalize(lookAt - eye), up));
     }
 
     private static CasaEngine.Engine.Input.GamePad? TryGetPlayerGamePad(IRaceGameHost game, RacingPlayerController? playerController)
@@ -261,31 +216,5 @@ public sealed class ChaseCameraRigComponent : EntityComponent
         }
 
         return game.InputComponent.GamePadManager.GetGamePad(localPlayer.ControllerId);
-    }
-
-    private static Vector3 NormalizeOrFallback(Vector3 value, Vector3 fallback)
-    {
-        if (value.LengthSquared() < 0.001f)
-        {
-            value = fallback;
-        }
-
-        if (value.LengthSquared() < 0.001f)
-        {
-            return Vector3.Forward;
-        }
-
-        value.Normalize();
-        return value;
-    }
-
-    private static Vector3 NormalizeOrFallback(Vector3 value, Vector3 fallback, Vector3 finalFallback)
-    {
-        if (value.LengthSquared() < 0.001f)
-        {
-            value = fallback;
-        }
-
-        return NormalizeOrFallback(value, finalFallback);
     }
 }
