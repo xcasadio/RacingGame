@@ -275,6 +275,9 @@ internal static class RaceWorldTemplates
         colorPipeline.AntiAliasing = AntiAliasingMode.Fxaa;
     }
 
+    private const float OriginalNearPlane = 0.5f;
+    private const float OriginalFarPlane = 1750f;
+
     private static Entity CreateCameraEntity(bool enableChaseCamera)
     {
         var cameraEntity = new Entity
@@ -283,7 +286,17 @@ internal static class RaceWorldTemplates
         };
         cameraEntity.ApplyExplicitPolicies(EntityPolicySet.DynamicDefault);
 
-        var cameraComponent = new PerspectiveCameraComponent { Name = nameof(PerspectiveCameraComponent) };
+        // The projection of the original (RacingGameOriginal/Core/Graphics/BaseGame.cs:46-48): a vertical field of view of pi/2,
+        // the near plane 0.5 and the far plane 1750. On a camera that is not in a world yet the depth range is 0 and 0, and the
+        // near plane is clamped below the far plane: the far plane is set first. The engine keeps this valid range when the
+        // camera joins its world (engine ADR-0153).
+        var cameraComponent = new PerspectiveCameraComponent
+        {
+            Name = nameof(PerspectiveCameraComponent),
+            FieldOfView = MathHelper.PiOver2,
+        };
+        cameraComponent.FarPlane = OriginalFarPlane;
+        cameraComponent.NearPlane = OriginalNearPlane;
         cameraComponent.SetPositionAndTarget(new Vector3(0f, 6f, -18f), Vector3.Zero);
         cameraEntity.RootComponent = cameraComponent;
 

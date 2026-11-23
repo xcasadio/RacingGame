@@ -181,7 +181,7 @@ Relevé en lecture seule par sept lecteurs indépendants (deux séries), faits d
 
 ## Phase 1 — Champ et plans
 
-### 🚧 T1.1 — π/2, 0,5 et 1750 (E3)
+### ✅ T1.1 — π/2, 0,5 et 1750 (E3)
 
 - Objectif : la caméra de course a la projection de l'original.
 - Fichiers : `RacingGame.Gameplay/Race/RaceWorldTemplates.cs` (P2), les quatre mondes recuits, `Content/AssetInfos.json` s'il change, ce plan.
@@ -189,11 +189,19 @@ Relevé en lecture seule par sept lecteurs indépendants (deux séries), faits d
 - Validation : contrôles de l'outil à 0 ; `r3_check.py t11` `PASS` ; écart de pose et d'image de la poursuite mesuré (attendu : seul le cadrage change, la pose reste celle de la poursuite actuelle) ; images `audit` et écrans de course mesurés contre `r5/ref` (R4), sans adoption, et leurs passes `-a` et `-b` comparées.
 - Commit : `feat(racing-casa): give the race camera the projection of the original`
 
+> Validation (2026-11-23), sorties dans `artifacts/original-race-camera/t11/`, `t11-runs.txt`, `t11-chase-a/`, `t11-measure/` :
+> - `CreateCameraEntity` : `FieldOfView = MathHelper.PiOver2`, puis `FarPlane = 1750`, puis `NearPlane = 0.5`. Builds du jeu et de l'outil à 0 erreur.
+> - `--worlds` : **4 fichiers écrits** (`FrontEnd.world` et les trois courses), 2 inchangés ; dans chacun, 4 lignes du nœud de caméra et rien d'autre : `view_distance` 0 → 1749,5, `min_depth` 0 → 0,5, `max_depth` 0 → 1750, `fieldOfView` 0,7853982 → 1,5707964. `--worlds --verify`, `--verify`, `--check`, catalogue, noms de types à 0.
+> - Banc complet de l'arbre (tranche `t11`, 17 lancements, tous `exit 0`, 0 `[Warning]`/`[Error]`, réglages intacts) : **`r3_check.py t11` PASS** (vues, tunnels, sept écrans sans course, mesures de scène, export, audits de voitures, journaux identiques à `r5`). `judge_full.py t11` échoue sur ce que R4 attend et seulement là : `ui-race-hud`, `ui-pause`, `ui-race-finished` et les 30 images `audit` diffèrent de `r5`, chacune identique entre `-a` et `-b` (`t11/diff_vs_r5.md` : 95 à 99 % des pixels changent, le cadrage étant deux fois plus large).
+> - Regardé à l'œil : `ui-race-hud.png` montre la poursuite actuelle avec le champ de 90° ; montagnes et bâtiments au loin, rien de coupé ni de scintillant.
+> - Capture de poursuite (une passe `linear`) : écart d'image moyen 55,2 contre 51,8 en T0.2 ; la pose ne change pas (même poursuite), seul le cadrage s'élargit autour d'un œil encore placé pour 45°. Attendu tant que la poursuite n'est pas reprise (T2.1).
+> - **E3 est tenu.**
+
 ---
 
 ## Phase 2 — La poursuite de l'original
 
-### ⏳ T2.1 — La poursuite normale (E4)
+### 🚧 T2.1 — La poursuite normale (E4)
 
 - Objectif : `ChaseCameraRigComponent` suit la poursuite de l'original en course.
 - Fichiers : `RacingGame.Gameplay/Components/ChaseCameraRigComponent.cs`, `RaceWorldTemplates.cs` si une propriété sérialisée change (mondes recuits alors), ce plan.
