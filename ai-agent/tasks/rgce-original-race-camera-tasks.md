@@ -157,7 +157,7 @@ Relevé en lecture seule par sept lecteurs indépendants (deux séries), faits d
 > - Regardé à l'œil : `Beginner-chase-sector-20-nopost.png` montre la voiture de dos, la route et le décor au loin ; l'original dessine son halo de soleil (lens flare), que le portage n'a pas (reporté par l'auteur) : il pèsera dans l'écart d'image de toutes les vues où le soleil est dans le champ.
 > - **E1 est tenu.**
 
-### ⚠️ T0.2 — Le portage capture les mêmes vues (E2)
+### ✅ T0.2 — Le portage capture les mêmes vues (E2)
 
 - Objectif : la même capture dans le portage, dans l'état actuel de sa caméra, et la mesure de base.
 - Fichiers : nouveau validateur `RacingGameCasaEngine/Bootstrap/ChaseViewCaptureValidator.cs`, `RacingGameCasaEngine/Program.cs` et `RacingGameCasaEngineGame.cs` (option `--capture-chase-views <views.json> --chase-capture-out <dossier>`, exclusive des autres modes d'automatisation), la capacité de pose de P10, ce plan ; script de mesure `artifacts/original-race-camera/scripts/measure_chase.py` (hors version).
@@ -169,7 +169,7 @@ Relevé en lecture seule par sept lecteurs indépendants (deux séries), faits d
 - Validation : 18 PNG par passe ; les deux passes `linear` identiques à l'octet ; rapport `artifacts/original-race-camera/base/report.md`. Les écarts de pose de base sont attendus grands (champ de 45°, autre poursuite) : ils servent de point de départ, pas de critère. **Écart de la racine au repos au-delà de 1 cm ou de 1 mrad sur une piste : ⚠️ (P4).** Si la voiture ne se laisse pas poser : ⚠️ (P10).
 - Commit : `feat(racing-casa): capture the race through the chase camera`
 
-> **En pause (2026-11-23) : décision de l'auteur attendue (P4, O4).**
+> **Pause du 2026-11-23 (P4, O4), levée le même jour** : l'auteur répond « Garder la voiture du jeu et note le probleme d'orientation de la voiture pour plus tard ». La poursuite suivra la racine de la voiture du portage (P4 tel quel) ; l'orientation de la voiture devient le point ouvert O5. **E2 est tenu.**
 >
 > Validation (2026-11-23), sorties dans `artifacts/original-race-camera/base-chase-{a,b,legacy}/` et `base-measure/report.md` :
 > - Code : `ChaseViewCaptureValidator.cs` (option `--capture-chase-views <views.json> --chase-capture-out <dossier>`, exclusive des autres modes), `RaceGameMode.CountdownHoldSeconds` (automatisation seulement, remis à zéro par `Configure`) et `RaceGameMode.CountdownStartSeconds`. La voiture est posée par sa racine à chaque mise à jour ; tant que le compte à rebours dure, la physique du véhicule ne la déplace pas (`VehicleDynamicsComponent.cs:96-101`, l'entrée est coupée). Le compte à rebours est tenu à `3 · Z / 5000` s : **0,6 s pour les vues de poursuite** (l'étape 2 disait 0 : à 0 la voiture redevient pilotable ; 0,6 s est le pendant exact des 1000 ms tenues dans l'original), 3,0 et 2,4 s pour la descente. Build à 0 erreur.
@@ -181,7 +181,7 @@ Relevé en lecture seule par sept lecteurs indépendants (deux séries), faits d
 
 ## Phase 1 — Champ et plans
 
-### ⏳ T1.1 — π/2, 0,5 et 1750 (E3)
+### 🚧 T1.1 — π/2, 0,5 et 1750 (E3)
 
 - Objectif : la caméra de course a la projection de l'original.
 - Fichiers : `RacingGame.Gameplay/Race/RaceWorldTemplates.cs` (P2), les quatre mondes recuits, `Content/AssetInfos.json` s'il change, ce plan.
@@ -270,4 +270,5 @@ Relevé en lecture seule par sept lecteurs indépendants (deux séries), faits d
 | O1 | Effets de choc de l'original (`ChaseCamera.cs:428-449`, `CarPhysics.cs:966-1067`) : à faire quand on saura ce que la physique du portage expose des contacts avec les rails (D4). | — |
 | O2 | Distance de dessin des objets de l'original (`Model.cs:375-430`, `BaseGame.cs:1421-1453`) : non reprise ; les images de l'original prises en capture la désactivent aussi (`RacingGameManager.cs:336-340`). | — |
 | O3 | La poursuite en mouvement n'a pas d'image de référence : seule la formule de la distance selon la vitesse est relue. | — |
-| O4 | **Décision de l'auteur attendue (2026-11-23).** Repère de la voiture : au départ, le portage et l'original orthogonalisent le repère du point de piste différemment (le portage garde la direction, l'original le haut), d'où 6,6 à 13,4 mrad entre la racine de la voiture du portage et le repère que suit la caméra de l'original ; la position est la même. En course, la poursuite reprise suivrait la racine du portage, donc une caméra inclinée de 0,77° au plus par rapport à l'original à ces endroits (environ 6 cm à l'œil). Choix : **garder la racine du portage** (P4 tel quel ; l'écart est noté et l'orientation de la voiture reste un sujet à part) ou **arrêter pour reprendre d'abord le repère de la voiture de l'original** (chantier à part : change la pose de la voiture et des images). | T0.2 |
+| O4 | **Clos le 2026-11-23 : la poursuite suit la voiture du portage** (réponse de l'auteur : « Garder la voiture du jeu et note le probleme d'orientation de la voiture pour plus tard » ; suite en O5). Question posée : repère de la voiture : au départ, le portage et l'original orthogonalisent le repère du point de piste différemment (le portage garde la direction, l'original le haut), d'où 6,6 à 13,4 mrad entre la racine de la voiture du portage et le repère que suit la caméra de l'original ; la position est la même. En course, la poursuite reprise suivrait la racine du portage, donc une caméra inclinée de 0,77° au plus par rapport à l'original à ces endroits (environ 6 cm à l'œil). Choix : **garder la racine du portage** (P4 tel quel ; l'écart est noté et l'orientation de la voiture reste un sujet à part) ou **arrêter pour reprendre d'abord le repère de la voiture de l'original** (chantier à part : change la pose de la voiture et des images). | T0.2 |
+| O5 | **Pour plus tard (demande de l'auteur du 2026-11-23)** : l'orientation de la voiture du portage. Là où la direction et le haut d'un point de piste ne sont pas perpendiculaires, le portage garde la direction (`RaceTrackLayout.CreatePlayerStartPose`, `RaceTrackLayout.cs:321-367`) et l'original garde le haut, la direction étant recalculée à chaque image à partir du repère de la piste (`CarPhysics.cs:837-846`) : 6,6 à 13,4 mrad au départ des trois pistes (`artifacts/original-race-camera/base-measure/report.md`). Reprendre le repère de l'original changerait la pose de la voiture et des images. | — |
