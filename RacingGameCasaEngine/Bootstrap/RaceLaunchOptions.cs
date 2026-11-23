@@ -30,6 +30,16 @@ internal sealed class RaceLaunchOptions
     public string? ReferenceCaptureOutputDirectory { get; init; }
 
     /// <summary>
+    /// --capture-chase-views: replay the chase views exported by the original game (--chase-views) through the game's race
+    /// camera and save one picture per view.
+    /// </summary>
+    public bool CaptureChaseViews { get; init; }
+
+    public string? ChaseViewsFilePath { get; init; }
+
+    public string? ChaseCaptureOutputDirectory { get; init; }
+
+    /// <summary>
     /// --color-pipeline legacy|linear: the colour pipeline of the race world. Linear (the default) renders it in linear HDR with
     /// tonemapping and FXAA; legacy keeps the engine's legacy colour chain, for the capture bench's geometry and shadow-placement
     /// checks (plan rgce-pbr-handover-tasks.md, S1g).
@@ -43,5 +53,6 @@ internal sealed class RaceLaunchOptions
         || CaptureCarProfileAudit
         || CaptureCarTopSpeedAudit
         || ExportTrackRuntimeScene
-        || CaptureReferenceViews;
+        || CaptureReferenceViews
+        || CaptureChaseViews;
 }

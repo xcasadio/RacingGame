@@ -46,6 +46,7 @@ public sealed class RacingGameCasaEngineGame : CasaEngineGame, IRaceGameHost
     private readonly CarTopSpeedAuditValidator? _carTopSpeedAuditValidator;
     private readonly TrackRuntimeSceneExportValidator? _trackRuntimeSceneExportValidator;
     private readonly ReferenceViewCaptureValidator? _referenceViewCaptureValidator;
+    private readonly ChaseViewCaptureValidator? _chaseViewCaptureValidator;
     private readonly string _displaySettingsFileName;
     private readonly string _frontEndOptionsFileName;
     private readonly bool _ignorePlayerInput;
@@ -131,6 +132,11 @@ public sealed class RacingGameCasaEngineGame : CasaEngineGame, IRaceGameHost
         if (launchOptions.CaptureReferenceViews)
         {
             _referenceViewCaptureValidator = new ReferenceViewCaptureValidator(this, _frontEndFlow, launchOptions.ReferenceViewsFilePath, launchOptions.ReferenceCaptureOutputDirectory);
+        }
+
+        if (launchOptions.CaptureChaseViews)
+        {
+            _chaseViewCaptureValidator = new ChaseViewCaptureValidator(this, _frontEndFlow, launchOptions.ChaseViewsFilePath, launchOptions.ChaseCaptureOutputDirectory);
         }
 
         GameManager.WorldLoaded += OnWorldLoaded;

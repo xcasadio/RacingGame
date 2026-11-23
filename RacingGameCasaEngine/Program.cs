@@ -28,7 +28,8 @@ public static class Program
         bool exportTrackRuntimeScene = args.Contains("--export-track-runtime-scene", StringComparer.OrdinalIgnoreCase);
         bool verifyLegacyImportProfile = args.Contains("--verify-legacy-import-profile", StringComparer.OrdinalIgnoreCase);
         bool captureReferenceViews = args.Contains("--capture-reference-views", StringComparer.OrdinalIgnoreCase);
-        EnsureSingleAutomationMode(validateFrontEndNavigation, captureTrackAudit, captureUiScreens, captureCarProfileAudit, captureCarTopSpeedAudit, exportTrackRuntimeScene, verifyLegacyImportProfile, captureReferenceViews);
+        bool captureChaseViews = args.Contains("--capture-chase-views", StringComparer.OrdinalIgnoreCase);
+        EnsureSingleAutomationMode(validateFrontEndNavigation, captureTrackAudit, captureUiScreens, captureCarProfileAudit, captureCarTopSpeedAudit, exportTrackRuntimeScene, verifyLegacyImportProfile, captureReferenceViews, captureChaseViews);
 
         Logs.AddLogger(new DebugLogger());
         string logFileName = Path.Combine(AppContext.BaseDirectory, $"racinggame-casaengine-{Environment.ProcessId}.log");
@@ -83,6 +84,9 @@ public static class Program
             CaptureReferenceViews = captureReferenceViews,
             ReferenceViewsFilePath = captureReferenceViews ? GetOptionValue(args, "--capture-reference-views") : null,
             ReferenceCaptureOutputDirectory = GetOptionValue(args, "--reference-capture-out"),
+            CaptureChaseViews = captureChaseViews,
+            ChaseViewsFilePath = captureChaseViews ? GetOptionValue(args, "--capture-chase-views") : null,
+            ChaseCaptureOutputDirectory = GetOptionValue(args, "--chase-capture-out"),
             UseLinearColorPipeline = ParseColorPipeline(GetOptionValue(args, "--color-pipeline")),
         };
 
@@ -107,7 +111,8 @@ public static class Program
         bool captureCarTopSpeedAudit,
         bool exportTrackRuntimeScene,
         bool verifyLegacyImportProfile,
-        bool captureReferenceViews)
+        bool captureReferenceViews,
+        bool captureChaseViews)
     {
         int enabledModes = 0;
         if (validateFrontEndNavigation)
@@ -146,6 +151,11 @@ public static class Program
         }
 
         if (captureReferenceViews)
+        {
+            enabledModes++;
+        }
+
+        if (captureChaseViews)
         {
             enabledModes++;
         }

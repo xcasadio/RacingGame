@@ -26,7 +26,16 @@ public sealed class RaceGameMode : GameplayMode
 
 	public int NextCheckpointIndex { get; private set; }
 
-	public float CountdownSecondsRemaining { get; private set; } = 3.0f;
+	/// <summary>The length of the start countdown, in seconds.</summary>
+	public const float CountdownStartSeconds = 3.0f;
+
+	public float CountdownSecondsRemaining { get; private set; } = CountdownStartSeconds;
+
+	/// <summary>
+	/// Automation only (the chase view capture): while set, the countdown stays at this value and does not run, so the car
+	/// stays on the grid and the chase camera stays at the matching moment of the start. Cleared by <see cref="Configure"/>.
+	/// </summary>
+	internal float? CountdownHoldSeconds { get; set; }
 
 	public float StartBannerSecondsRemaining { get; private set; }
 
@@ -59,7 +68,8 @@ public sealed class RaceGameMode : GameplayMode
 		TotalLaps = ParseLapCount(RaceFrontEndCatalog.Tracks[state.SelectedTrackIndex].Laps);
 		CompletedLaps = 0;
 		NextCheckpointIndex = 0;
-		CountdownSecondsRemaining = 3.0f;
+		CountdownSecondsRemaining = CountdownStartSeconds;
+		CountdownHoldSeconds = null;
 		StartBannerSecondsRemaining = 0.0f;
 		RaceTimeSeconds = 0.0f;
 		CurrentLapTimeSeconds = 0.0f;
@@ -92,6 +102,12 @@ public sealed class RaceGameMode : GameplayMode
 		if (StartBannerSecondsRemaining > 0f)
 		{
 			StartBannerSecondsRemaining = Math.Max(0f, StartBannerSecondsRemaining - elapsedTime);
+		}
+
+		if (CountdownHoldSeconds is { } heldSeconds)
+		{
+			CountdownSecondsRemaining = heldSeconds;
+			return;
 		}
 
 		if (IsRaceFinished || CountdownSecondsRemaining <= 0f)
