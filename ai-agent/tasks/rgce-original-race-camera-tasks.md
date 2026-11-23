@@ -111,7 +111,7 @@ Relevé en lecture seule par sept lecteurs indépendants (deux séries), faits d
 
 ## Phase 0 — L'arbre, le banc, et les deux captures de poursuite, avant tout changement
 
-### ⏳ T0.0 — L'arbre de travail et son banc (E0)
+### ✅ T0.0 — L'arbre de travail et son banc (E0)
 
 - Objectif : construire et rejouer dans l'arbre de travail, et prouver qu'il rend `r5` à l'identique avant tout changement.
 - Fichiers : ce plan ; hors version, sous `artifacts/original-race-camera/scripts/` : copies adaptées de `parity_runs.py`, `runref.sh`, `parity.py`, un juge complet `judge_full.py` (les six genres, export, audits, contre `r5`, comme `artifacts/render-on-engine-f1676/judge.py`) et `r3_check.py` (sous-ensemble de R3).
@@ -124,7 +124,17 @@ Relevé en lecture seule par sept lecteurs indépendants (deux séries), faits d
 - Validation : les builds à 0 ; `judge_full.py base` `PASS` (les 76 images, export, audits identiques à `r5`) ; `r3_check.py base` `PASS`.
 - Commit : `docs(ai-agent): record the bench of the race camera worktree`
 
-### ⏳ T0.1 — L'original capture sa poursuite (E1)
+> Approbation de l'auteur (2026-11-23) : « Approuvé AUTO ».
+>
+> Validation (2026-11-23), sorties dans `artifacts/original-race-camera/t00/` et `artifacts/original-race-camera/base/` :
+> - **Sous-module** initialisé hors ligne depuis le checkout principal (P1), sans écrire dans `.git/config` : `CasaEngine` à **`1dc1d3ca0`** (et non `abcb2942b` comme l'écrivait « État vérifié » : `cb078b6` pointe ce commit, qui est `origin/main` du moteur et ne diffère de `abcb2942b` que par trois fichiers de documents), `MGUI` `2f9773d05`, `NvgSharp` `9c0da031d`.
+> - **Builds** : `RacingGame.slnx`, l'outil et l'original (`RacingGameOriginal/Desktop/RacingGame.csproj`), 0 erreur. **Contenus générés** : rien ne manquait dans le dossier de build de l'arbre (789 fichiers, la même liste que le checkout principal) ; les 18 shaders ont les empreintes de `r5/shaders.sha256` ; polices et icônes identiques au checkout principal ; 26 fichiers de `Content` ne diffèrent que par leurs fins de ligne (CRLF dans l'arbre).
+> - **Outil** : `--worlds` 0 fichier écrit, 6 inchangés ; `--worlds --verify`, `--verify`, `--check`, catalogue, noms de types à 0. Remarque : `generate_rgce_content_assets.py` réécrit 22 `.sound` en LF, que la copie de l'arbre tient en CRLF ; aucune différence de contenu (`git diff` vide) ; ils sont remis par `git checkout` après chaque passage du générateur.
+> - **Banc copié** : `bench_runs.py`, `benchlib.py`, `judge_full.py`, `r3_check.py`, `check_original_chase.py` sous `artifacts/original-race-camera/scripts/` ; leurs seuls chemins vers le checkout principal sont les entrées lues `artifacts/pbr-handover/s1c/ref/views.json`, `artifacts/pbr-handover/s3/ref-tunnel/views.json` et `artifacts/render-reunion/r5/`.
+> - **Banc de base** (tranche `base`, 17 lancements sous le verrou, tous `exit 0` et 0 `[Warning]`/`[Error]`, réglages de l'utilisateur intacts) : `judge_full.py base` **PASS** (76 images, export, audits identiques à `r5`) ; `r3_check.py base` **PASS**.
+> - **E0 est tenu.**
+
+### 🚧 T0.1 — L'original capture sa poursuite (E1)
 
 - Objectif : une capture de référence de la poursuite de l'original.
 - Fichiers : `RacingGameOriginal/Core/Helpers/CaptureOptions.cs` (option `--chase-views`), `RacingGameOriginal/Core/GameScreens/TrackAuditCaptureScreen.cs` (les vues de poursuite), `RacingGameOriginal/Core/GameLogic/BasePlayer.cs`, `CarPhysics.cs` (accesseurs internes : temps de descente, distance de vue, segment et pourcentage de piste, et le repère `carPos`/`carUp`/`carDir`/`speed` qu'a reçu le dernier `UpdateCarMatrixAndCamera` ; garde de l'étape 2 bis) et `ChaseCamera.cs` (remise à 0 du délai de secousse, statique), ce plan.
