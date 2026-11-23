@@ -218,19 +218,32 @@ Relevé en lecture seule par sept lecteurs indépendants (deux séries), faits d
 > - Deux passes `linear` identiques à l'octet ; une passe `legacy`. Écart d'image moyen des vues de poursuite : **22,9** (`nopost`) contre 53,6 en T0.2 et 57,6 en T1.1.
 > - **E4 tenu pour la poursuite normale.**
 
-### 🚧 T2.2 — La descente de départ sur 3 s (E4)
+### ✅ T2.2 — La descente de départ sur 3 s (E4)
 
 - Objectif : la descente de l'original pendant le compte à rebours du portage (D2, P6).
 - Fichiers : `ChaseCameraRigComponent.cs`, ce plan.
 - Validation : vues `zoom-5000` et `zoom-4000` : même porte numérique qu'en T2.1 ; à la lecture du code, la poursuite normale reprend à `R ≤ 0,9 s` ; banc de l'arbre (tranche `t22`) : `audit` et `ui` `-a` identiques à `-b` (R4), sinon ⚠️.
 - Commit : `feat(racing-casa): bring the chase camera down at the start as the original does`
 
-### ⏳ T2.3 — L'orbite de fin de l'original (E4)
+> Validation (2026-11-23), sur le code de T2.1 (la descente y est écrite) ; sorties `t21-chase-{a,b}/`, `t21-measure/report.md`, banc `t24` :
+> - Temps de descente `Z = 5000 · R / 3` ; descente tant que `Z > 1500`, posée sans lissage tant que `Z − dZ ≥ 3000` (`dZ` : le pas de l'image en ms de l'original), lissée ensuite ; poursuite normale à `R ≤ 0,9 s` (lu dans le code).
+> - **Vues `zoom-5000` et `zoom-4000`** : angles à 0,043 mrad au plus ; œil à 1,1 à 2,4 mm sur Advanced, mais **9,5 et 4,9 mm sur Beginner, 6,2 et 3,3 mm sur Expert**, au-delà des 5 mm de la porte pour deux vues. Cause mesurée : la direction de la voiture de l'original n'a pas une longueur de 1 au départ de ces pistes (0,99991 et 0,99994, son repère n'étant pas orthonormé, O5), et le bras de la descente est de 104 m ; recalculée sur le repère orthonormé, la formule de l'original donne l'œil du portage à 0,1 mm près sur les 18 vues. L'écart tient donc au repère de la voiture, que l'auteur a choisi de garder (O4), et non aux formules ; il est noté en O5.
+> - Banc `t24` : `audit` et `ui` identiques entre `-a` et `-b` (R4 : reproductibles avec la descente).
+> - Écart d'image moyen des vues de descente : **7,8** contre 48,2 en T0.2.
+
+### ⚠️ T2.3 — L'orbite de fin de l'original (E4)
 
 - Objectif : l'orbite de fin (D3, P7).
 - Fichiers : `ChaseCameraRigComponent.cs` ; `RacingGameCasaEngine/Bootstrap/UiScreenCaptureValidator.cs`, qui écrit au journal, au moment de la capture `race-finished`, une ligne d'information avec la position, le haut et l'avant de la racine de la voiture et l'œil, l'avant et le haut de la caméra (niveau `Info` : la règle des journaux ne regarde que `[Warning]` et `[Error]`) ; ce plan.
 - Validation : build à 0 ; l'original n'a pas de capture de fin : à partir de cette ligne du `run.log` de la passe `ui`, l'œil d'orbite à l'angle 0 est comparé, à 5 mm près, à la formule de `Player.cs:115-117` convertie par `(x, z, −y)` et calculée hors du jeu sur la position de la voiture relevée ; la visée est `carPos` et le haut `carUp` à 1 mrad ; `r3_check.py` `PASS` ; écran `ui-race-finished` mesuré (R4), `-a` identique à `-b`.
 - Commit : `feat(racing-casa): orbit the car at the finish as the original does`
+
+> **En pause (2026-11-23) : R3 échoue ; décision de l'auteur attendue (O6).**
+>
+> Validation (2026-11-23), banc `t24` (code de T2.1, plus la ligne de journal de `UiScreenCaptureValidator`) :
+> - **Orbite** : `check_finish_orbit.py` sur la ligne `[Capture] race-finished pose` de `ui-a` et `ui-b` : œil à 0,004 mm de la formule de `Player.cs:115-117` convertie, avant à 0,0002 mrad, haut à 0 : **PASS**.
+> - `ui` et `audit` : `-a` identique à `-b` ; 3 écrans de course et 30 images d'audit changent (`t24/diff_vs_r5.md`).
+> - **`r3_check.py t24` : FAIL.** 14 des 15 vues de référence diffèrent de `r5`, en `linear` comme en `legacy` (les tunnels, les écrans sans course, l'export, les audits de voitures et les journaux sont identiques). Les différences sont **toutes sur les palmiers** : feuilles et ombres des feuilles, 0,02 à 2,8 % des pixels d'une image, écart jusqu'à 223 sur un canal ; la silhouette des feuilles proches change (`t24/palm-r5-left-t24-right.png`, `t24/diff-*.png`). Reproductible (`-a` = `-b`). En T1.1, avec l'ancienne poursuite et le même champ et les mêmes plans, R3 passait : la différence vient de la nouvelle poursuite, qui n'agit sur ces vues que pendant la première seconde de la course, avant que la capture de référence ne la retire (`ReferenceViewCaptureValidator.cs:220-228`) ; pendant ce temps, la caméra est 80 m au-dessus de la piste (la descente). Ce qui garde la trace de ce passage n'est pas trouvé : pas d'animation de vent, placement des palmiers à graine fixe, matériaux des palmiers en `AlphaTest` opaques. Question O6.
 
 ### ⏳ T2.4 — Mesure de l'état final (E4, E5)
 
@@ -288,4 +301,5 @@ Relevé en lecture seule par sept lecteurs indépendants (deux séries), faits d
 | O2 | Distance de dessin des objets de l'original (`Model.cs:375-430`, `BaseGame.cs:1421-1453`) : non reprise ; les images de l'original prises en capture la désactivent aussi (`RacingGameManager.cs:336-340`). | — |
 | O3 | La poursuite en mouvement n'a pas d'image de référence : seule la formule de la distance selon la vitesse est relue. | — |
 | O4 | **Clos le 2026-11-23 : la poursuite suit la voiture du portage** (réponse de l'auteur : « Garder la voiture du jeu et note le probleme d'orientation de la voiture pour plus tard » ; suite en O5). Question posée : repère de la voiture : au départ, le portage et l'original orthogonalisent le repère du point de piste différemment (le portage garde la direction, l'original le haut), d'où 6,6 à 13,4 mrad entre la racine de la voiture du portage et le repère que suit la caméra de l'original ; la position est la même. En course, la poursuite reprise suivrait la racine du portage, donc une caméra inclinée de 0,77° au plus par rapport à l'original à ces endroits (environ 6 cm à l'œil). Choix : **garder la racine du portage** (P4 tel quel ; l'écart est noté et l'orientation de la voiture reste un sujet à part) ou **arrêter pour reprendre d'abord le repère de la voiture de l'original** (chantier à part : change la pose de la voiture et des images). | T0.2 |
-| O5 | **Pour plus tard (demande de l'auteur du 2026-11-23)** : l'orientation de la voiture du portage. Là où la direction et le haut d'un point de piste ne sont pas perpendiculaires, le portage garde la direction (`RaceTrackLayout.CreatePlayerStartPose`, `RaceTrackLayout.cs:321-367`) et l'original garde le haut, la direction étant recalculée à chaque image à partir du repère de la piste (`CarPhysics.cs:837-846`) : 6,6 à 13,4 mrad au départ des trois pistes (`artifacts/original-race-camera/base-measure/report.md`). Reprendre le repère de l'original changerait la pose de la voiture et des images. | — |
+| O6 | **Décision de l'auteur attendue (2026-11-23).** La nouvelle poursuite change les palmiers des vues de référence du banc (14 vues sur 15, feuilles et ombres de feuilles seulement), alors que ces vues imposent leur caméra ; la cause n'est pas trouvée (T2.3). Choix : **chercher la cause d'abord** (ce qui, dans le jeu ou le moteur, garde la trace de la caméra de la première seconde ; si c'est le moteur, R2 : chantier du moteur) ou **admettre la différence** et refaire aussi la référence des vues de référence en T3.2. | T2.3 |
+| O5 | **Pour plus tard (demande de l'auteur du 2026-11-23)** : l'orientation de la voiture du portage. Là où la direction et le haut d'un point de piste ne sont pas perpendiculaires, le portage garde la direction (`RaceTrackLayout.CreatePlayerStartPose`, `RaceTrackLayout.cs:321-367`) et l'original garde le haut, la direction étant recalculée à chaque image à partir du repère de la piste (`CarPhysics.cs:837-846`) : 6,6 à 13,4 mrad au départ des trois pistes (`artifacts/original-race-camera/base-measure/report.md`). Reprendre le repère de l'original changerait la pose de la voiture et des images. Même cause : la direction de la voiture de l'original n'a pas une longueur de 1 là où son repère n'est pas orthonormé (0,99917 au plus sur les vues mesurées), d'où jusqu'à 3,2 mm d'écart d'œil en poursuite et 9,5 mm sur le bras de 104 m de la descente (T2.1, T2.2). | — |

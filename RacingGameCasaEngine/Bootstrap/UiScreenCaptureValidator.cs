@@ -1,5 +1,7 @@
 using CasaEngine.Core.Log;
 using CasaEngine.Framework.Application;
+using CasaEngine.Framework.Entities;
+using Microsoft.Xna.Framework;
 using RacingGameCasaEngine.Worlds;
 
 namespace RacingGameCasaEngine.Bootstrap;
@@ -257,6 +259,7 @@ internal sealed class UiScreenCaptureValidator
             case CaptureStep.CaptureRaceFinished:
                 if (IsSettled(currentState == RaceFrontEndFlow.RaceHudStateName && _game.RaceSession.GameMode is { IsRaceFinished: true }, totalTime))
                 {
+                    LogRaceFinishedPose();
                     CaptureAndAdvance("race-finished", CaptureStep.ReturnToFrontEnd, totalTime);
                 }
                 break;
@@ -267,6 +270,26 @@ internal sealed class UiScreenCaptureValidator
                 Complete();
                 break;
         }
+    }
+
+    // The car and the race camera at the race-finished capture (plan rgce-original-race-camera-tasks.md, T2.3): the finish orbit
+    // of the original is checked against this line, the original having no capture of its finish.
+    private void LogRaceFinishedPose()
+    {
+        Entity? cameraEntity = _game.GameManager.CurrentWorld?.Entities.FirstOrDefault(entity => entity.Name == RaceWorldFactory.CameraEntityName);
+        if (cameraEntity?.RootComponent is not { } camera || _game.RaceSession.PlayerCar?.RootComponent is not { } car)
+        {
+            return;
+        }
+
+        Matrix cameraWorld = camera.WorldMatrixNoScale;
+        Logs.WriteInfo(FormattableString.Invariant(
+            $"[Capture] race-finished pose car {Format(car.Position)} up {Format(car.Up)} forward {Format(car.Forward)} camera eye {Format(cameraWorld.Translation)} forward {Format(cameraWorld.Forward)} up {Format(cameraWorld.Up)}"));
+    }
+
+    private static string Format(Vector3 vector)
+    {
+        return FormattableString.Invariant($"({vector.X:R}, {vector.Y:R}, {vector.Z:R})");
     }
 
     private bool HasCaptureSize()
