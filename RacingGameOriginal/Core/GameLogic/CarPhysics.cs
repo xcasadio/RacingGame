@@ -234,6 +234,33 @@ namespace RacingGame.GameLogic
         float viewDistance = 1.0f;
 
         /// <summary>
+        /// --capture-track-audit --chase-views: the view distance, set by the capture. Not used outside the capture.
+        /// </summary>
+        internal float CaptureViewDistance
+        {
+            get { return viewDistance; }
+            set { viewDistance = value; }
+        }
+
+        /// <summary>
+        /// --capture-track-audit --chase-views: puts the car on the given track segment, so that the track frame rebuilt by the
+        /// next update is the one of the point where the capture posed the car (UpdateCarTrackPosition only searches 100 points
+        /// from the current segment). Not used outside the capture.
+        /// </summary>
+        internal void SetCaptureTrackSegment(int segment, float segmentPercent)
+        {
+            trackSegmentNumber = segment;
+            trackSegmentPercent = segmentPercent;
+        }
+
+        /// <summary>
+        /// --capture-track-audit --chase-views: the car frame and the values UpdateCarMatrixAndCamera received in its last call.
+        /// Only written under the capture.
+        /// </summary>
+        internal Vector3 CaptureCameraCarPosition, CaptureCameraCarUp, CaptureCameraCarDirection;
+        internal float CaptureCameraSpeed, CaptureCameraMaxSpeed, CaptureCameraViewDistance, CaptureCameraZoomInTime;
+
+        /// <summary>
         /// Wheel position, used for animating the wheels
         /// </summary>
         private float wheelPos = 0.0f;
@@ -1118,6 +1145,11 @@ namespace RacingGame.GameLogic
                 gravitySpeed -= distFromGround;
             }
 
+            // --capture-track-audit --chase-views: the car stays where the capture posed it, so that the chase camera, which
+            // places its eye after this step (ChaseCamera.UpdateViewMatrix), looks at the posed car whatever the frame time.
+            if (CaptureOptions.ChaseViews)
+                return;
+
             carPos.Z += distFromGround;
 
             // Loopings are currently buggy, fix by putting car directly road!
@@ -1165,6 +1197,17 @@ namespace RacingGame.GameLogic
         /// </summary>
         public Matrix UpdateCarMatrixAndCamera()
         {
+            if (CaptureOptions.ChaseViews)
+            {
+                CaptureCameraCarPosition = carPos;
+                CaptureCameraCarUp = carUp;
+                CaptureCameraCarDirection = carDir;
+                CaptureCameraSpeed = speed;
+                CaptureCameraMaxSpeed = maxSpeed;
+                CaptureCameraViewDistance = viewDistance;
+                CaptureCameraZoomInTime = ZoomInTime;
+            }
+
             // Get car matrix with help of the current car position, dir and up
             Matrix carMatrix = Matrix.Identity;
             carMatrix.Right = CarRight;

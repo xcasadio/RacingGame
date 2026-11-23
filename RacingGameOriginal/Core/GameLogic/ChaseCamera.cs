@@ -98,6 +98,20 @@ namespace RacingGame.GameLogic
         static float cameraWobbelFactor = 1.0f;
 
         /// <summary>
+        /// --capture-track-audit --chase-views: no wobble left from anything before the capture. Not used outside the capture.
+        /// </summary>
+        internal static void ResetWobbleForCapture()
+        {
+            cameraWobbelTimeoutMs = 0;
+            cameraWobbelFactor = 0;
+        }
+
+        /// <summary>
+        /// --capture-track-audit --chase-views: the look-at point UpdateViewMatrix used last. Only written under the capture.
+        /// </summary>
+        internal Vector3 CaptureViewLookAt;
+
+        /// <summary>
         /// Sets the camera to wobble which fades over time.
         /// </summary>
         /// <param name="factor">Factor</param>
@@ -424,6 +438,8 @@ namespace RacingGame.GameLogic
 
             // Build look at matrix
             rotMatrix = Matrix.CreateLookAt(cameraPos, LookAtPos, CarUpVector);
+            if (CaptureOptions.ChaseViews)
+                CaptureViewLookAt = LookAtPos;
 
             // Is camera wobbeling?
             if (cameraWobbelTimeoutMs > 0)

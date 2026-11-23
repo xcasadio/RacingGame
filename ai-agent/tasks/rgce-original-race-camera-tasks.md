@@ -134,7 +134,7 @@ Relevé en lecture seule par sept lecteurs indépendants (deux séries), faits d
 > - **Banc de base** (tranche `base`, 17 lancements sous le verrou, tous `exit 0` et 0 `[Warning]`/`[Error]`, réglages de l'utilisateur intacts) : `judge_full.py base` **PASS** (76 images, export, audits identiques à `r5`) ; `r3_check.py base` **PASS**.
 > - **E0 est tenu.**
 
-### 🚧 T0.1 — L'original capture sa poursuite (E1)
+### ✅ T0.1 — L'original capture sa poursuite (E1)
 
 - Objectif : une capture de référence de la poursuite de l'original.
 - Fichiers : `RacingGameOriginal/Core/Helpers/CaptureOptions.cs` (option `--chase-views`), `RacingGameOriginal/Core/GameScreens/TrackAuditCaptureScreen.cs` (les vues de poursuite), `RacingGameOriginal/Core/GameLogic/BasePlayer.cs`, `CarPhysics.cs` (accesseurs internes : temps de descente, distance de vue, segment et pourcentage de piste, et le repère `carPos`/`carUp`/`carDir`/`speed` qu'a reçu le dernier `UpdateCarMatrixAndCamera` ; garde de l'étape 2 bis) et `ChaseCamera.cs` (remise à 0 du délai de secousse, statique), ce plan.
@@ -149,7 +149,15 @@ Relevé en lecture seule par sept lecteurs indépendants (deux séries), faits d
 - Validation : 36 PNG par passe (3 pistes × 6 vues × 2 variantes) ; les deux passes identiques à l'octet (PNG et `views.json`) ; la passe sans l'option identique à l'octet à `artifacts/pbr-handover/s1c/ref` (30 PNG, `views.json`, `scene.json`) ; `isGameOver` faux sur toutes les vues ; **sur chaque vue, l'œil relevé égale la formule de l'original calculée hors du jeu sur le repère relevé, à 1 mm** : `carPos + carUp · 2,8 − carDir · d / 1,125` pour les vues de poursuite, `carPos + carUp · (2,6 + 200 f) − carDir · (d + 250 f)` avec `f = (Z − 3000) / 5000` pour `zoom-5000` et `zoom-4000` ; `carPos` relevé égale la position de la vue et le `LookAtPos` qu'a utilisé `UpdateViewMatrix` moins `carUp · 2` (relevé aussi), à 1 mm.
 - Commit : `feat(original): capture the race through the chase camera`
 
-### ⏳ T0.2 — Le portage capture les mêmes vues (E2)
+> Validation (2026-11-23), sorties dans `artifacts/original-race-camera/orig-chase-{a,b}/`, `orig-views/` et `*-stdout.txt` :
+> - Code : option `--chase-views` (exclusive de `--tunnel-views`), accesseurs internes du temps de descente, de la distance de vue et du segment de piste, relevé du repère de voiture dans `UpdateCarMatrixAndCamera` et du point visé dans `UpdateViewMatrix`, pas de gravité et remise à 0 de la secousse sous l'option seulement ; vues `chase-start`, `chase-sector-20/50/80` (temps de descente tenu à 1000 ms, segment posé avec la voiture : pour un secteur `p`, `(int)(p · n) % n` et le pourcentage que calcule `Track.GetTrackPositionMatrix`), `zoom-5000`, `zoom-4000` ; 200 images d'attente pour les vues de poursuite, 8 pour la descente. Build de l'original à 0 erreur.
+> - Deux passes sous le verrou (17 s chacune) : **36 PNG chacune, identiques à l'octet entre elles, `views.json` compris**.
+> - `check_original_chase.py` : **18 vues sur 18** ; l'œil relevé égale la formule sur le repère relevé à 0,34 mm au plus (0,15 mm en général), le point visé à 0,11 mm, la voiture relevée est la voiture posée (0 m), `gameOver` faux partout ; `d = 4,25` (vitesse 0, distance de vue 1).
+> - Passe sans `--chase-views` : **identique à l'octet à `artifacts/pbr-handover/s1c/ref`** (30 PNG, `views.json`, `scene.json`).
+> - Regardé à l'œil : `Beginner-chase-sector-20-nopost.png` montre la voiture de dos, la route et le décor au loin ; l'original dessine son halo de soleil (lens flare), que le portage n'a pas (reporté par l'auteur) : il pèsera dans l'écart d'image de toutes les vues où le soleil est dans le champ.
+> - **E1 est tenu.**
+
+### 🚧 T0.2 — Le portage capture les mêmes vues (E2)
 
 - Objectif : la même capture dans le portage, dans l'état actuel de sa caméra, et la mesure de base.
 - Fichiers : nouveau validateur `RacingGameCasaEngine/Bootstrap/ChaseViewCaptureValidator.cs`, `RacingGameCasaEngine/Program.cs` et `RacingGameCasaEngineGame.cs` (option `--capture-chase-views <views.json> --chase-capture-out <dossier>`, exclusive des autres modes d'automatisation), la capacité de pose de P10, ce plan ; script de mesure `artifacts/original-race-camera/scripts/measure_chase.py` (hors version).

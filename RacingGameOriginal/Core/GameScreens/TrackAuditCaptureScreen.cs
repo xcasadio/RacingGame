@@ -48,6 +48,19 @@ namespace RacingGame.GameScreens
         /// </summary>
         private const int SettleFrames = 8;
 
+        /// <summary>
+        /// --chase-views: frames before a view of the chase camera is saved. The camera moves its look vector by a tenth of the
+        /// remaining distance per frame (ChaseCamera.UpdateViewMatrix): after 200 frames less than 1e-9 of the initial distance is
+        /// left. The views of the start descent are posed without smoothing and use SettleFrames.
+        /// </summary>
+        private const int ChaseSettleFrames = 200;
+
+        /// <summary>
+        /// --chase-views: the descent time held for the chase views. Any value in (0, 1500] gives the chase branch of
+        /// CarPhysics.UpdateCarMatrixAndCamera, and a value above 0 keeps the car out of the fall and finish tests of Player.Update.
+        /// </summary>
+        private const float ChaseZoomInTime = 1000f;
+
         private const int TrackBoundsSamples = 400;
 
         private static readonly string[] Variants = { "full", "nopost" };
@@ -61,6 +74,12 @@ namespace RacingGame.GameScreens
             public Vector3 CarDirection;
             public Vector3 CarUp;
             public bool CarVisible;
+
+            // --chase-views: the view is the game's own chase camera; the capture holds these values while the view is shown
+            public bool Chase;
+            public float ZoomInTime;
+            public int TrackSegment;
+            public float TrackSegmentPercent;
         }
 
         private readonly RacingGameManager.Level[] levels =
@@ -121,18 +140,23 @@ namespace RacingGame.GameScreens
                 CaptureView view = views[viewIndex];
                 BaseGame.SetPostScreenShadersForCapture(variantIndex == 0);
                 PinCar(view);
-                BaseGame.ViewMatrix = Matrix.CreateLookAt(view.Position, view.Target, Vector3.UnitZ);
+                // A chase view keeps the view matrix the chase camera set in Player.Update this frame
+                if (!view.Chase)
+                    BaseGame.ViewMatrix = Matrix.CreateLookAt(view.Position, view.Target, Vector3.UnitZ);
 
                 RenderScene(view.CarVisible);
 
+                int settleFrames = view.Chase && view.ZoomInTime <= 1500f ? ChaseSettleFrames : SettleFrames;
                 frame++;
-                if (frame == SettleFrames)
+                if (frame == settleFrames)
                 {
                     BaseGame.RequestFrameCapture(Path.Combine(CaptureOptions.OutputDirectory,
                         FileName(levels[levelIndex], view, Variants[variantIndex])));
                     savedFiles++;
+                    if (view.Chase && variantIndex == 0)
+                        RecordChaseView(levels[levelIndex], view);
                 }
-                else if (frame > SettleFrames)
+                else if (frame > settleFrames)
                 {
                     Advance();
                 }
@@ -235,9 +259,13 @@ namespace RacingGame.GameScreens
             RacingGameManager.Player.HoldCountdown = true;
             BaseGame.LightDirection = LensFlare.DefaultLightPos;
 
-            views = CaptureOptions.TunnelViewsOnly ? BuildTunnelViews() : BuildViews();
+            views = CaptureOptions.TunnelViewsOnly ? BuildTunnelViews()
+                : CaptureOptions.ChaseViews ? BuildChaseViews() : BuildViews();
             exportedViews = new List<object>();
-            foreach (CaptureView view in views)
+            if (CaptureOptions.ChaseViews)
+                // A chase view is exported when it is saved, with the camera the game computed (see RecordChaseView)
+                GameLogic.ChaseCamera.ResetWobbleForCapture();
+            foreach (CaptureView view in CaptureOptions.ChaseViews ? new List<CaptureView>() : views)
             {
                 exportedViews.Add(new
                 {
@@ -393,10 +421,111 @@ namespace RacingGame.GameScreens
             };
         }
 
+        /// <summary>
+        /// --chase-views: the car at the start and at 20, 50 and 80 % of the track (the points of BuildViews), drawn, at rest, seen
+        /// by the game's own chase camera with the view distance 1; then the start descent held at 5000 and 4000 ms.
+        /// </summary>
+        private static List<CaptureView> BuildChaseViews()
+        {
+            List<CaptureView> result = new List<CaptureView>();
+            Landscapes.Landscape landscape = RacingGameManager.Landscape;
+            int pointCount = landscape.Track.Points.Count;
+
+            Vector3 startPos = RacingGameManager.Player.CarPosition;
+            Vector3 startDir = Vector3.Normalize(RacingGameManager.Player.CarDirection);
+            Vector3 startUp = Vector3.Normalize(RacingGameManager.Player.CarUpVector);
+            result.Add(ChaseView("chase-start", startPos, startDir, startUp, ChaseZoomInTime, 0, 0f));
+
+            float[] percents = { 0.2f, 0.5f, 0.8f };
+            foreach (float percent in percents)
+            {
+                Matrix m = landscape.GetTrackPositionMatrix(percent, out _, out _);
+                // The segment and the percent inside it, as Track.GetTrackPositionMatrix(float, ...) computes them
+                int segment = ((int)(percent * pointCount)) % pointCount;
+                float segmentPercent = (percent - segment * (1.0f / pointCount)) / (1.0f / pointCount);
+                result.Add(ChaseView("chase-sector-" + (int)Math.Round(percent * 100), m.Translation,
+                    Vector3.Normalize(m.Forward), Vector3.Normalize(m.Up), ChaseZoomInTime, segment, segmentPercent));
+            }
+
+            result.Add(ChaseView("zoom-5000", startPos, startDir, startUp, 5000f, 0, 0f));
+            result.Add(ChaseView("zoom-4000", startPos, startDir, startUp, 4000f, 0, 0f));
+            return result;
+        }
+
+        private static CaptureView ChaseView(string name, Vector3 pos, Vector3 dir, Vector3 up, float zoomInTime,
+            int segment, float segmentPercent)
+        {
+            return new CaptureView
+            {
+                Name = name,
+                CarPosition = pos,
+                CarDirection = dir,
+                CarUp = up,
+                CarVisible = true,
+                Chase = true,
+                ZoomInTime = zoomInTime,
+                TrackSegment = segment,
+                TrackSegmentPercent = segmentPercent,
+            };
+        }
+
+        /// <summary>
+        /// --chase-views: the camera of the saved frame (eye, forward and up of the inverse view matrix), the look-at point and the
+        /// car frame the chase camera used, read right after the frame was rendered.
+        /// </summary>
+        private void RecordChaseView(RacingGameManager.Level level, CaptureView view)
+        {
+            var player = RacingGameManager.Player;
+            Matrix inverse = Matrix.Invert(BaseGame.ViewMatrix);
+            exportedViews.Add(new
+            {
+                name = view.Name,
+                camera = new
+                {
+                    eye = ToArray(inverse.Translation),
+                    forward = ToArray(inverse.Forward),
+                    up = ToArray(inverse.Up),
+                    lookAt = ToArray(player.CaptureViewLookAt),
+                },
+                cameraCar = new
+                {
+                    position = ToArray(player.CaptureCameraCarPosition),
+                    up = ToArray(player.CaptureCameraCarUp),
+                    direction = ToArray(player.CaptureCameraCarDirection),
+                    speed = player.CaptureCameraSpeed,
+                    maxSpeed = player.CaptureCameraMaxSpeed,
+                    viewDistance = player.CaptureCameraViewDistance,
+                    zoomInTime = player.CaptureCameraZoomInTime,
+                },
+                gameOver = player.GameOver,
+                car = new
+                {
+                    position = ToArray(view.CarPosition),
+                    direction = ToArray(view.CarDirection),
+                    up = ToArray(view.CarUp),
+                    visible = view.CarVisible,
+                    trackSegment = view.TrackSegment,
+                    trackSegmentPercent = view.TrackSegmentPercent,
+                },
+                files = new
+                {
+                    full = FileName(level, view, Variants[0]),
+                    nopost = FileName(level, view, Variants[1]),
+                },
+            });
+        }
+
         private static void PinCar(CaptureView view)
         {
             RacingGameManager.Player.SetCarPosition(
                 view.CarPosition, view.CarDirection, view.CarUp);
+            if (view.Chase)
+            {
+                // --chase-views: the track segment of the posed car, the held descent time and the view distance
+                RacingGameManager.Player.SetCaptureTrackSegment(view.TrackSegment, view.TrackSegmentPercent);
+                RacingGameManager.Player.CaptureZoomInTime = view.ZoomInTime;
+                RacingGameManager.Player.CaptureViewDistance = 1f;
+            }
         }
 
         private static string FileName(RacingGameManager.Level level, CaptureView view,

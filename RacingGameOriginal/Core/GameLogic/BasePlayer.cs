@@ -128,6 +128,22 @@ namespace RacingGame.GameLogic
         }
 
         /// <summary>
+        /// --capture-track-audit --chase-views: the descent time, held by the capture (with HoldCountdown) to choose the branch of the
+        /// chase camera. Not used outside the capture.
+        /// </summary>
+        internal float CaptureZoomInTime
+        {
+            get
+            {
+                return zoomInTime;
+            }
+            set
+            {
+                zoomInTime = value;
+            }
+        }
+
+        /// <summary>
         /// The amount of time to remain fully zoomed in waiting for start light;
         /// </summary>
         public const int StartGameZoomedInTime = 3000;

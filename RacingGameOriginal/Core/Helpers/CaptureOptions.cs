@@ -23,6 +23,15 @@ namespace RacingGame.Helpers
         /// <summary>True with --tunnel-views: only the tunnel view of each track is exported.</summary>
         public static bool TunnelViewsOnly { get; private set; }
 
+        /// <summary>
+        /// Option of the capture: export the views of the game's own chase camera instead of the usual fixed views (car posed at the
+        /// start and at three points of the track, plus two moments of the start descent). Without it the capture is unchanged.
+        /// </summary>
+        public const string ChaseViewsArgument = "--chase-views";
+
+        /// <summary>True with --chase-views: only the chase camera views of each track are exported.</summary>
+        public static bool ChaseViews { get; private set; }
+
         /// <summary>True when the game runs the track audit capture instead of its menus.</summary>
         public static bool Enabled { get; private set; }
 
@@ -60,6 +69,10 @@ namespace RacingGame.Helpers
                 {
                     TunnelViewsOnly = true;
                 }
+                else if (string.Equals(arg, ChaseViewsArgument, StringComparison.OrdinalIgnoreCase))
+                {
+                    ChaseViews = true;
+                }
                 else if (string.Equals(arg, "--seed", StringComparison.OrdinalIgnoreCase))
                 {
                     Seed = int.Parse(RequireValue(args, ref i, arg), CultureInfo.InvariantCulture);
@@ -79,6 +92,9 @@ namespace RacingGame.Helpers
                         throw new ArgumentException("--size expects positive values.");
                 }
             }
+
+            if (TunnelViewsOnly && ChaseViews)
+                throw new ArgumentException(TunnelViewsArgument + " and " + ChaseViewsArgument + " cannot be combined.");
 
             if (OutputDirectory.Length == 0)
                 OutputDirectory = Path.Combine(Directory.GetCurrentDirectory(), "TrackAuditCaptures");
