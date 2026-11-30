@@ -273,13 +273,19 @@ Relevé en lecture seule par sept lecteurs indépendants (deux séries), faits d
 > - Effet de la correction seule (`r5f` contre `t11`, même jeu, moteur non corrigé) : ces 5 vues, et 2 images d'audit sur 30 (`audit-Advanced-start-full` 1110 pixels, `audit-Advanced-terrain-overview` 135 pixels) ; `ui` et tunnels identiques. Les changements sont aux bords des ombres de feuilles de palmiers au sol (`exp57/diff-*.png`).
 > - `benchlib.py` prend sa référence dans `RGCE_R3_REF` ; R3 se lance désormais avec `RGCE_R3_REF=D:/development/repo/RacingGame/.claude/worktrees/rgce-original-race-camera/artifacts/original-race-camera/r5f`.
 
-### ⏳ T2.4 — Mesure de l'état final (E4, E5)
+### ✅ T2.4 — Mesure de l'état final (E4, E5)
 
 - Objectif : le rapport complet, avant la décision de l'auteur.
 - Fichiers : ce plan ; `artifacts/original-race-camera/final/report.md` et une planche (original, état de départ, état final) par piste pour `chase-start` et un secteur.
 - Étapes : build ; banc complet de l'arbre (tranche `t24`), `r3_check.py t24` ; capture de poursuite `linear` deux fois et `legacy` une fois ; `measure_chase.py` ; écart de chaque image qui change contre `r5/ref` (nombre de pixels, écart moyen, plus grand écart) et comparaison `-a` contre `-b` de `audit` et `ui` ; regarder chaque image `ui-race-hud`, `ui-pause`, `ui-race-finished` et les trois `chase-road-only` à l'œil, et au moins une pose d'audit par piste ; rien au-delà de 1000 unités ne doit avoir disparu ni rien d'anormal apparu au loin (scintillement de profondeur).
 - Validation : `r3_check.py t24` `PASS` ; `audit` et `ui` : 0 PNG différent entre `-a` et `-b` (sinon ⚠️, R4) ; écart d'image de la poursuite plus petit qu'en T0.2 sur chaque piste, porte de pose tenue sur toutes les vues ; rapport écrit. **Arrêt pour la décision de l'auteur** (T3.2).
 - Commit : `docs(ai-agent): record the measure of the race camera of the original`
+
+> Validation (2026-11-30), rapport `artifacts/original-race-camera/final/report.md`, sur `4a33bcd` et le moteur `61b7a99b7` :
+> - Banc `t25` (fait en reprise de T2.3, même code) : `r3_check.py t25` contre `r5f` **PASS** ; `ui` et `audit` : `-a` identique à `-b` (10/10, 30/30) ; contre `r5f`, seules changent `ui-race-hud`, `ui-pause`, `ui-race-finished` et les trois `audit-*-chase-road-only` (`final/diff_vs_r5f.md` ; contre `r5`, `final/diff_vs_r5.md`).
+> - Capture de poursuite `final-chase-a` et `-b` (`linear`, identiques, 18/18) et `final-chase-legacy` (`exit 0`) ; `measure_chase.py` (`final/chase-measure.md`) : écart d'image `nopost` 17,96 / 15,88 / 19,72 (Beginner / Advanced / Expert) contre 49,50 / 56,00 / 49,89 en T0.2, **plus petit sur chaque piste** ; pose : angles à 0,16 mrad au plus, œil à 3,2 mm au plus sur les vues de poursuite ; sur les vues de descente, 9,5 mm (Beginner) et 6,2 mm (Expert), la même cause qu'en T2.2 (direction de l'original non unitaire, O5).
+> - Planches par piste (`final/board-*.jpg` : original, T0.2, état final, pour `chase-start` et `chase-sector-50`) et planche des écrans de course (`final/sheet-race-screens.jpg`) regardées : cadrage de l'original, rien ne manque au loin, pas de scintillement de profondeur visible sur ces images fixes.
+> - **Arrêt pour la décision de l'auteur (T3.2).**
 
 ---
 
