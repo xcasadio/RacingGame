@@ -417,6 +417,8 @@ Arrêts : arrêts communs ; base de la copie différente de la référence préc
 
 ### ⏳ F5 — Soleil et halo
 
+> 2026-11-30 : repris par [rgce-lens-flare-tasks.md](rgce-lens-flare-tasks.md) (sur `remaster` fusionné avec le cycle de vie des composants, moteur `chantier/lens-flare`). Le détail ci-dessous est gardé pour l'historique.
+
 - Objectif : le soleil et son halo de l'original dans les trois courses, par le composant de lens flare du moteur (T3) et les données de l'original (17 éléments, 7 textures, position, tailles, fondus).
 - Prérequis : table « Dépendances ».
 - Périmètre : deux commits. (a) pointeur, parité identique ; (b) entité de soleil dans les trois mondes de course par `RaceWorldTemplates`, textures cataloguées, coupure en tunnel comme l'original (`Track.disableLensFlareInTunnel`), ADR, doc de banc. À établir en lecture avant la mesure : si la capture de l'original coupe le flare en tunnel (la vue `Advanced-tunnel` de la référence le montre allumé).
