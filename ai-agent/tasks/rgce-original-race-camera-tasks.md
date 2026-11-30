@@ -356,6 +356,7 @@ Demande de l'auteur : « Oui, avancer et pousser ». L'avance rapide était impo
   - Images de différence : `m1/diff-*.png`.
   - Cause en amont : `LitPbr.fx` échantillonne l'irradiance en ramenant les bords des faces du cube aux centres des texels extérieurs (`IrradianceSampleDirection`, « seamless IBL »).
 - **Arrêt pour la décision de l'auteur** : adopter `m1` comme nouvelle référence du banc, puis avancer `main` du moteur à `160c8566c` et `remaster` à la tête de cette branche, et pousser ; ou ne pas pousser.
+- **Réponse de l'auteur (2026-11-30) : « Adopter et pousser ».** La référence du banc devient `artifacts/original-race-camera/c2/` (hors version, `c2/README.txt`), copie de `m1` avec ses 18 empreintes de shaders. Elle remplace `c1`. `benchlib.py`, `diff_vs_r5.py` et `bench_runs.py` la prennent par défaut ; `judge_full.py m1` contre `c2` : PASS. Ensuite, `main` du moteur avance à `160c8566c`, `remaster` à la tête de `chantier/rgce-original-race-camera`, et les deux sont poussés par `artifacts/push-main-remaster.ps1`.
 
 ## Relectures du plan
 

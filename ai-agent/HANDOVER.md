@@ -329,3 +329,9 @@ Plan `ai-agent/tasks/rgce-original-race-camera-tasks.md`, approuvé par l'auteur
   2. `remaster` avance à la tête de `chantier/rgce-original-race-camera` ;
   3. on pousse, à la demande de l'auteur ;
   4. `c1` est copié dans `artifacts/` du checkout principal.
+- **Fusion et push (2026-11-30)**, à la demande de l'auteur (« Fusionner puis pousser », puis « Adopter et pousser ») :
+  - **Moteur** : `origin/main` `756c50a09` (63 commits) fusionné avec la correction, d'où `160c8566c` ; 9100 tests réussis.
+  - **Jeu** : `3654299` pointe dessus. Les images changent d'un niveau sur quelques centaines de pixels, à cause de l'échantillonnage « seamless » de l'irradiance arrivé en amont.
+  - **Référence du banc** : `c2` (`artifacts/original-race-camera/c2/` du worktree), copie de `m1`, adoptée par l'auteur.
+  - **Branches** : `main` du moteur avance à `160c8566c` et `remaster` à la tête de `chantier/rgce-original-race-camera`, puis les deux sont poussés.
+  - **Reste à faire** : copier `c2` dans `artifacts/` du checkout principal, et y faire pointer le juge.
