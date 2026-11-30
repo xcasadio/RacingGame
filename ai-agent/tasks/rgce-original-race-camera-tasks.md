@@ -305,10 +305,23 @@ Relevé en lecture seule par sept lecteurs indépendants (deux séries), faits d
 
 > **Réponse de l'auteur (2026-11-30) : « Oui, adopter ».** La référence du banc est `artifacts/original-race-camera/c1/` (hors version, `c1/README.txt`) : `views-*` et `tunnel-*` de `r5f` (T1.1 sur le moteur `61b7a99b7`) ; `ui`, `audit`, `smoke`, `profile`, export et audits de voitures de `t25` (`5505fe4` sur le moteur `61b7a99b7`). `benchlib.py` et `diff_vs_r5.py` la prennent par défaut (`RGCE_R3_REF` en choisit une autre) ; `judge_full.py t25` contre `c1` : PASS. Le juge du checkout principal (`artifacts/render-on-engine-f1676/judge.py`, référence `r5`) n'est pas touché, ce checkout étant utilisé par une autre session : `c1` y sera copié et sa référence changée à la clôture ou à la fusion (T3.3b) ; `c1` ne vit que dans ce worktree d'ici là.
 
-### ⏳ T3.3 — Vérification indépendante (E6)
+### ✅ T3.3 — Vérification indépendante (E6)
 
 - `verifier` frais sur E1 à E5 ; rejoue ce qu'il juge utile sous le verrou ; ses témoins prouvent que les portes peuvent échouer.
 - Commit : `docs(ai-agent): record the closing verification of the race camera of the original`
+
+> Vérification du 2026-11-30 par un `verifier` frais, sur `a2767db` et le moteur `61b7a99b7` : **CONFIRMED** pour E0 à E6.
+> - Il a rejoué les contrôles en lecture seule : `judge_full.py base` contre `r5`, `check_original_chase.py`, `measure_chase.py` (base et final, identiques aux rapports), `check_finish_orbit.py`, `r3_check.py t25` contre `r5f` (PASS), `judge_full.py t25` contre `c1` (PASS).
+> - Témoin que la porte peut échouer : `r3_check.py t25` contre `r5` échoue sur les 5 vues que change la correction du moteur.
+> - Contrôles indépendants : il a recalculé la formule de l'original, et vérifié que `r5f` vient bien de `dac0270` par son contenu.
+> - Il a relu le code contre l'original (`CarPhysics.cs`, `ChaseCamera.cs`, `Player.cs`, `BaseGame.cs`) et la correction du moteur : la garde d'état remet le sampler 0, et le test échoue sur `1dc1d3ca0`.
+> - Il n'a lancé ni jeu, ni build, ni test du moteur. Les réglages de l'utilisateur sont inchangés.
+>
+> Constats et suite donnée :
+> - **F1 (P3)** : sur les vues de descente, E4 n'est pas tenu au pied de la lettre (œil à 9,49 mm sur Beginner et 6,21 mm sur Expert, porte de 5 mm), alors que T2.2 et T2.4 sont ✅. L'écart est écrit partout, mais l'auteur ne l'a pas admis explicitement : O4 portait sur l'orientation, pas sur la longueur de la direction. Le vérificateur a recalculé la formule de l'original avec sa direction ramenée à une longueur de 1 : le portage la suit alors à 0,15 mm sur les 18 vues, donc tout l'écart vient de `|dir| ≠ 1`. **Laissé à l'auteur** (question de T3.3b).
+> - **F2 (P3)** : la phrase de l'ADR-0047 « seuls les écrans de course et les images d'audit de poursuite changent » ne vaut que contre `r5f`. Contre `r5`, les 30 images d'audit changent par la projection de T1.1, et 5 vues par la correction du moteur ; `final/report.md` le dit justement. **Reporté** : à préciser quand l'auteur validera l'ADR (encore `Proposed`).
+> - **F3 (P4)** : dans la source de l'ADR-0047, O4, O5 et O6 sont aux lignes 341 à 343 de ce plan, pas 339 à 341. **Reporté**, avec F2.
+> - **A1 (P4)** : entre les tests du moteur de T2.3a et le banc `r5f`, le verrou n'est resté libre que 17 s, contre 60 s exigées par R1. Sans effet sur les résultats (`-a` = `-b` partout). **Noté.**
 
 ### ⏳ T3.3b — Clôture
 
