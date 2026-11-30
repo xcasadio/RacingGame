@@ -155,7 +155,7 @@ public abstract class RaceTrackGeneratorComponent : SceneComponent, IEntityPolic
 
                 foreach (RaceGeneratedModel model in generated)
                 {
-                    AddGeneratedChild(model, world);
+                    AddGeneratedChild(model);
                 }
             }
         }
@@ -170,7 +170,7 @@ public abstract class RaceTrackGeneratorComponent : SceneComponent, IEntityPolic
         MarkBoundingBoxDirty();
     }
 
-    private void AddGeneratedChild(RaceGeneratedModel model, World world)
+    private void AddGeneratedChild(RaceGeneratedModel model)
     {
         if (!RaceTrackSpace.TryDecomposePlacement(model.Transform, out Vector3 scale, out Quaternion rotation, out Vector3 translation))
         {
@@ -198,8 +198,8 @@ public abstract class RaceTrackGeneratorComponent : SceneComponent, IEntityPolic
         child.LocalTransform.Orientation = rotation;
         child.LocalTransform.Scale = scale;
 
+        // The engine enters the child: during this generator's own entry, or at once when it rebuilds in play.
         AddChildComponent(child);
-        child.InitializeWithWorld(world);
     }
 
     // Removes the generated children, then frees the GPU buffers of the procedural models this generator created.
