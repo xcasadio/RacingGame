@@ -245,13 +245,15 @@ Relevé en lecture seule par sept lecteurs indépendants (deux séries), faits d
 > - `ui` et `audit` : `-a` identique à `-b` ; 3 écrans de course et 30 images d'audit changent (`t24/diff_vs_r5.md`).
 > - **`r3_check.py t24` : FAIL.** 14 des 15 vues de référence diffèrent de `r5`, en `linear` comme en `legacy` (les tunnels, les écrans sans course, l'export, les audits de voitures et les journaux sont identiques). Les différences sont **toutes sur les palmiers** : feuilles et ombres des feuilles, 0,02 à 2,8 % des pixels d'une image, écart jusqu'à 223 sur un canal ; la silhouette des feuilles proches change (`t24/palm-r5-left-t24-right.png`, `t24/diff-*.png`). Reproductible (`-a` = `-b`). En T1.1, avec l'ancienne poursuite et le même champ et les mêmes plans, R3 passait : la différence vient de la nouvelle poursuite, qui n'agit sur ces vues que pendant la première seconde de la course, avant que la capture de référence ne la retire (`ReferenceViewCaptureValidator.cs:220-228`) ; pendant ce temps, la caméra est 80 m au-dessus de la piste (la descente). Ce qui garde la trace de ce passage n'est pas trouvé : pas d'animation de vent, placement des palmiers à graine fixe, matériaux des palmiers en `AlphaTest` opaques. Question O6.
 
-### ⏳ T2.3a — Moteur : la passe d'ombre échantillonne le masque alpha avec le sampler du matériau (O6)
+### ✅ T2.3a — Moteur : la passe d'ombre échantillonne le masque alpha avec le sampler du matériau (O6)
 
 - Objectif : `ShadowPass.DrawShadowCaster` fixe l'unité 0 au sampler du matériau quand il lie un masque alpha, comme `SceneDepthPass` (`item.CompiledMaterial?.SamplerState ?? item.Material.SamplerState ?? SamplerState.AnisotropicClamp`), au lieu d'hériter du sampler laissé par le dessin précédent ; le garde d'état de la passe remet l'unité 0 après.
 - Où : sous-module `CasaEngine` de ce worktree, branche du moteur `chantier/shadow-mask-sampler` créée depuis `1dc1d3ca0` (`origin/main` du moteur) ; jamais `main`, jamais poussée.
 - Fichiers (moteur) : `CasaEngine/Framework/Rendering/Draw/ShadowPass.cs` ; `CasaEngine.Tests/Rendering/ShadowMaskTests.cs` (test du source, sur le modèle de ceux qui y sont).
 - Validation : build à 0 ; tests du moteur `Rendering` sous le verrou (R1) ; la preuve de comportement est celle du banc de T2.3b et T2.3.
 - Commits : moteur `fix(rendering): sample the shadow alpha mask with the material's sampler` ; jeu `chore(casaengine): sample the shadow alpha mask with the material's sampler` (pointeur du sous-module et ce plan).
+
+> Validation (2026-11-30) : commit du moteur `61b7a99b7` sur `chantier/shadow-mask-sampler` (depuis `1dc1d3ca0`), deux fichiers ; build à 0 ; tests du moteur `CasaEngine.Tests.Rendering` sous le verrou : 1394 réussis, 0 échec, 0 ignoré (`artifacts/original-race-camera/t23a-engine-tests.log`) ; le nouveau test `ShadowPass_ReadsTheMaskThroughTheMaterialSampler_LikeTheSceneDepthPass` en fait partie. Le comportement est prouvé au banc en T2.3b et T2.3.
 
 ### ⏳ T2.3b — Nouvelle référence de R3 : `r5f`
 
