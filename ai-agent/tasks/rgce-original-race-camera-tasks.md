@@ -340,6 +340,23 @@ Relevé en lecture seule par sept lecteurs indépendants (deux séries), faits d
 
 ---
 
+## Suite du 2026-11-30 : fusion d'`origin/main` du moteur, avant de pousser
+
+Demande de l'auteur : « Oui, avancer et pousser ». L'avance rapide était impossible : `origin/main` du moteur avait reçu 63 commits après `1dc1d3ca0`, et son dernier commit est `756c50a09`. Sur une nouvelle demande de l'auteur (« Fusionner puis pousser »), la fusion a été faite, à condition de s'arrêter avant de pousser si des images changent.
+
+- **Moteur.** Le commit `160c8566c`, sur `chantier/shadow-mask-sampler`, fusionne `origin/main` `756c50a09` sans conflit. Il ne diffère d'`origin/main` que par la correction `61b7a99b7`.
+  - Shaders régénérés depuis les sources : 18 shaders. Trois diffèrent de `r5`, `IblConvolution`, `LitPbr` et `skinEffect`, dont les sources ont changé en amont. Leurs empreintes sont dans `artifacts/original-race-camera/m1/shaders.sha256`, et le banc les lit dans `RGCE_SHADERS_REF`.
+  - Builds à 0. Outil de cuisson : `--worlds --verify`, `--verify` et `--check` à 0 ; générateur `--check` à 0.
+  - Tests du moteur sous le verrou : 9100 réussis, 0 échec, 0 ignoré.
+- **Jeu.** Le commit `3654299` pointe sur `160c8566c`.
+- **Banc complet `m1`** (`m1-runs.txt`) : toutes les passes `exit 0`, aucune ligne `[Warning]`/`[Error]`, `-a` identique à `-b` partout. Export, audits de voitures, `smoke` et `profile` identiques à `c1`.
+- **Les images changent contre `c1`** (`m1/judge_c1.txt`) : toutes les vues de référence et tous les tunnels, `ui-car-selection` et les trois écrans de course, 27 images d'audit sur 30.
+  - L'écart est infime : 469 pixels sur les 15 vues `linear`, presque tous d'un niveau. Deux pixels dépassent 3 niveaux (jusqu'à 30, `Beginner-sector-20`).
+  - Ailleurs : 9048 pixels sur les vues `legacy` (2 niveaux au plus) et 2242 sur les audits, dont 4 pixels au-delà de 3 niveaux (jusqu'à 24, `audit-Expert-sector-80`).
+  - Images de différence : `m1/diff-*.png`.
+  - Cause en amont : `LitPbr.fx` échantillonne l'irradiance en ramenant les bords des faces du cube aux centres des texels extérieurs (`IrradianceSampleDirection`, « seamless IBL »).
+- **Arrêt pour la décision de l'auteur** : adopter `m1` comme nouvelle référence du banc, puis avancer `main` du moteur à `160c8566c` et `remaster` à la tête de cette branche, et pousser ; ou ne pas pousser.
+
 ## Relectures du plan
 
 - **2026-11-23, première relecture (`plan-verifier`) : REVISE**, six points, tous repris : (1) la voiture de l'original posée aux secteurs garde un segment de piste périmé, et le temps de descente à 0 ouvre les tests de chute et d'arrivée → T0.1 pose le segment avec la voiture, tient le temps de descente à 1000 ms, relève le repère de voiture réellement utilisé et contrôle la formule sur chaque vue ; (2) le banc ne visait que le checkout principal → banc copié dans l'arbre (P1), passe de base T0.0 ; (3) aucun outil ne prouvait R3 → `r3_check.py`, sous-ensemble nommé ; (4) T2.3 n'avait pas de pose de fin → ligne de journal de `UiScreenCaptureValidator` ; (5) la porte de T2.1 ne pouvait pas juger la correspondance des repères → P4 et E4 restreints « à repère donné », mesure de la racine au repos en T0.2 avec arrêt ; (6) les images à adopter pouvaient cesser d'être reproductibles → `-a` = `-b` exigé pour `audit` et `ui` (R4).
