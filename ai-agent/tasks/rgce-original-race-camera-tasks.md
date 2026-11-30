@@ -231,7 +231,7 @@ Relevé en lecture seule par sept lecteurs indépendants (deux séries), faits d
 > - Banc `t24` : `audit` et `ui` identiques entre `-a` et `-b` (R4 : reproductibles avec la descente).
 > - Écart d'image moyen des vues de descente : **7,8** contre 48,2 en T0.2.
 
-### ⚠️ T2.3 — L'orbite de fin de l'original (E4)
+### ✅ T2.3 — L'orbite de fin de l'original (E4)
 
 - Objectif : l'orbite de fin (D3, P7).
 - Fichiers : `ChaseCameraRigComponent.cs` ; `RacingGameCasaEngine/Bootstrap/UiScreenCaptureValidator.cs`, qui écrit au journal, au moment de la capture `race-finished`, une ligne d'information avec la position, le haut et l'avant de la racine de la voiture et l'œil, l'avant et le haut de la caméra (niveau `Info` : la règle des journaux ne regarde que `[Warning]` et `[Error]`) ; ce plan.
@@ -244,6 +244,11 @@ Relevé en lecture seule par sept lecteurs indépendants (deux séries), faits d
 > - **Orbite** : `check_finish_orbit.py` sur la ligne `[Capture] race-finished pose` de `ui-a` et `ui-b` : œil à 0,004 mm de la formule de `Player.cs:115-117` convertie, avant à 0,0002 mrad, haut à 0 : **PASS**.
 > - `ui` et `audit` : `-a` identique à `-b` ; 3 écrans de course et 30 images d'audit changent (`t24/diff_vs_r5.md`).
 > - **`r3_check.py t24` : FAIL.** 14 des 15 vues de référence diffèrent de `r5`, en `linear` comme en `legacy` (les tunnels, les écrans sans course, l'export, les audits de voitures et les journaux sont identiques). Les différences sont **toutes sur les palmiers** : feuilles et ombres des feuilles, 0,02 à 2,8 % des pixels d'une image, écart jusqu'à 223 sur un canal ; la silhouette des feuilles proches change (`t24/palm-r5-left-t24-right.png`, `t24/diff-*.png`). Reproductible (`-a` = `-b`). En T1.1, avec l'ancienne poursuite et le même champ et les mêmes plans, R3 passait : la différence vient de la nouvelle poursuite, qui n'agit sur ces vues que pendant la première seconde de la course, avant que la capture de référence ne la retire (`ReferenceViewCaptureValidator.cs:220-228`) ; pendant ce temps, la caméra est 80 m au-dessus de la piste (la descente). Ce qui garde la trace de ce passage n'est pas trouvé : pas d'animation de vent, placement des palmiers à graine fixe, matériaux des palmiers en `AlphaTest` opaques. Question O6.
+
+> **Reprise (2026-11-30), après T2.3a et T2.3b**, banc complet `t25` (`t25-runs.txt`) sur `5505fe4` et le moteur `61b7a99b7` : build à 0 ; toutes les passes `exit 0`, aucune ligne `[Warning]`/`[Error]`.
+> - **`r3_check.py t25` contre `r5f` : PASS** (`t25/r3_check_r5f.txt`) : vues de référence et tunnels (`linear`, `legacy`), sept écrans sans course, mesures de scène, export, audits de voitures, `smoke`, `profile`, journaux.
+> - **Orbite** : `check_finish_orbit.py` sur `ui-a` et `ui-b` : œil à 0,004 mm, avant à 0,0002 mrad, haut à 0 : PASS.
+> - `ui` 10/10 et `audit` 30/30 : `-a` identique à `-b`. Contre `r5f` (T1.1 sur le même moteur), seules changent les images qui dépendent de la caméra de course : `ui-race-hud`, `ui-pause`, `ui-race-finished` et les trois `audit-*-chase-road-only` ; les 27 autres images d'audit sont identiques (avec le moteur non corrigé, `t24`, les 30 changeaient).
 
 ### ✅ T2.3a — Moteur : la passe d'ombre échantillonne le masque alpha avec le sampler du matériau (O6)
 
