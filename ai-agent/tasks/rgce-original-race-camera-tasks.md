@@ -255,12 +255,18 @@ Relevé en lecture seule par sept lecteurs indépendants (deux séries), faits d
 
 > Validation (2026-11-30) : commit du moteur `61b7a99b7` sur `chantier/shadow-mask-sampler` (depuis `1dc1d3ca0`), deux fichiers ; build à 0 ; tests du moteur `CasaEngine.Tests.Rendering` sous le verrou : 1394 réussis, 0 échec, 0 ignoré (`artifacts/original-race-camera/t23a-engine-tests.log`) ; le nouveau test `ShadowPass_ReadsTheMaskThroughTheMaterialSampler_LikeTheSceneDepthPass` en fait partie. Le comportement est prouvé au banc en T2.3b et T2.3.
 
-### ⏳ T2.3b — Nouvelle référence de R3 : `r5f`
+### ✅ T2.3b — Nouvelle référence de R3 : `r5f`
 
 - Objectif : la référence de R3 sur le moteur corrigé, rendue par l'état de T1.1 (`dac0270`, ancienne poursuite, champ et plans de l'original).
 - Étapes : `git checkout --detach dac0270` dans ce worktree (le sous-module reste sur le commit de T2.3a) ; build ; banc complet `r5f` ; retour sur la branche ; build. `benchlib.py` lit sa référence dans `RGCE_R3_REF` (par défaut `r5`).
 - Validation : `r5f` `-a` identique à `-b` ; écart de `r5f` à `r5` mesuré et décrit : seulement les bords d'ombres de masques alpha (sinon ⚠️) ; les journaux sans nouvelle ligne `[Warning]`/`[Error]`.
 - Commit : `docs(ai-agent): record the R3 reference on the fixed shadow pass`
+
+> Validation (2026-11-30), banc complet `artifacts/original-race-camera/r5f/` (`r5f-runs.txt`), rendu par `dac0270` (T1.1) sur le moteur `61b7a99b7` ; build à 0 ; toutes les passes `exit 0`, aucune ligne `[Warning]`/`[Error]` ; réglages de l'utilisateur inchangés ; puis retour sur la branche (`1299ce4`) et build à 0.
+> - `-a` identique à `-b` pour toutes les images (`views-*` 15/15, `tunnel-*` 3/3, `ui` 10/10, `audit` 30/30).
+> - Contre `r5` (`r5f/r3_vs_r5.txt`) : seules les vues de référence changent, 5 sur 15, en `linear` et en `legacy` (`Advanced-overview`, `Advanced-start`, `Beginner-sector-20`, `Expert-sector-20`, `Expert-sector-50` : de 3 pixels à 3,0 % d'une image, écart jusqu'à 80) ; tunnels, sept écrans sans course, mesures de scène, export, audits de voitures, `smoke`, `profile` et journaux : identiques.
+> - Effet de la correction seule (`r5f` contre `t11`, même jeu, moteur non corrigé) : ces 5 vues, et 2 images d'audit sur 30 (`audit-Advanced-start-full` 1110 pixels, `audit-Advanced-terrain-overview` 135 pixels) ; `ui` et tunnels identiques. Les changements sont aux bords des ombres de feuilles de palmiers au sol (`exp57/diff-*.png`).
+> - `benchlib.py` prend sa référence dans `RGCE_R3_REF` ; R3 se lance désormais avec `RGCE_R3_REF=D:/development/repo/RacingGame/.claude/worktrees/rgce-original-race-camera/artifacts/original-race-camera/r5f`.
 
 ### ⏳ T2.4 — Mesure de l'état final (E4, E5)
 
