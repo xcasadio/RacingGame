@@ -291,10 +291,12 @@ Relevé en lecture seule par sept lecteurs indépendants (deux séries), faits d
 
 ## Phase 3 — Décision, documents, clôture
 
-### ⏳ T3.1 — Documents et ADR (E6)
+### ✅ T3.1 — Documents et ADR (E6)
 
 - Fichiers : `docs/decisions/0047-…md` (`Proposed`) et son index ; `RacingGameCasaEngine/Assets/README.md` (caméra d'un monde de course) ; `ai-agent/HANDOVER.md` ; `ai-agent/README.md` ; ce plan.
 - Commit : `docs(adr): record the race camera of the original`, puis `docs(racing-casa): describe the race camera of the original`
+
+> Fait le 2026-11-30 : ADR-0047 (`Proposed`) et son index (`64fb864`) ; `RacingGameCasaEngine/Assets/README.md` (caméra d'un monde de course, dépendance au moteur `61b7a99b7`), `ai-agent/HANDOVER.md` (§20), `ai-agent/README.md`, ce plan.
 
 ### ✅ T3.2 — Décision de l'auteur sur la référence du banc
 

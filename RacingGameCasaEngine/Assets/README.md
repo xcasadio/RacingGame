@@ -101,6 +101,13 @@ The game loads its worlds and its player car from assets ([ADR-0042](../../docs/
 
 - Files and catalogue entries: `Worlds/FrontEnd.world` (`World.FrontEnd`), `Worlds/Race/TrackBeginner.world`, `TrackAdvanced.world`, `TrackExpert.world` (`World.Race.Track<Track>`), `Worlds/CarSelection.world` (`World.CarSelection`), `Entities/PlayerCar.entity` (`Entity.PlayerCar`).
 - A race world holds the camera (the engine's `PerspectiveCameraComponent`, posed by its transform: [ADR-0045](../../docs/decisions/0045-rgce-poses-its-cameras-through-the-engine-perspective-camera.md)), `RaceRoot`, the light `Light.Key`, the five track generators, the scenery (649, 904 and 1745 entities), three checkpoints and `PlayerStart`, plus its environment: shadows, ambient, the linear colour pipeline and `specular_cubemap_asset_id` = `Texture.SkyCubeMap`. It holds no car. The scenery is the one of the seed of [ADR-0041](../../docs/decisions/0041-rgce-draws-the-scenery-of-the-game-with-the-seed-of-the-reference-capture.md), frozen in the file.
+- The race camera is the original's ([ADR-0047](../../docs/decisions/0047-rgce-follows-the-race-camera-of-the-original.md)):
+  - **Projection**: `RaceWorldTemplates.CreateCameraEntity` writes a field of view of π/2, a far plane of 1750 and a near plane of 0.5 into the world files. The far plane is set first, because the near plane is clamped against it.
+  - **Rig**: `ChaseCameraRigComponent` poses the camera every frame:
+    - the original's chase behind the car root, its distance growing with the speed and the view distance (PageUp / PageDown, X / Y on the pad, the mouse wheel; 0.4 to 1.8);
+    - the original's descent from above the car, replayed over the 3 s countdown;
+    - the original's orbit around the car at the finish.
+  - **Engine dependency**: the reference views only stay identical with the engine's shadow pass reading alpha masks through the material's sampler (engine `61b7a99b7`).
 - **The builders are the source.** `RacingGame.Gameplay/Race/RaceWorldTemplates.cs` and `RacingGame.Gameplay/Entities/RaceCarEntityFactory.cs` build the entities; the tool writes the files from them:
   1. `scripts/RgceAssetCooker/bin/Debug/net9.0-windows/RgceAssetCooker.exe --worlds` writes the six files (a second run writes nothing);
   2. `python scripts/generate_rgce_content_assets.py` catalogues them;
