@@ -296,10 +296,12 @@ Relevé en lecture seule par sept lecteurs indépendants (deux séries), faits d
 - Fichiers : `docs/decisions/0047-…md` (`Proposed`) et son index ; `RacingGameCasaEngine/Assets/README.md` (caméra d'un monde de course) ; `ai-agent/HANDOVER.md` ; `ai-agent/README.md` ; ce plan.
 - Commit : `docs(adr): record the race camera of the original`, puis `docs(racing-casa): describe the race camera of the original`
 
-### ⏳ T3.2 — Décision de l'auteur sur la référence du banc
+### ✅ T3.2 — Décision de l'auteur sur la référence du banc
 
 - Question posée avec le rapport de T2.4 : adopter les images de T2.4 comme nouvelle référence du banc pour `audit` et `ui` (`views-*`, `tunnel-*` restent ceux de `r5f`, la référence de R3 après T2.3b). Réponse écrite ici ; si oui, la référence est copiée sous `artifacts/original-race-camera/c1/ref` et `judge.py` reçoit sa nouvelle racine (hors version).
 - Commit : `docs(ai-agent): record the bench reference of the race camera of the original`
+
+> **Réponse de l'auteur (2026-11-30) : « Oui, adopter ».** La référence du banc est `artifacts/original-race-camera/c1/` (hors version, `c1/README.txt`) : `views-*` et `tunnel-*` de `r5f` (T1.1 sur le moteur `61b7a99b7`) ; `ui`, `audit`, `smoke`, `profile`, export et audits de voitures de `t25` (`5505fe4` sur le moteur `61b7a99b7`). `benchlib.py` et `diff_vs_r5.py` la prennent par défaut (`RGCE_R3_REF` en choisit une autre) ; `judge_full.py t25` contre `c1` : PASS. Le juge du checkout principal (`artifacts/render-on-engine-f1676/judge.py`, référence `r5`) n'est pas touché, ce checkout étant utilisé par une autre session : `c1` y sera copié et sa référence changée à la clôture ou à la fusion (T3.3b) ; `c1` ne vit que dans ce worktree d'ici là.
 
 ### ⏳ T3.3 — Vérification indépendante (E6)
 
