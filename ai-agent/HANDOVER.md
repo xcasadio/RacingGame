@@ -324,3 +324,8 @@ Plan `ai-agent/tasks/rgce-original-race-camera-tasks.md`, approuvé par l'auteur
   - interface, audits, export et audits de voitures de `t25`.
   `c1` ne vit que dans `artifacts/original-race-camera/` du worktree, hors version. Le juge du checkout principal (`artifacts/render-on-engine-f1676/judge.py`) vise encore `r5`.
 - **Laissés pour plus tard** : les effets de choc (O1) ; l'orientation de la voiture du portage, qui garde la direction de la route alors que l'original garde son haut (O5, 6,7 à 13,4 mrad au départ).
+- **Clôture (2026-11-30)** : vérification indépendante **CONFIRMED** (E0 à E6). Constats laissés à l'auteur : l'écart de 9,5 et 6,2 mm des vues de descente (F1) ; deux formulations de l'ADR-0047 à préciser quand il la validera (F2, F3). Pour fusionner :
+  1. `main` du moteur avance à `61b7a99b7` ;
+  2. `remaster` avance à la tête de `chantier/rgce-original-race-camera` ;
+  3. on pousse, à la demande de l'auteur ;
+  4. `c1` est copié dans `artifacts/` du checkout principal.

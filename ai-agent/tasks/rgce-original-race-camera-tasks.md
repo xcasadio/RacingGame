@@ -323,10 +323,20 @@ Relevé en lecture seule par sept lecteurs indépendants (deux séries), faits d
 > - **F3 (P4)** : dans la source de l'ADR-0047, O4, O5 et O6 sont aux lignes 341 à 343 de ce plan, pas 339 à 341. **Reporté**, avec F2.
 > - **A1 (P4)** : entre les tests du moteur de T2.3a et le banc `r5f`, le verrou n'est resté libre que 17 s, contre 60 s exigées par R1. Sans effet sur les résultats (`-a` = `-b` partout). **Noté.**
 
-### ⏳ T3.3b — Clôture
+### ✅ T3.3b — Clôture
 
 - Aucun verrou ni processus de cette session ; `git status` propre ; état final dans `ai-agent/README.md` et `HANDOVER.md` ; question à l'auteur : avancer `remaster` et pousser.
 - Commit : `docs(ai-agent): close the race camera of the original plan`
+
+> Clôture du 2026-11-30 :
+> - Aucun verrou (`D:/development/rgce-run.lock` absent) ni jeu lancé par cette session. Les processus `dotnet.exe` restants sont des serveurs de build, laissés tels quels.
+> - `git status` propre hors `artifacts/` (ignoré). Sous-module à `61b7a99b7`, propre. Réglages de l'utilisateur aux empreintes attendues.
+> - **Rien n'est poussé ni avancé.** `remaster` (`cb078b6`) est un ancêtre de la branche du chantier.
+> - Questions à l'auteur :
+>   - avancer `main` du moteur à `61b7a99b7` (branche `chantier/shadow-mask-sampler`, partie de `origin/main` `1dc1d3ca0`), puis `remaster` à la tête de cette branche, et pousser les deux ;
+>   - admettre ou non l'écart de F1 (vues de descente au-delà de 5 mm) ;
+>   - quand copier `c1` dans `artifacts/` du checkout principal et y changer la référence de `judge.py` (ce checkout est utilisé par une autre session) ;
+>   - retirer ou garder le worktree.
 
 ---
 
