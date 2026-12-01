@@ -109,12 +109,14 @@ Commandes lancées depuis W (les chemins relatifs se lisent depuis W ; `measure_
   - `measure_base` (`A/lf-g1r/base-measure`) : linéaire `E` 15 vues nopost 12,772 / full 28,919, 3 tunnels 12,471 / 14,744, `M` 29,150, sondes 27/34 3/4 30/33 3/3 ; legacy 14,134 / 28,312, tunnels 13,471 / 15,171, `M` 33,979, sondes 19/34 0/4 30/33 3/3. Valeurs de départ de la mesure de G4.
   - Réglages de l'utilisateur inchangés (empreintes attendues), verrou rendu. Les tranches suivantes s'appuient sur `lf-g1r` là où le plan écrit `lf-g1`.
 
-### ⏳ G2 — Le jeu sur le moteur du lens flare
+### ✅ G2 — Le jeu sur le moteur du lens flare
 
 - Prérequis : L3 du moteur ✅ (vérification CONFIRMED).
 - Objectif : pointeur sur la tête de `chantier/lens-flare` ; rien ne change à l'image tant que le jeu n'a pas de composant de flare.
 - Validation : validation commune, tranche `lf-g2` ; `judge_full.py lf-g2` contre `A/c2` (ou contre `A/lf-g1` si l'auteur l'a adoptée en G1) : PASS ; poursuites identiques à l'octet à celles de `lf-g1`. Sinon : règle « Parité réfutée » du plan du moteur (L1 en ⚠️, arrêt, décision de l'auteur).
 - Commit : `chore(casaengine): point CasaEngine at the lens flare component`
+- **Note de validation (2026-12-01)** : L3 du moteur ✅ (`e750a9c74`, verifier CONFIRMED). Pointeur `CasaEngine` sur `e750a9c74`, tête de `chantier/lens-flare` (L1 `daf91454d`, L2 `5dec4fafc`, L3 `e750a9c74`) ; `MGUI` et `NvgSharp` inchangés. `dotnet build RacingGame.slnx` 0 erreur ; cuiseur reconstruit, `--worlds --verify` 0 écart (6 fichiers, 3341 entités, 3367 composants), `--verify` 0, `--check` 0 ; `bin` à 95 `.xnb`.
+  - Banc `lf-g2` : toutes les passes à 0, aucun avertissement, réglages inchangés ; `judge_full.py lf-g2` contre `A/c2` : **PASS** (76 images, export et audits identiques). Poursuites `lf-g2-chase-a`, `-b`, `-legacy` : 18 images chacune, `-a` = `-b`, et **identiques à l'octet à celles de `lf-g1r`** ; `measure_chase` et `measure_base` donnent exactement les mêmes chiffres que `lf-g1r` (note de G1). Le moteur du lens flare ne change rien tant que le jeu n'a pas de composant de flare : la parité n'est pas réfutée.
 
 ### ⏳ G3 — Textures du flare
 
