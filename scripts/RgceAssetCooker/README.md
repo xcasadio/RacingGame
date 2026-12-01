@@ -65,7 +65,7 @@ these files (plan `ai-agent/tasks/rgce-worlds-as-assets-tasks.md`, M5).
 | Asset | File | Catalogue name | Type | Entities |
 |---|---|---|---|---|
 | Front end | `Worlds/FrontEnd.world` | `World.FrontEnd` | `world` | 2 (camera, player start) |
-| Races | `Worlds/Race/Track<Beginner\|Advanced\|Expert>.world` | `World.Race.Track<Track>` | `world` | 661, 916, 1757 (5 generators, the scenery, camera, `RaceRoot`, `Light.Key`, 3 checkpoints, player start) |
+| Races | `Worlds/Race/Track<Beginner\|Advanced\|Expert>.world` | `World.Race.Track<Track>` | `world` | 662, 917, 1758 (5 generators, the scenery, camera, `RaceRoot`, `Light.Key`, `Sun`, 3 checkpoints, player start) |
 | Car selection | `Worlds/CarSelection.world` | `World.CarSelection` | `world` | 4 (`Carousel.Light`, three plates) |
 | Player car | `Entities/PlayerCar.entity` | `Entity.PlayerCar` | `entity` | the entity of `RaceCarEntityFactory.Create()`, renamed `Entity.PlayerCar` |
 

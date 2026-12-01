@@ -5,6 +5,7 @@ namespace RacingGame.Gameplay.Race;
 internal static class RaceWorldNames
 {
     internal const string KeyLightEntityName = "Light.Key";
+    internal const string SunEntityName = "Sun";
     internal const string CameraEntityName = "BootstrapCamera";
     internal const string PlayerStartEntityName = "PlayerStart";
     internal const string PlayerCarEntityName = "PlayerCar";

@@ -48,6 +48,10 @@
           "picture_offset": {
             "x": 0.0,
             "y": 0.0
+          },
+          "picture_scale": {
+            "x": 1.0,
+            "y": 1.0
           }
         },
         "components": [
@@ -98,6 +102,11 @@
             "id": "0a123585-20bb-586e-b5eb-9454e7324388",
             "name": "RaceShadowFocusComponent",
             "type": "RaceShadowFocusComponent"
+          },
+          {
+            "id": "dfce1897-62f9-58ce-8b42-d2e9bd64fc76",
+            "name": "RaceSunTunnelComponent",
+            "type": "RaceSunTunnelComponent"
           }
         ],
         "script_class_name": null
@@ -154,6 +163,255 @@
           "inner_cone_angle_degrees": 20.0,
           "outer_cone_angle_degrees": 35.0,
           "cast_shadows": true
+        },
+        "components": [],
+        "script_class_name": null
+      }
+    },
+    {
+      "asset_id": "00000000-0000-0000-0000-000000000000",
+      "entity": {
+        "id": "0614b151-db93-502a-bb43-0cd3e7ee3d43",
+        "name": "Sun",
+        "policy_source": "Explicit",
+        "mobility": "Static",
+        "tick_policy": "Never",
+        "spatial_policy": "StaticIndex",
+        "render_dynamic_policy": "Static",
+        "root_component": {
+          "id": "0193c4e3-fdb3-5aa5-a088-75ce6de5c22e",
+          "name": "LensFlareComponent",
+          "type": "LensFlareComponent",
+          "local_transform": {
+            "position": {
+              "x": 2500.0,
+              "y": 15000.0,
+              "z": 22500.0
+            },
+            "scale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "rotation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0,
+              "w": 1.0
+            }
+          },
+          "children_component": [],
+          "camera_relative": true,
+          "size": 0.24414062,
+          "edge_fade_start": 0.5714286,
+          "elements": [
+            {
+              "texture_asset_id": "1e3f14cc-e102-5985-8c6d-b26ce5f38192",
+              "position": 1.2,
+              "scale": 0.55,
+              "color": {
+                "r": 175,
+                "g": 175,
+                "b": 255,
+                "a": 20
+              },
+              "intensity": 0.5625
+            },
+            {
+              "texture_asset_id": "4b91e2fd-2c99-533c-8d4b-cbbf85a17b43",
+              "position": 1.0,
+              "scale": 0.9,
+              "color": {
+                "r": 255,
+                "g": 255,
+                "b": 255,
+                "a": 255
+              },
+              "intensity": 0.75,
+              "fades_at_screen_edge": false
+            },
+            {
+              "texture_asset_id": "d74cea9b-1844-53bc-bfcf-3463a8917608",
+              "position": 1.0,
+              "scale": 1.8,
+              "color": {
+                "r": 255,
+                "g": 255,
+                "b": 255,
+                "a": 128
+              },
+              "intensity": 0.5625
+            },
+            {
+              "texture_asset_id": "56e18fd4-1a7d-5eb1-b46c-0cf1f66a8a1b",
+              "position": 1.0,
+              "scale": 2.6,
+              "color": {
+                "r": 255,
+                "g": 255,
+                "b": 200,
+                "a": 100
+              },
+              "intensity": 0.75,
+              "fades_at_screen_edge": false
+            },
+            {
+              "texture_asset_id": "1e3f14cc-e102-5985-8c6d-b26ce5f38192",
+              "position": 0.5,
+              "scale": 0.12,
+              "color": {
+                "r": 60,
+                "g": 60,
+                "b": 180,
+                "a": 35
+              },
+              "intensity": 0.5625
+            },
+            {
+              "texture_asset_id": "1e3f14cc-e102-5985-8c6d-b26ce5f38192",
+              "position": 0.45,
+              "scale": 0.46,
+              "color": {
+                "r": 100,
+                "g": 100,
+                "b": 200,
+                "a": 60
+              },
+              "intensity": 0.5625
+            },
+            {
+              "texture_asset_id": "1e3f14cc-e102-5985-8c6d-b26ce5f38192",
+              "position": 0.4,
+              "scale": 0.17,
+              "color": {
+                "r": 120,
+                "g": 120,
+                "b": 220,
+                "a": 40
+              },
+              "intensity": 0.5625
+            },
+            {
+              "texture_asset_id": "2d144226-dfc1-5a63-b447-e764ac60c71a",
+              "position": 0.15,
+              "scale": 0.2,
+              "color": {
+                "r": 60,
+                "g": 60,
+                "b": 255,
+                "a": 100
+              },
+              "intensity": 0.5625
+            },
+            {
+              "texture_asset_id": "c6be3c44-22d2-5cb0-b53e-09820b6ed0b1",
+              "position": -0.5,
+              "scale": 0.2,
+              "color": {
+                "r": 255,
+                "g": 60,
+                "b": 60,
+                "a": 130
+              },
+              "intensity": 0.5625
+            },
+            {
+              "texture_asset_id": "c6be3c44-22d2-5cb0-b53e-09820b6ed0b1",
+              "position": -0.15,
+              "scale": 0.15,
+              "color": {
+                "r": 255,
+                "g": 60,
+                "b": 60,
+                "a": 90
+              },
+              "intensity": 0.5625
+            },
+            {
+              "texture_asset_id": "55e3201a-ffa1-53df-85a7-75ea3ef139bb",
+              "position": -0.3,
+              "scale": 0.6,
+              "color": {
+                "r": 60,
+                "g": 60,
+                "b": 255,
+                "a": 180
+              },
+              "intensity": 0.5625
+            },
+            {
+              "texture_asset_id": "55e3201a-ffa1-53df-85a7-75ea3ef139bb",
+              "position": -0.4,
+              "scale": 0.2,
+              "color": {
+                "r": 220,
+                "g": 80,
+                "b": 80,
+                "a": 98
+              },
+              "intensity": 0.5625
+            },
+            {
+              "texture_asset_id": "1e3f14cc-e102-5985-8c6d-b26ce5f38192",
+              "position": -0.5,
+              "scale": 0.1,
+              "color": {
+                "r": 220,
+                "g": 80,
+                "b": 80,
+                "a": 85
+              },
+              "intensity": 0.5625
+            },
+            {
+              "texture_asset_id": "55e3201a-ffa1-53df-85a7-75ea3ef139bb",
+              "position": -0.6,
+              "scale": 0.5,
+              "color": {
+                "r": 60,
+                "g": 60,
+                "b": 255,
+                "a": 80
+              },
+              "intensity": 0.5625
+            },
+            {
+              "texture_asset_id": "2d144226-dfc1-5a63-b447-e764ac60c71a",
+              "position": -0.8,
+              "scale": 0.3,
+              "color": {
+                "r": 90,
+                "g": 60,
+                "b": 255,
+                "a": 110
+              },
+              "intensity": 0.5625
+            },
+            {
+              "texture_asset_id": "55e3201a-ffa1-53df-85a7-75ea3ef139bb",
+              "position": -0.95,
+              "scale": 0.5,
+              "color": {
+                "r": 60,
+                "g": 60,
+                "b": 255,
+                "a": 120
+              },
+              "intensity": 0.5625
+            },
+            {
+              "texture_asset_id": "1e3f14cc-e102-5985-8c6d-b26ce5f38192",
+              "position": -1.0,
+              "scale": 0.15,
+              "color": {
+                "r": 60,
+                "g": 60,
+                "b": 255,
+                "a": 85
+              },
+              "intensity": 0.5625
+            }
+          ]
         },
         "components": [],
         "script_class_name": null

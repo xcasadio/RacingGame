@@ -29,6 +29,61 @@ internal static class RaceWorldTemplates
     // kept for the legacy shaders that read it.
     private static readonly Color KeyLightSpecularColor = new(235, 235, 235);
 
+    // The sun of the original is the camera position plus DefaultSunPos = (2500, -22500, 15000) in its Z-up space
+    // (Core/Graphics/LensFlare.cs:38-39, Render), so (2500, 15000, 22500) in the port's axes.
+    private static readonly Vector3 SunOffset = new(2500f, 15000f, 22500f);
+
+    // The intensity the original's flare reaches and keeps (LensFlare.cs Render: thisSunIntensity, without occlusion).
+    private const float SunFlareIntensity = 0.75f;
+
+    // The texture assets of the flare, cooked by scripts/RgceAssetCooker (CookPlanner.LensFlareTextureStems).
+    private static class SunFlareTextures
+    {
+        /// <summary>Texture.Sun</summary>
+        public static readonly Guid Sun = new("4b91e2fd-2c99-533c-8d4b-cbbf85a17b43");
+
+        /// <summary>Texture.Glow</summary>
+        public static readonly Guid Glow = new("56e18fd4-1a7d-5eb1-b46c-0cf1f66a8a1b");
+
+        /// <summary>Texture.Lens</summary>
+        public static readonly Guid Lens = new("c6be3c44-22d2-5cb0-b53e-09820b6ed0b1");
+
+        /// <summary>Texture.Streaks</summary>
+        public static readonly Guid Streaks = new("d74cea9b-1844-53bc-bfcf-3463a8917608");
+
+        /// <summary>Texture.Ring</summary>
+        public static readonly Guid Ring = new("2d144226-dfc1-5a63-b447-e764ac60c71a");
+
+        /// <summary>Texture.Halo</summary>
+        public static readonly Guid Halo = new("55e3201a-ffa1-53df-85a7-75ea3ef139bb");
+
+        /// <summary>Texture.Circle</summary>
+        public static readonly Guid Circle = new("1e3f14cc-e102-5985-8c6d-b26ce5f38192");
+    }
+
+    // LensFlare.cs:164-222, flareTypes, in order: texture, position on the line (1 on the sun, 0 on the centre of the view),
+    // scale of the reference size, colour (RGB tint, A opacity).
+    private static readonly (Guid Texture, float Position, float Scale, Color Color)[] SunFlareElements =
+    [
+        (SunFlareTextures.Circle, 1.2f, 0.55f, new Color(175, 175, 255, 20)),
+        (SunFlareTextures.Sun, 1.0f, 0.9f, new Color(255, 255, 255, 255)),
+        (SunFlareTextures.Streaks, 1.0f, 1.8f, new Color(255, 255, 255, 128)),
+        (SunFlareTextures.Glow, 1.0f, 2.6f, new Color(255, 255, 200, 100)),
+        (SunFlareTextures.Circle, 0.5f, 0.12f, new Color(60, 60, 180, 35)),
+        (SunFlareTextures.Circle, 0.45f, 0.46f, new Color(100, 100, 200, 60)),
+        (SunFlareTextures.Circle, 0.4f, 0.17f, new Color(120, 120, 220, 40)),
+        (SunFlareTextures.Ring, 0.15f, 0.2f, new Color(60, 60, 255, 100)),
+        (SunFlareTextures.Lens, -0.5f, 0.2f, new Color(255, 60, 60, 130)),
+        (SunFlareTextures.Lens, -0.15f, 0.15f, new Color(255, 60, 60, 90)),
+        (SunFlareTextures.Halo, -0.3f, 0.6f, new Color(60, 60, 255, 180)),
+        (SunFlareTextures.Halo, -0.4f, 0.2f, new Color(220, 80, 80, 98)),
+        (SunFlareTextures.Circle, -0.5f, 0.1f, new Color(220, 80, 80, 85)),
+        (SunFlareTextures.Halo, -0.6f, 0.5f, new Color(60, 60, 255, 80)),
+        (SunFlareTextures.Ring, -0.8f, 0.3f, new Color(90, 60, 255, 110)),
+        (SunFlareTextures.Halo, -0.95f, 0.5f, new Color(60, 60, 255, 120)),
+        (SunFlareTextures.Circle, -1.0f, 0.15f, new Color(60, 60, 255, 85)),
+    ];
+
     // pi: a lit-pbr surface lit head-on is pi times darker than a lit-diffuse one at the same intensity (CasaEngine
     // docs/engine/pbr-rendering.md, Units), so the key light of a PBR world keeps the level the original had at intensity 1.
     private const float KeyLightIntensity = MathF.PI;
@@ -124,8 +179,8 @@ internal static class RaceWorldTemplates
     }
 
     /// <summary>
-    /// The entities of a race world, in the order the world adds them: the camera, <c>RaceRoot</c>, the key light, the
-    /// track's entities, the scenery's, the checkpoints, then the player start. The player's car is not one of them.
+    /// The entities of a race world, in the order the world adds them: the camera, <c>RaceRoot</c>, the key light, the sun,
+    /// the track's entities, the scenery's, the checkpoints, then the player start. The player's car is not one of them.
     /// </summary>
     internal static List<Entity> CreateRaceEntities(string trackName, bool castShadows)
     {
@@ -136,6 +191,7 @@ internal static class RaceWorldTemplates
             CreateCameraEntity(enableChaseCamera: true),
             CreateRaceRootEntity(trackScene.TrackAssetId, trackScene.HeightmapAssetId),
             CreateKeyLightEntity(castShadows),
+            CreateSunEntity(),
         };
 
         foreach (Entity entity in trackScene.TrackEntities)
@@ -329,6 +385,48 @@ internal static class RaceWorldTemplates
         return entity;
     }
 
+    /// <summary>
+    /// The sun and its lens flare (RacingGameOriginal Core/Graphics/LensFlare.cs): a <see cref="LensFlareComponent"/> relative to
+    /// the camera at the original's <c>DefaultSunPos</c>, with the seventeen elements of its <c>flareTypes</c> in their order, in the
+    /// steady state of the original's intensity (ADR-0048, ADR-0186 of CasaEngine). <see cref="RaceSunTunnelComponent"/> of
+    /// <c>RaceRoot</c> turns it off while the player's car is in a tunnel.
+    /// </summary>
+    private static Entity CreateSunEntity()
+    {
+        var flare = new LensFlareComponent
+        {
+            Name = nameof(LensFlareComponent),
+            CameraRelative = true,
+            LocalPosition = SunOffset,
+            Size = 250f / 1024f,
+            EdgeFadeStart = 1f / 1.75f,
+        };
+
+        foreach ((Guid texture, float position, float scale, Color color) in SunFlareElements)
+        {
+            // The sun and the glow keep the steady intensity of the original (0.75) wherever the sun is; the other elements
+            // take its square and fade at the edge of the view (LensFlare.cs Render).
+            bool sunOrGlow = texture == SunFlareTextures.Sun || texture == SunFlareTextures.Glow;
+            flare.Elements.Add(new LensFlareElement
+            {
+                TextureAssetId = texture,
+                Position = position,
+                Scale = scale,
+                Color = color,
+                Intensity = sunOrGlow ? SunFlareIntensity : SunFlareIntensity * SunFlareIntensity,
+                FadesAtScreenEdge = !sunOrGlow,
+            });
+        }
+
+        var entity = new Entity
+        {
+            Name = RaceWorldNames.SunEntityName,
+            RootComponent = flare,
+        };
+        entity.ApplyExplicitPolicies(EntityPolicySet.StaticDecoration);
+        return entity;
+    }
+
     // A LightComponent shines along its Forward. Same as CasaEngine.Demos DemoSceneLightRig.CreateOrientationFromForward.
     internal static Quaternion CreateOrientationFromForward(Vector3 forward)
     {
@@ -389,6 +487,7 @@ internal static class RaceWorldTemplates
         entity.AddComponent(new RaceFlowCoordinatorComponent { Name = nameof(RaceFlowCoordinatorComponent) });
         entity.AddComponent(new RaceCourseDebugComponent { Name = nameof(RaceCourseDebugComponent) });
         entity.AddComponent(new RaceShadowFocusComponent { Name = nameof(RaceShadowFocusComponent) });
+        entity.AddComponent(new RaceSunTunnelComponent { Name = nameof(RaceSunTunnelComponent) });
         return entity;
     }
 

@@ -36,13 +36,13 @@ internal sealed class WorldVerifier
     ];
 
     // Entities of each world: the front end 2 (camera, player start); a race 5 generators + the scenery counted in M1 (649, 904, 1745)
-    // + camera, RaceRoot, Light.Key, 3 checkpoints, player start; the carousel 4 (light, three plates).
+    // + camera, RaceRoot, Light.Key, Sun, 3 checkpoints, player start; the carousel 4 (light, three plates).
     private static readonly Dictionary<string, int> ExpectedEntityCounts = new()
     {
         ["World.FrontEnd"] = 2,
-        ["World.Race.TrackBeginner"] = 661,
-        ["World.Race.TrackAdvanced"] = 916,
-        ["World.Race.TrackExpert"] = 1757,
+        ["World.Race.TrackBeginner"] = 662,
+        ["World.Race.TrackAdvanced"] = 917,
+        ["World.Race.TrackExpert"] = 1758,
         ["World.CarSelection"] = 4,
     };
 
@@ -367,6 +367,27 @@ internal sealed class WorldVerifier
                 break;
             case PlayerStartComponent start:
                 Compare(path, "player_index", start.PlayerIndex, ((PlayerStartComponent)actual).PlayerIndex);
+                break;
+            case LensFlareComponent flare:
+                var actualFlare = (LensFlareComponent)actual;
+                Compare(path, "camera_relative", flare.CameraRelative, actualFlare.CameraRelative);
+                Compare(path, "intensity", flare.Intensity, actualFlare.Intensity);
+                Compare(path, "size", flare.Size, actualFlare.Size);
+                Compare(path, "edge_fade_start", flare.EdgeFadeStart, actualFlare.EdgeFadeStart);
+                Compare(path, "elements", flare.Elements.Count, actualFlare.Elements.Count);
+                for (int index = 0; index < Math.Min(flare.Elements.Count, actualFlare.Elements.Count); index++)
+                {
+                    LensFlareElement expectedElement = flare.Elements[index];
+                    LensFlareElement actualElement = actualFlare.Elements[index];
+                    string element = $"element {index}";
+                    Compare(path, element + " texture_asset_id", expectedElement.TextureAssetId, actualElement.TextureAssetId);
+                    Compare(path, element + " position", expectedElement.Position, actualElement.Position);
+                    Compare(path, element + " scale", expectedElement.Scale, actualElement.Scale);
+                    Compare(path, element + " color", expectedElement.Color, actualElement.Color);
+                    Compare(path, element + " intensity", expectedElement.Intensity, actualElement.Intensity);
+                    Compare(path, element + " fades_at_screen_edge", expectedElement.FadesAtScreenEdge, actualElement.FadesAtScreenEdge);
+                }
+
                 break;
         }
 

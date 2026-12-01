@@ -549,3 +549,27 @@ The images are not those of `f6`: 70 of the 76 differ (all but six interface scr
 The drawn records of the scene export, the two car audits and the shadow focus of the 18 views are those of the closing of the render fidelity plan (`f8`). The export is not equal as a whole: the bounding box of `PlayerCar` is the one of `remaster` (already in `e2`).
 
 The author adopted `artifacts/render-reunion/r5/ref` as the reference of the bench for the reunited state on 2026-11-22; `artifacts/render-fidelity/f6/ref` remains the reference of the render work on the old engine base. Scripts of the reunion: `artifacts/render-reunion/scripts/` (`state.sh` rebuilds the outputs of a state and guards them, `runs.sh` replays the common validation under the run lock, `parity.py`, `measure_base.py`, `measure_images.py`).
+
+## Update after the sun and its lens flare (2026-12-01)
+
+Plan `ai-agent/tasks/rgce-lens-flare-tasks.md` (slices G0 to G4), with the engine plan `CasaEngine/ai-agent/tasks/lens-flare-tasks.md` (ADR-0186 of CasaEngine) and ADR-0048. Outputs under `artifacts/original-race-camera/` of the worktree of the chantier (slices `lf-g1r`, `lf-g2`, `lf-g4`).
+
+- The engine of the component life cycle (`lf-g1r`) and the engine with the lens flare component (`lf-g2`) give the 76 images of `c2`, byte for byte, and the same 18 chase views.
+- With the sun (`lf-g4`), the flare only adds light, inside the element boxes the original's formulas predict, on the views where the original shows it (`Beginner-sector-20`, `Advanced-sector-20`, `Advanced-start`, `Advanced-tunnel`, `Expert-tunnel`, `Beginner-chase-sector-20`, `Beginner-chase-sector-50`, `Advanced-chase-sector-20`, `Advanced-chase-start`); every other view is unchanged. Nine of the 30 track audit pictures change in the same way; the interface screens, the scene export and the car audits do not.
+
+| Against the original | `lf-g2` (no sun) | `lf-g4` (sun) |
+|---|---|---|
+| 15 views, `linear`, `nopost` / `full` | 12.772 / 28.919 | 12.597 / 28.329 |
+| 15 views, `legacy`, `nopost` / `full` | 14.134 / 28.312 | 13.763 / 27.650 |
+| 3 tunnel views, `linear`, `nopost` / `full` | 12.471 / 14.744 | 9.909 / 15.700 |
+| 3 tunnel views, `legacy`, `nopost` / `full` | 13.471 / 15.171 | 11.995 / 16.999 |
+| 18 chase views, `linear`, `nopost` / `full` | 17.855 / 32.523 | 17.606 / 31.825 |
+| 18 chase views, `legacy`, `nopost` / `full` | 18.093 / 31.714 | 17.584 / 30.916 |
+| Box gap, sum of the nine views, `linear`, `nopost` / `full` | 199.4 / 298.0 | 166.3 / 255.0 |
+| Box gap, sum of the nine views, `legacy`, `nopost` / `full` | 204.6 / 313.6 | 162.4 / 270.2 |
+| Mean of the tunnel medians, `linear` / `legacy` | 29.150 / 33.979 | 37.532 / 43.457 |
+| Probes held, `linear` / `legacy` | 27/34, 3/4, 30/33, 3/3 / 19/34, 0/4, 30/33, 3/3 | unchanged |
+
+The tunnel views against `full` get further from the original: `Advanced-tunnel` goes from 16.241 to 19.168 (`linear`). The original's `full` capture of that view was taken while its flare was still rising (intensity 0.43), and the port draws the steady 0.75 (no rise, point P2 of the plan). The rule of the plan (no `E` rises) does not hold on those two values; the author decides (open point O3 of the plan).
+
+The tunnel cut is checked by a chase view added for it (`artifacts/original-race-camera/cut-views/views.json`, road point 680 of `Advanced`, inside the tunnel 562-757, with the sun in the image): its picture with the sun is the one without, byte for byte; a witness view on road point 434 shows the flare.
