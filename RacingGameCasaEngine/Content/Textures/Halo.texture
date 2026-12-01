@@ -1,0 +1,23 @@
+{
+  "id": "55e3201a-ffa1-53df-85a7-75ea3ef139bb",
+  "name": "Texture.Halo",
+  "texture_asset_id": "bc5371a3-ffcc-50e9-bbf6-e16bebc74bc1",
+  "generate_mipmaps": true,
+  "sampler_state": {
+    "texture_filter": "Linear",
+    "address_u": "Clamp",
+    "address_v": "Clamp",
+    "address_w": "Clamp",
+    "border_color": {
+      "r": 255,
+      "g": 255,
+      "b": 255,
+      "a": 255
+    },
+    "max_anisotropy": 4,
+    "max_mip_level": 0,
+    "mip_map_level_of_detail_bias": 0.0,
+    "comparison_function": "Never",
+    "filter_mode": "Default"
+  }
+}

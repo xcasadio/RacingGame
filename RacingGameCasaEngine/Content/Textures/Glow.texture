@@ -1,0 +1,23 @@
+{
+  "id": "56e18fd4-1a7d-5eb1-b46c-0cf1f66a8a1b",
+  "name": "Texture.Glow",
+  "texture_asset_id": "258b396b-0c78-5a58-8f95-0ee6947b49f7",
+  "generate_mipmaps": true,
+  "sampler_state": {
+    "texture_filter": "Linear",
+    "address_u": "Clamp",
+    "address_v": "Clamp",
+    "address_w": "Clamp",
+    "border_color": {
+      "r": 255,
+      "g": 255,
+      "b": 255,
+      "a": 255
+    },
+    "max_anisotropy": 4,
+    "max_mip_level": 0,
+    "mip_map_level_of_detail_bias": 0.0,
+    "comparison_function": "Never",
+    "filter_mode": "Default"
+  }
+}

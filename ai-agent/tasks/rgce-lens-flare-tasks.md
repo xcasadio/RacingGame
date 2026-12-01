@@ -118,12 +118,14 @@ Commandes lancées depuis W (les chemins relatifs se lisent depuis W ; `measure_
 - **Note de validation (2026-12-01)** : L3 du moteur ✅ (`e750a9c74`, verifier CONFIRMED). Pointeur `CasaEngine` sur `e750a9c74`, tête de `chantier/lens-flare` (L1 `daf91454d`, L2 `5dec4fafc`, L3 `e750a9c74`) ; `MGUI` et `NvgSharp` inchangés. `dotnet build RacingGame.slnx` 0 erreur ; cuiseur reconstruit, `--worlds --verify` 0 écart (6 fichiers, 3341 entités, 3367 composants), `--verify` 0, `--check` 0 ; `bin` à 95 `.xnb`.
   - Banc `lf-g2` : toutes les passes à 0, aucun avertissement, réglages inchangés ; `judge_full.py lf-g2` contre `A/c2` : **PASS** (76 images, export et audits identiques). Poursuites `lf-g2-chase-a`, `-b`, `-legacy` : 18 images chacune, `-a` = `-b`, et **identiques à l'octet à celles de `lf-g1r`** ; `measure_chase` et `measure_base` donnent exactement les mêmes chiffres que `lf-g1r` (note de G1). Le moteur du lens flare ne change rien tant que le jeu n'a pas de composant de flare : la parité n'est pas réfutée.
 
-### ⏳ G3 — Textures du flare
+### ✅ G3 — Textures du flare
 
 - Objectif (P4) : sept assets `Texture.Sun`, `Texture.Glow`, `Texture.Lens`, `Texture.Streaks`, `Texture.Ring`, `Texture.Halo`, `Texture.Circle`, cuits par le cuiseur, échantillonneur `LinearClamp`.
 - Fichiers : `scripts/RgceAssetCooker/CookPlan.cs` (liste des textures hors matériaux), les sept `Content/Textures/*.texture` cuits, `Content/AssetInfos.json` (entrées ajoutées par l'outil du dépôt), README du cuiseur.
 - Validation : cuiseur `--check`, `--verify`, `--worlds --verify` à 0 ; générateur `--check` à 0 ; build ; le banc n'est pas rejoué (aucun monde ne nomme ces textures) : `git diff --stat` ne montre que ces fichiers.
 - Commit : `feat(racing-casa): cook the textures of the original's lens flare`
+- **Note de validation (2026-12-01)** : `CookPlanner.LensFlareTextureStems` (les sept noms de `flareTextureNames` de `LensFlare.cs`) passe par le registre des textures avec l'échantillonneur `LinearClamp` après les matériaux de piste ; aucune de ces images n'était nommée par un matériau (aucun conflit d'échantillonneur). Les images étaient déjà au catalogue (`Image.Sun`…`Image.Circle`). Cuisson : plan 121 textures (114 + 7), « 7 files written, 269 unchanged ; catalogue 622 -> 629 », `.texture` à `generate_mipmaps` true comme toutes les autres (règle du cuiseur) ; second passage : 0 fichier écrit, 0 entrée changée.
+  - Validation : cuiseur `--check` 0 (« 0 glTF models, images or cooked files without a cooked asset »), `--verify` 0 écart (121 textures, 629 entrées), `--worlds --verify` 0 écart (6 fichiers) ; `python scripts/generate_rgce_content_assets.py --check` : 0 fichier non catalogué ; `dotnet build RacingGame.slnx` 0 erreur (les `.texture` copiés dans le `bin`). Banc non rejoué (aucun monde ne nomme ces textures) ; `git diff --stat` : `CookPlan.cs`, README du cuiseur, `AssetInfos.json`, les sept `.texture`, ce plan et l'index.
 
 ### ⏳ G4 — Soleil, coupure en tunnel, mesure
 

@@ -21,7 +21,7 @@ The default `--content` is `RacingGameCasaEngine/Content` of the repository that
 | One per glTF | `Models/<Name>.staticModel` | `StaticModel.<Name>` | `staticmodel` |
 | One per model material | `Materials/Models/<Name>/<Slot>.material` | `Material.<Name>.<Slot>` | `material` |
 | One per track material (`Road`, `Ground`, `Terrain`, `GuardRail`, `RoadColumn`, `RoadTunnel`, `RoadBack`) | `Materials/Track/<Role>.material` | `Material.Track.<Role>` | `material` |
-| One per image a cooked material uses | `Textures/<Name>.texture` | `Texture.<Name>` | `texture` |
+| One per image a cooked material uses, and one per image of the lens flare (`Sun`, `Glow`, `Lens`, `Streaks`, `Ring`, `Halo`, `Circle`) | `Textures/<Name>.texture` | `Texture.<Name>` | `texture` |
 
 - Files are written with the editor serializers (`EditorAssetWriterService`), so the editor re-saves them unchanged.
 - Ids are `uuid5` of the asset name in the namespace of `generate_rgce_ui_assets.py` (`racinggame-casaengine/ui-assets`).
@@ -41,7 +41,7 @@ The default `--content` is `RacingGameCasaEngine/Content` of the repository that
   sampler `AnisotropicClamp`. The slots of the car that sample the car texture (painted or not) use `Texture.RacerCar`; the game replaces it
   at run time (T5.6), and paints the slots whose cooked material has a clear coat (the car paint family is the only one with one).
   `<Slot>` is the display name of the glTF material, with a numeric suffix if two materials of a model share it. `receive_shadows` of the file comes from the recipe: true unless the recipe says otherwise (today the window glass of Hotel01 and Hotel02, ADR-0038).
-- **Textures**: one per image a cooked material names as base, normal, detail, emissive or occlusion texture (`Texture.LandscapeDetail` for the terrain's detail, `Texture.NoEnvironmentLight` for the road's occlusion). The sampler is the one of the recipes (`AnisotropicWrap`). `generate_mipmaps` is true on every `.texture`: the engine then draws the texture with a full mipmap chain, built at load time from the image (ADR-0124 of CasaEngine); the png of the image entry is not changed.
+- **Textures**: one per image a cooked material names as base, normal, detail, emissive or occlusion texture (`Texture.LandscapeDetail` for the terrain's detail, `Texture.NoEnvironmentLight` for the road's occlusion). The sampler is the one of the recipes (`AnisotropicWrap`). Plus the seven images of the original's lens flare (`CookPlanner.LensFlareTextureStems`: `Sun`, `Glow`, `Lens`, `Streaks`, `Ring`, `Halo`, `Circle`), which no material names: the sun's `LensFlareComponent` draws them (ADR-0186 of CasaEngine), and their sampler is `LinearClamp`, the one of the original's `SpriteBatch` (the engine's flare renderer draws with that sampler whatever the asset says). `generate_mipmaps` is true on every `.texture`: the engine then draws the texture with a full mipmap chain, built at load time from the image (ADR-0124 of CasaEngine); the png of the image entry is not changed.
 
 No fallback material is cooked: no glTF has a mesh without a material (the fallback recipes were removed in T5.6).
 

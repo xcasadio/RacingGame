@@ -59,7 +59,8 @@ internal sealed class CookPlan
 /// <summary>
 /// Builds, in memory, every asset the cooker writes: reads the glTF models as the game does (LegacyGltfModelReader
 /// with the RacingGame import profile), computes each material from the recipes of RaceMaterialRecipes, and wraps the
-/// images they name (base, normal, detail, emissive and occlusion textures). Nothing is written here.
+/// images they name (base, normal, detail, emissive and occlusion textures) and the images of the lens flare. Nothing is
+/// written here.
 /// </summary>
 internal static class CookPlanner
 {
@@ -73,6 +74,12 @@ internal static class CookPlanner
     private static readonly Quaternion LegacyXModelCorrection = Quaternion.CreateFromAxisAngle(Vector3.Right, MathHelper.Pi / 2.0f);
 
     private static readonly string[] TrackRoles = ["Road", "Ground", "Terrain", "GuardRail", "RoadColumn", "RoadTunnel", "RoadBack"];
+
+    // The seven images of the original's lens flare (RacingGameOriginal/Core/Graphics/LensFlare.cs, flareTextureNames), which no
+    // material names: the sun's LensFlareComponent draws them (ADR-0186 of CasaEngine) with the sampler of the original's
+    // SpriteBatch.
+    public static readonly string[] LensFlareTextureStems = ["Sun", "Glow", "Lens", "Streaks", "Ring", "Halo", "Circle"];
+    public const string LensFlareSamplerName = "LinearClamp";
 
     public static CookPlan Build(string contentDirectory)
     {
@@ -89,6 +96,11 @@ internal static class CookPlanner
         }
 
         plan.TrackMaterials.AddRange(BuildTrackMaterials(texturesDirectory, textures));
+        foreach (string stem in LensFlareTextureStems)
+        {
+            textures.Resolve(Path.Combine(texturesDirectory, stem + ".png"), LensFlareSamplerName);
+        }
+
         plan.Textures.AddRange(textures.Textures.OrderBy(texture => texture.Name, StringComparer.OrdinalIgnoreCase));
         return plan;
     }

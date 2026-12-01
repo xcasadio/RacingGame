@@ -1,0 +1,23 @@
+{
+  "id": "c6be3c44-22d2-5cb0-b53e-09820b6ed0b1",
+  "name": "Texture.Lens",
+  "texture_asset_id": "f49ad0dd-b56d-5d3c-99df-663614169d8a",
+  "generate_mipmaps": true,
+  "sampler_state": {
+    "texture_filter": "Linear",
+    "address_u": "Clamp",
+    "address_v": "Clamp",
+    "address_w": "Clamp",
+    "border_color": {
+      "r": 255,
+      "g": 255,
+      "b": 255,
+      "a": 255
+    },
+    "max_anisotropy": 4,
+    "max_mip_level": 0,
+    "mip_map_level_of_detail_bias": 0.0,
+    "comparison_function": "Never",
+    "filter_mode": "Default"
+  }
+}

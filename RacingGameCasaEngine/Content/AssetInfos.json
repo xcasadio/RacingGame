@@ -3731,6 +3731,48 @@
       "name": "Entity.PlayerCar",
       "file_name": "Entities/PlayerCar.entity",
       "asset_type": "entity"
+    },
+    {
+      "id": "1e3f14cc-e102-5985-8c6d-b26ce5f38192",
+      "name": "Texture.Circle",
+      "file_name": "Textures/Circle.texture",
+      "asset_type": "texture"
+    },
+    {
+      "id": "56e18fd4-1a7d-5eb1-b46c-0cf1f66a8a1b",
+      "name": "Texture.Glow",
+      "file_name": "Textures/Glow.texture",
+      "asset_type": "texture"
+    },
+    {
+      "id": "55e3201a-ffa1-53df-85a7-75ea3ef139bb",
+      "name": "Texture.Halo",
+      "file_name": "Textures/Halo.texture",
+      "asset_type": "texture"
+    },
+    {
+      "id": "c6be3c44-22d2-5cb0-b53e-09820b6ed0b1",
+      "name": "Texture.Lens",
+      "file_name": "Textures/Lens.texture",
+      "asset_type": "texture"
+    },
+    {
+      "id": "2d144226-dfc1-5a63-b447-e764ac60c71a",
+      "name": "Texture.Ring",
+      "file_name": "Textures/Ring.texture",
+      "asset_type": "texture"
+    },
+    {
+      "id": "d74cea9b-1844-53bc-bfcf-3463a8917608",
+      "name": "Texture.Streaks",
+      "file_name": "Textures/Streaks.texture",
+      "asset_type": "texture"
+    },
+    {
+      "id": "4b91e2fd-2c99-533c-8d4b-cbbf85a17b43",
+      "name": "Texture.Sun",
+      "file_name": "Textures/Sun.texture",
+      "asset_type": "texture"
     }
   ]
 }

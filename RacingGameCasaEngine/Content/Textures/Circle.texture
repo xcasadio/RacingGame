@@ -1,0 +1,23 @@
+{
+  "id": "1e3f14cc-e102-5985-8c6d-b26ce5f38192",
+  "name": "Texture.Circle",
+  "texture_asset_id": "5d8bd823-d44d-58f5-b6c6-f1ce18a82f02",
+  "generate_mipmaps": true,
+  "sampler_state": {
+    "texture_filter": "Linear",
+    "address_u": "Clamp",
+    "address_v": "Clamp",
+    "address_w": "Clamp",
+    "border_color": {
+      "r": 255,
+      "g": 255,
+      "b": 255,
+      "a": 255
+    },
+    "max_anisotropy": 4,
+    "max_mip_level": 0,
+    "mip_map_level_of_detail_bias": 0.0,
+    "comparison_function": "Never",
+    "filter_mode": "Default"
+  }
+}
