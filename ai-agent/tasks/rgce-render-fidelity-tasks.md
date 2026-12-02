@@ -415,9 +415,9 @@ Arrêts : arrêts communs ; base de la copie différente de la référence préc
 >
 > L'auteur, interrogé avec ces faits, a choisi de ne faire ni T2 ni F4 : le moteur n'est pas alourdi pour un gain que la mesure ne voit pas. Aucun code, aucun contenu, aucune ADR ; le pointeur `CasaEngine` ne bouge pas (commit (a) sans objet). L'écart « pénombre en paliers » de l'objectif est donc **constaté absent des vues du banc** avec les 64 lectures déjà en place, et non corrigé par ce chantier ; s'il se voit en jeu dans un cas que le banc ne capture pas, il reste ouvert (point O11). Les shaders du moteur ont été remis à l'identique et le jeu reconstruit. La référence précédente de F5 reste `artifacts/render-fidelity/f3/ref/`, export `f3/export/scene.json`.
 
-### ⏳ F5 — Soleil et halo
+### ✅ F5 — Soleil et halo
 
-> 2026-11-30 : repris par [rgce-lens-flare-tasks.md](rgce-lens-flare-tasks.md) (sur `remaster` fusionné avec le cycle de vie des composants, moteur `chantier/lens-flare`). Le détail ci-dessous est gardé pour l'historique.
+> 2026-12-02 : ✅ par [archive/rgce-lens-flare-tasks.md](archive/rgce-lens-flare-tasks.md) (soleil et flare de l'original, occulté par le moteur, ADR-0048 et ADR-0049 ; référence du banc `c3`). 2026-11-30 : repris par ce plan (sur `remaster` fusionné avec le cycle de vie des composants, moteur `chantier/lens-flare`). Le détail ci-dessous est gardé pour l'historique.
 
 - Objectif : le soleil et son halo de l'original dans les trois courses, par le composant de lens flare du moteur (T3) et les données de l'original (17 éléments, 7 textures, position, tailles, fondus).
 - Prérequis : table « Dépendances ».

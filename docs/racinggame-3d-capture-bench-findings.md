@@ -552,7 +552,7 @@ The author adopted `artifacts/render-reunion/r5/ref` as the reference of the ben
 
 ## Update after the sun and its lens flare (2026-12-01)
 
-Plan `ai-agent/tasks/rgce-lens-flare-tasks.md` (slices G0 to G4), with the engine plan `CasaEngine/ai-agent/tasks/lens-flare-tasks.md` (ADR-0186 of CasaEngine) and ADR-0048. Outputs under `artifacts/original-race-camera/` of the worktree of the chantier (slices `lf-g1r`, `lf-g2`, `lf-g4`).
+Plan `ai-agent/tasks/archive/rgce-lens-flare-tasks.md` (slices G0 to G4), with the engine plan `CasaEngine/ai-agent/tasks/lens-flare-tasks.md` (ADR-0186 of CasaEngine) and ADR-0048. Outputs under `artifacts/original-race-camera/` of the worktree of the chantier (slices `lf-g1r`, `lf-g2`, `lf-g4`).
 
 - The engine of the component life cycle (`lf-g1r`) and the engine with the lens flare component (`lf-g2`) give the 76 images of `c2`, byte for byte, and the same 18 chase views.
 - With the sun (`lf-g4`), the flare only adds light, inside the element boxes the original's formulas predict, on the views where the original shows it (`Beginner-sector-20`, `Advanced-sector-20`, `Advanced-start`, `Advanced-tunnel`, `Expert-tunnel`, `Beginner-chase-sector-20`, `Beginner-chase-sector-50`, `Advanced-chase-sector-20`, `Advanced-chase-start`); every other view is unchanged. Nine of the 30 track audit pictures change in the same way; the interface screens, the scene export and the car audits do not.
