@@ -388,8 +388,8 @@ internal static class RaceWorldTemplates
     /// <summary>
     /// The sun and its lens flare (RacingGameOriginal Core/Graphics/LensFlare.cs): a <see cref="LensFlareComponent"/> relative to
     /// the camera at the original's <c>DefaultSunPos</c>, with the seventeen elements of its <c>flareTypes</c> in their order, in the
-    /// steady state of the original's intensity (ADR-0048, ADR-0186 of CasaEngine). <see cref="RaceSunTunnelComponent"/> of
-    /// <c>RaceRoot</c> turns it off while the player's car is in a tunnel.
+    /// steady state of the original's intensity (ADR-0048, ADR-0186 of CasaEngine). The flare is occluded by the scene (ADR-0049,
+    /// ADR-0187 of CasaEngine): it fades out where the sun is hidden, under the roof of a tunnel as behind the scenery.
     /// </summary>
     private static Entity CreateSunEntity()
     {
@@ -400,6 +400,12 @@ internal static class RaceWorldTemplates
             LocalPosition = SunOffset,
             Size = 250f / 1024f,
             EdgeFadeStart = 1f / 1.75f,
+            // The test square of the occlusion call the original left commented out (LensFlare.cs:292-295,
+            // ScreenFlareSize / 5), and about the original's smoothing, 10 % of the gap per frame at 60 frames per second
+            // (LensFlare.cs:296).
+            Occlusion = true,
+            OcclusionSize = 0.2f,
+            OcclusionFadeSpeed = 6.3f,
         };
 
         foreach ((Guid texture, float position, float scale, Color color) in SunFlareElements)
@@ -487,7 +493,6 @@ internal static class RaceWorldTemplates
         entity.AddComponent(new RaceFlowCoordinatorComponent { Name = nameof(RaceFlowCoordinatorComponent) });
         entity.AddComponent(new RaceCourseDebugComponent { Name = nameof(RaceCourseDebugComponent) });
         entity.AddComponent(new RaceShadowFocusComponent { Name = nameof(RaceShadowFocusComponent) });
-        entity.AddComponent(new RaceSunTunnelComponent { Name = nameof(RaceSunTunnelComponent) });
         return entity;
     }
 

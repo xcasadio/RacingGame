@@ -61,4 +61,5 @@ This folder records the architecture decisions of this repository: architecture,
 | ADR-0045 | RacingGameCasaEngine poses its cameras through the engine's perspective camera | Accepted | 2026-11-22 |
 | ADR-0046 | RacingGameCasaEngine casts the shadow of the race world in perspective, as the original does (numbered ADR-0045 until 2026-11-22) | Proposed | 2026-11-22 |
 | ADR-0047 | RacingGameCasaEngine follows the race camera of the original | Proposed | 2026-11-30 |
-| ADR-0048 | RacingGameCasaEngine draws the sun and its lens flare of the original | Proposed | 2026-12-01 |
+| ADR-0048 | RacingGameCasaEngine draws the sun and its lens flare of the original | Proposed; tunnel cut superseded by ADR-0049 | 2026-12-01 |
+| ADR-0049 | RacingGameCasaEngine occludes the sun's lens flare instead of cutting it in tunnels | Proposed | 2026-12-02 |

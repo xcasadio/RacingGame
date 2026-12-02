@@ -102,11 +102,6 @@
             "id": "0a123585-20bb-586e-b5eb-9454e7324388",
             "name": "RaceShadowFocusComponent",
             "type": "RaceShadowFocusComponent"
-          },
-          {
-            "id": "dfce1897-62f9-58ce-8b42-d2e9bd64fc76",
-            "name": "RaceSunTunnelComponent",
-            "type": "RaceSunTunnelComponent"
           }
         ],
         "script_class_name": null
@@ -204,6 +199,7 @@
           "camera_relative": true,
           "size": 0.24414062,
           "edge_fade_start": 0.5714286,
+          "occlusion": true,
           "elements": [
             {
               "texture_asset_id": "1e3f14cc-e102-5985-8c6d-b26ce5f38192",

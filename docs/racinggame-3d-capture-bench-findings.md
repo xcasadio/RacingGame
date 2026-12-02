@@ -573,3 +573,16 @@ Plan `ai-agent/tasks/rgce-lens-flare-tasks.md` (slices G0 to G4), with the engin
 The tunnel views against `full` get further from the original: `Advanced-tunnel` goes from 16.241 to 19.168 (`linear`). The original's `full` capture of that view was taken while its flare was still rising (intensity 0.43), and the port draws the steady 0.75 (no rise, point P2 of the plan). The rule of the plan (no `E` rises) does not hold on those two values; the author decides (open point O3 of the plan).
 
 The tunnel cut is checked by a chase view added for it (`artifacts/original-race-camera/cut-views/views.json`, road point 680 of `Advanced`, inside the tunnel 562-757, with the sun in the image): its picture with the sun is the one without, byte for byte; a witness view on road point 434 shows the flare.
+
+## Update after the occlusion of the sun's lens flare (2026-12-02)
+
+Decisions: see ADR-0049 (and ADR-0187 of CasaEngine).
+
+The sun's lens flare is occluded by the scene (GPU occlusion queries of the engine) instead of being cut while the car is in a
+tunnel. The bench's tunnel views pose only the camera, so the cut never applied there; the occlusion does. Slice `lf-g8`, measured
+by `artifacts/original-race-camera/scripts/measure_occlusion.py` against `lf-g2` (no sun) and `lf-g7` (the flare without
+occlusion): every pixel is between the two; `Advanced-tunnel`, `Expert-tunnel` and the chase view inside the tunnel are
+byte-identical to the pictures without the sun, and the E of the tunnels is back to its value without the sun (linear `full`
+14.744); the flare is unchanged where the sun is visible (`Advanced-sector-20`) and fades where the scenery hides it
+(`Beginner-sector-20`, `Advanced-start`, three chase views, nine audit pictures), unlike the original, whose flare goes through
+the scenery. The passes `-a` and `-b` are byte-identical, the track audit included.

@@ -374,6 +374,9 @@ internal sealed class WorldVerifier
                 Compare(path, "intensity", flare.Intensity, actualFlare.Intensity);
                 Compare(path, "size", flare.Size, actualFlare.Size);
                 Compare(path, "edge_fade_start", flare.EdgeFadeStart, actualFlare.EdgeFadeStart);
+                Compare(path, "occlusion", flare.Occlusion, actualFlare.Occlusion);
+                Compare(path, "occlusion_size", flare.OcclusionSize, actualFlare.OcclusionSize);
+                Compare(path, "occlusion_fade_speed", flare.OcclusionFadeSpeed, actualFlare.OcclusionFadeSpeed);
                 Compare(path, "elements", flare.Elements.Count, actualFlare.Elements.Count);
                 for (int index = 0; index < Math.Min(flare.Elements.Count, actualFlare.Elements.Count); index++)
                 {

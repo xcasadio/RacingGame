@@ -1,6 +1,6 @@
 # ADR-0048: RacingGameCasaEngine draws the sun and its lens flare of the original
 
-- **Status**: Proposed
+- **Status**: Proposed; tunnel cut superseded by ADR-0049
 - **Date**: 2026-12-01
 - **Source**: this chantier: `ai-agent/tasks/rgce-lens-flare-tasks.md` (decisions D1, D2 and D4; points P1 to P4, approved with the plan
   by the author on 2026-11-30; slice G4). The engine component is ADR-0186 of CasaEngine. The original's flare:
