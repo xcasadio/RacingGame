@@ -3,7 +3,7 @@
 - **Status**: Proposed; tunnel cut superseded by ADR-0049
 - **Date**: 2026-12-01
 - **Source**: this chantier: `ai-agent/tasks/rgce-lens-flare-tasks.md` (decisions D1, D2 and D4; points P1 to P4, approved with the plan
-  by the author on 2026-11-30; slice G4). The engine component is ADR-0186 of CasaEngine. The original's flare:
+  by the author on 2026-11-30; slice G4). The engine component is ADR-0261 of CasaEngine. The original's flare:
   `RacingGameOriginal/Core/Graphics/LensFlare.cs` (`DefaultSunPos` at lines 38-39, `flareTypes` at lines 164-222, `Render` at lines
   277-343), its tunnel cut: `RacingGameOriginal/Core/Tracks/Track.cs:1491-1494, 1514-1528` and `Core/Graphics/UIRenderer.cs:430-431`.
 
@@ -16,7 +16,7 @@
 - The original stops drawing the flare while the player's car is on a road segment of a tunnel; it tests the segment every
   10 frames. Its segment search follows the car at most 100 steps, so a car moved by its capture tools is not followed:
   its tunnel captures show the flare (open point O4 of the render fidelity plan).
-- The port had no sun. CasaEngine now has `LensFlareComponent` (ADR-0186), and the seven textures are cooked as `Texture.*`
+- The port had no sun. CasaEngine now has `LensFlareComponent` (ADR-0261), and the seven textures are cooked as `Texture.*`
   assets with the sampler `LinearClamp` (slice G3).
 
 ## Decision

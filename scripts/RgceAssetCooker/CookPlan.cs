@@ -76,7 +76,7 @@ internal static class CookPlanner
     private static readonly string[] TrackRoles = ["Road", "Ground", "Terrain", "GuardRail", "RoadColumn", "RoadTunnel", "RoadBack"];
 
     // The seven images of the original's lens flare (RacingGameOriginal/Core/Graphics/LensFlare.cs, flareTextureNames), which no
-    // material names: the sun's LensFlareComponent draws them (ADR-0186 of CasaEngine) with the sampler of the original's
+    // material names: the sun's LensFlareComponent draws them (ADR-0261 of CasaEngine) with the sampler of the original's
     // SpriteBatch.
     public static readonly string[] LensFlareTextureStems = ["Sun", "Glow", "Lens", "Streaks", "Ring", "Halo", "Circle"];
     public const string LensFlareSamplerName = "LinearClamp";

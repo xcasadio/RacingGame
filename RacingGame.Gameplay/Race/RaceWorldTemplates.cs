@@ -388,8 +388,8 @@ internal static class RaceWorldTemplates
     /// <summary>
     /// The sun and its lens flare (RacingGameOriginal Core/Graphics/LensFlare.cs): a <see cref="LensFlareComponent"/> relative to
     /// the camera at the original's <c>DefaultSunPos</c>, with the seventeen elements of its <c>flareTypes</c> in their order, in the
-    /// steady state of the original's intensity (ADR-0048, ADR-0186 of CasaEngine). The flare is occluded by the scene (ADR-0049,
-    /// ADR-0187 of CasaEngine): it fades out where the sun is hidden, under the roof of a tunnel as behind the scenery.
+    /// steady state of the original's intensity (ADR-0048, ADR-0261 of CasaEngine). The flare is occluded by the scene (ADR-0049,
+    /// ADR-0262 of CasaEngine): it fades out where the sun is hidden, under the roof of a tunnel as behind the scenery.
     /// </summary>
     private static Entity CreateSunEntity()
     {

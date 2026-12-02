@@ -53,34 +53,38 @@ Hors périmètre : tout changement de comportement ; la réduction en résumé d
 - Commit (jeu) : `docs(ai-agent): plan the merge and push of the lens flare`
 - **Note (2026-12-02)** : plan relu par `plan-verifier` : REVISE (le revert d'une fusion aurait effacé `origin/main` au push ; un `origin/main` avancé aurait pu prendre les numéros 0248+), repris ; relecture neuve : READY. Têtes de départ : moteur `chantier/lens-flare` = `adb077ad9`, jeu `chantier/rgce-lens-flare` = `7f8f8fd`.
 
-### ⏳ P1 — Renumérotation des ADR du moteur (avant la fusion)
+### ✅ P1 — Renumérotation des ADR du moteur (avant la fusion)
 
 - Objectif (P1) : sur `chantier/lens-flare`, nos ADR 0173–0187 deviennent 0248–0262.
 - Prérequis : `git fetch origin` ; `origin/main` = `8aba75973` et le plus haut numéro de `git ls-tree --name-only origin/main docs/decisions/` est 0247 ; sinon ⚠️.
 - Étapes : `git mv` des 15 fichiers (`NNNN-slug` → `NNNN+75-slug`), titres `# ADR-NNNN:` ; lignes de `docs/decisions/README.md` ; dans tout l'arbre, chaque citation de 0173–0187 (formes `ADR-0182`, plages `ADR-0180 à ADR-0182`, `ADR 0173 à 0185`, liens `decisions/0186-…`), y compris le message `[Obsolete]` et son test ; script de remplacement gardé dans `artifacts/lens-flare/push/` ; puis `git grep -nE "\b01(7[3-9]|8[0-7])\b"` relu à la main : chaque reste est un nombre qui n'est pas un numéro d'ADR (relevé dans la note).
 - Validation : `dotnet build` de la solution du moteur 0 erreur ; `dotnet test` complet sous le verrou (`artifacts/lens-flare/scripts/engine_test.sh`), 0 échec (un échec connu instable, `VideoSpriteComponentGpuTests` ou `OpenAlCallbackDeviceLossTests`, est relancé une fois) ; `git grep -nE "ADR-?0?1(7[3-9]|8[0-7])\b"` vide.
 - Commit (moteur) : `docs(decisions): renumber the life cycle and lens flare ADRs after those of origin/main`
+- **Note (2026-12-02)** : `origin/main` = `8aba75973`, plus haut numéro 0247. Commit moteur `10af4dddd` : 15 fichiers renommés, 580 citations dans 124 fichiers (`artifacts/lens-flare/push/renumber.py`, journal `renumber-run.txt`), dont le message `[Obsolete]` et son test ; restes relus à la main : une liste « ADR-0255, 0181 et 0182 » corrigée en 0256 et 0257 ; mentions historiques gardées (« renumérotées 0173 à 0185 le 2026-11-30 », premier numéro libre 0186 de la base du plan, notes « numbered ADR-0173 until 2026-12-02 » ajoutées à l'index et paragraphe « Renumbering of 2026-12-02 »). Builds des deux solutions 0 erreur ; `dotnet test` 9843 réussis, 0 échec.
 
-### ⏳ P2 — Fusion d'`origin/main` dans le moteur
+### ✅ P2 — Fusion d'`origin/main` dans le moteur
 
 - Objectif (P2) : `chantier/lens-flare` contient `origin/main` `8aba75973`, disposition de la documentation conforme.
 - Étapes : `git fetch origin` ; `origin/main` = `8aba75973` exigé, sinon ⚠️ et question (quel que soit le contenu des nouveaux commits) ; `git merge --no-ff origin/main` dans `W/CasaEngine` ; conflits résolus : `ai-agent/README.md` supprimé, ses lignes à nous reportées dans `docs/tasks/README.md`, `docs/tasks/archive/README.md`, `docs/audits/README.md` ; nos trois fichiers placés comme git le propose ; `docs/README.md`, `docs/decisions/README.md`, `demos-main-menu.md`, `video.md` : les deux côtés gardés ; en-têtes des deux docs nouvelles ; chemins `ai-agent/` de nos fichiers → `docs/`. Tout conflit dans du code : `git merge --abort`, ⚠️.
 - Validation : `git rev-parse HEAD^2` = `origin/main` ; **contrôle de contenu** (script gardé dans `artifacts/lens-flare/push/`) : `git diff --diff-filter=D --name-only origin/main HEAD` vide (aucun fichier d'`origin/main` supprimé) et chaque fichier que `git diff --name-only origin/main HEAD` montre modifié est dans la liste attendue : fichiers de nos chantiers (`git diff --name-only 160c8566c adb077ad9`, aux renommages `ai-agent/` → `docs/` près, et ceux de P1) plus les index `README.md` de `docs/` ; aucun fichier de `docs/decisions/` d'`origin/main` modifié hormis `README.md` ; **aucun préfixe à quatre chiffres en double** dans `docs/decisions/` ; `bash Tools/check-docs.sh --strict` : aucune violation de plus qu'`origin/main` seul (compte relevé avant) ; build 0 erreur ; `dotnet test` complet sous le verrou, 0 échec.
 - Commit (moteur) : `merge: integrate origin/main into the lens flare branch`
+- **Note (2026-12-02)** : `origin/main` toujours `8aba75973` ; fusion `21c5bc4c1` (`HEAD^2` = `8aba75973`). Conflits : `ai-agent/README.md` supprimé (lignes reportées dans `docs/tasks/README.md`, `docs/tasks/archive/README.md`, `docs/audits/README.md`) ; nos trois fichiers placés par git dans `docs/` ; `docs/README.md` d'`origin/main` ; index des ADR : lignes d'`origin/main` puis les nôtres ; `demos-main-menu.md` : noms d'`origin/main` plus « Lens flare demo » ; `video.md` : ligne d'`origin/main` plus `StopSound`. En-têtes `Status` / `Verified against` ajoutés aux deux docs (`66f47ef97`, `adb077ad9`) et entrées dans `docs/engine/README.md`. `check-docs.sh --strict` : 0 violation (comme `origin/main` seul) ; contrôle de contenu (`artifacts/lens-flare/push/content_check.py`) PASS : aucun fichier d'`origin/main` supprimé, 82 modifiés tous dans la liste attendue, 262 ADR sans préfixe en double. Builds 0 erreur ; `dotnet test` : 9842 réussis, un échec connu instable (`OpenAlCallbackDeviceLossTests`), relancé seul : réussi.
 
-### ⏳ P3 — Résumé du plan fini du cycle de vie
+### ✅ P3 — Résumé du plan fini du cycle de vie
 
 - Objectif : `docs/tasks/archive/component-lifecycle-tasks.md` réduit en résumé d'environ quarante lignes au format des résumés d'`origin/main` (sujet, dates, branche, commits, ADR 0248–0260, résultat, travail restant et points ouverts recopiés en entier, commande `git show <sha>:<chemin>`).
 - Validation : `check-docs.sh --strict` comme en P2 ; aucun point ouvert du plan perdu (comparaison des sections « Points ouverts »).
 - Commit (moteur) : `docs(tasks): reduce the component life cycle plan to a summary`
+- **Note (2026-12-02)** : `52b2af8e5`, résumé de 53 lignes ; points ouverts O4 à O7 et « Hors périmètre » recopiés à l'identique (comparés) ; version complète par `git show 21c5bc4c1:docs/tasks/archive/component-lifecycle-tasks.md`. `check-docs.sh --strict` 0 ; contrôle de contenu PASS.
 
-### ⏳ P4 — Le jeu sur le moteur fusionné, parité
+### ✅ P4 — Le jeu sur le moteur fusionné, parité
 
 - Objectif (P3) : pointeur `CasaEngine` du jeu sur la tête de P3 ; références du jeu aux ADR et au plan du moteur mises à jour ; aucune image ne change.
 - Fichiers : pointeur ; les sept fichiers du relevé (numéros 0173–0187 du moteur → +75, `CasaEngine/ai-agent/tasks/` → `CasaEngine/docs/tasks/`), y compris les ADR-0048 et 0049 du jeu (renvoi de numéro seulement) ; `ai-agent/HANDOVER.md` (section 21 : fusion faite, push à suivre) ; ce plan.
 - Validation : `dotnet build RacingGame.slnx` 0 erreur ; cuiseur `--worlds --verify`, `--verify`, `--check`, générateur `--check` à 0 ; `artifacts/lens-flare/scripts/g_series.sh lf-p4 lf-g8` : banc `judge_full` **PASS** contre `c3` (référence par défaut ; le script passe `lf-g8`, identique), poursuites et vues de coupure identiques à l'octet à `lf-g8-*` ; réglages inchangés.
 - Arrêt (P3) : une différence d'image.
 - Commit (jeu) : `chore(casaengine): point CasaEngine at the merge of origin/main`
+- **Note (2026-12-03)** : pointeur `CasaEngine` sur `52b2af8e5` (P3). Références du jeu aux ADR du moteur renumérotées dans les sept fichiers (ADR-0186 et 0187 → 0261 et 0262), plan du moteur cité à `CasaEngine/docs/tasks/lens-flare-tasks.md` ; `HANDOVER.md` section 21 (fusion, ADR à valider). `dotnet build RacingGame.slnx` 0 erreur ; cuiseur `--worlds --verify` 0 écart (6 fichiers, 3344 entités, 3370 composants), `--verify` 0, `--check` 0, générateur `--check` 0 ; `bin` à 95 `.xnb`. Série `g_series.sh lf-p4 lf-g8` : toutes les passes à 0, aucun avertissement ; `judge_full` contre `lf-g8` et contre `c3` (`A/lf-p4/judge_c3.txt`) : **PASS** ; poursuites `-a` = `-b` = `lf-g8-chase-a`, `-legacy` = `lf-g8-chase-legacy`, vues de coupure `-a` = `-b` = `lf-g8-cut-a` (18, 18, 2 images) ; réglages de l'utilisateur inchangés. Aucune image ne change.
 
 ### ⏳ P5 — Vérification indépendante, avance des branches et push
 
