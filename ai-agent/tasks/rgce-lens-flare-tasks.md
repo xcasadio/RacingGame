@@ -159,7 +159,7 @@ Commandes lancées depuis W (les chemins relatifs se lisent depuis W ; `measure_
   - Arrêt : la règle de P3 n'est pas tenue sur deux valeurs ; question O3 ci-dessous. Le travail est committé (rien n'est remis à zéro) ; retour arrière possible par `git revert` de ce commit.
   - **Suite (2026-12-02)** : O3 tranché par l'auteur (D7 à D10) : G4 est gardé ; la coupure en tunnel est remplacée par l'occlusion du moteur en G8. L'ADR-0048 avait été committée vide (une conversion de fins de ligne ouvrait le fichier en écriture avant de le lire) : texte rétabli par `c44e793`. Vue `Advanced-tunnel` du banc relue : la caméra y est sous le toit du tunnel, la capture ne déplace que la caméra (`ReferenceViewCaptureValidator`), la voiture reste sur la grille ; d'où le flare du portage comme celui de l'original.
 
-### ⏳ G7 — Le jeu sur le moteur de l'occlusion (parité)
+### ✅ G7 — Le jeu sur le moteur de l'occlusion (parité)
 
 - Prérequis : M3 ✅ (plan du moteur).
 - Objectif : le jeu sur la tête de M3, sans rien changer d'autre ; occlusion désactivée par défaut (D10), donc aucune image ne change.
@@ -168,6 +168,7 @@ Commandes lancées depuis W (les chemins relatifs se lisent depuis W ; `measure_
 - Validation : toutes les images du banc, des poursuites et des vues de coupure identiques à `lf-g4` à l'octet.
 - Arrêt : une différence (retour au plan du moteur, M1).
 - Commit : `chore(casaengine): point CasaEngine at the lens flare occlusion`
+- **Note de validation (2026-12-02)** : M3 du moteur ✅ (`adb077ad9`, verifier CONFIRMED). Pointeur `CasaEngine` sur `adb077ad9` (M0 `31233c266`, M1 `b4311c552`, M2 `7ec14efdc`, M3 `adb077ad9`). `dotnet build RacingGame.slnx` 0 erreur (le `CasaEngine.dll` du `bin` porte `ISceneDepthQueryRenderer`) ; cuiseur : `--worlds --verify` 0 écart (6 fichiers, 3344 entités, 3373 composants), `--verify` 0, `--check` 0, générateur `--check` 0 ; `bin` à 95 `.xnb`. Série `artifacts/lens-flare/scripts/g_series.sh lf-g7 lf-g4` (journal `A/lf-g7-series.log`) : banc `lf-g7` toutes passes à 0, aucun avertissement ; `judge_full.py lf-g7` avec `RGCE_R3_REF=A/lf-g4` : **PASS** (76 images `-a` = `-b` = `lf-g4`, export et audits identiques) ; poursuites `-a` = `-b` = `lf-g4-chase-a`, `-legacy` = `lf-g4-chase-legacy` (18 images) ; vues de coupure `lf-g7-cut-a` = `-b` = `lf-g4-cut-a` ; `chase-measure` et `base-measure` identiques à ceux de `lf-g4` (aux chemins près) ; réglages de l'utilisateur inchangés. Occlusion désactivée par défaut : aucune image ne change.
 
 ### ⏳ G8 — Occlusion du soleil, coupure retirée, mesure
 
