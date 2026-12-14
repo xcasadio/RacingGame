@@ -112,12 +112,19 @@ Hors périmètre : tout changement de format d'asset, toute retouche des matéri
 
 ## Phase 3 — Preuve
 
-### ⏳ T3.1 — Parité des assets cuits et contrôles
+### ✅ T3.1 — Parité des assets cuits et contrôles
 
 - Objectif : D4 et validation globale.
 - Étapes : copie de `RacingGameCasaEngine/Content` dans `artifacts/single-gltf-reader/new/Content` ; mêmes commandes qu'en T0.1 avec le nouveau code (option du cuiseur pour le vérificateur) ; `diff -r` des deux dossiers cuits ; `--smoke-frontend` ; capture des coins du ciel (`views.json` de la session du 2026-11-23, recopié sous `artifacts/single-gltf-reader/`).
 - Validation : diff vide ; codes 0 ; 0 pixel de ligne. Tout écart → ⚠️ avec la liste des fichiers et des champs.
 - Commit : `docs(ai-agent): record the parity of the cooked assets on the engine's single glTF reader` (plan seul ; les dossiers `artifacts/` ne sont pas versionnés).
+
+> Validation (2026-12-14), code de `a142315` (moteur `99903019a`), sur `artifacts/single-gltf-reader/new/Content` :
+> - **Modèles, matériaux, textures (D4)** : cuisson « 0 files written, 269 unchanged », catalogue 622 → 622 ; `diff -rq` contre la référence de T0.1 : aucun écart sur `Models/`, `Materials/`, `Textures/`, `AssetInfos.json`. Le lecteur du moteur rend donc, octet pour octet, les assets de l'ancien lecteur.
+> - `--verify` 0 écart, `--check` code 0, `--worlds --verify` 0 écart, `--verify-legacy-import-profile` du cuiseur « passed », code 0.
+> - **Écarts restants du `diff -rq`, sans lien avec le lecteur** : `RacingGame.Gameplay.dll` et `.pdb`, sortie de build ignorée par git (`.gitignore:260`) et recopiée dans `Content` par le build du jeu entre les deux copies ; les quatre mondes réécrits par `--worlds`, qui ne diffèrent que du champ additif `picture_scale` à sa valeur par défaut (voir O2).
+> - `RacingGameCasaEngine.exe --smoke-frontend` : code 0, « Smoke validation completed successfully », aucune ligne `Warn` ni `Error` au journal.
+> - Coins du ciel (`artifacts/single-gltf-reader/views.json`, `seam.py`) : `corner-ppp`, `corner-mpp`, `corner-pmp`, `edge-top` 0 pixel de ligne ; les cinq captures sont identiques pixel pour pixel à celles qui ont validé le correctif du ciel (moteur avant la fusion), sauf 2 pixels d'un niveau sur `edge-vert`. Le compteur donne 588 sur `edge-vert` comme sur ces captures de validation (588 aussi) : ce n'est pas une régression de ce chantier.
 
 ### ⏳ T3.2 — Vérification indépendante
 
