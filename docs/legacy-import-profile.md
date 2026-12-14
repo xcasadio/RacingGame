@@ -7,24 +7,24 @@ This workspace keeps project-specific legacy material interpretation out of Casa
 - `CasaEngine.Framework.Assets.Loaders.ILegacyMaterialImportProfile` is the neutral extension point for reinterpreting preserved legacy import metadata.
 - `NeutralLegacyMaterialImportProfile` is the default fallback. It only consumes explicit metadata already present on imported materials.
 - `LegacyImportedMaterialPresentationResolver` is the shared generic mapping from imported hints to render-ready presentation data used by both the editor import path and the RacingGame runtime compatibility path.
-- `GltfStaticModelReader.ReadWithMetadata(...)` and `EditorAssetImportService.ImportFile(...)` both accept an optional legacy import profile.
-- The runtime only reads glTF models: CasaEngine removed its runtime Assimp importer (`StaticModelImporter`), and `GltfStaticModelReader` does not read the legacy `.x` `EffectInstance` metadata.
+- `EditorAssetImportService.ReadStaticModel(...)` (the import read, with no asset written, CasaEngine ADR-0320) and `EditorAssetImportService.ImportFile(...)` both accept an optional legacy import profile. They read glTF with the runtime reader `GltfRiggedModelReader` and convert it to a static model (CasaEngine ADR-0298, which removed `GltfStaticModelReader`).
+- The engine only reads glTF models: CasaEngine removed its runtime Assimp importer (`StaticModelImporter`), and its glTF reader does not read the legacy `.x` `EffectInstance` metadata.
 
 ## RacingGame converted models
 
 - The legacy `.x` models of `RacingGame/Content/Models` are converted once by `scripts/LegacyModelGltfConverter` (see its README) into `RacingGameCasaEngine/Content/Models/*.gltf` and `*.bin`, with their `.tga` textures converted to `RacingGameCasaEngine/Content/Textures/*.png`.
 - The converter stores the legacy material metadata in the glTF material `extras`: `legacyMaterial` (diffuse, specular, emissive, shininess) and `legacyEffect` (raw `EffectInstance`: file, dwords, floats, strings).
-- `RacingGameCasaEngine/Bootstrap/LegacyGltfModelReader.cs` reads a converted model with `GltfStaticModelReader`, restores the legacy metadata from the `extras` with the rules of the old importer, then applies the legacy import profile.
+- `scripts/RgceAssetCooker/LegacyGltfModelReader.cs` reads a converted model with `EditorAssetImportService.ReadStaticModel`, restores the legacy metadata from the `extras` with the rules of the old importer, then applies the legacy import profile. It lives in the asset cooker: the game loads the cooked `.staticModel` and `.material` assets, never the glTF files, and its runtime does not reference the editor services (ADR-0047).
 
-## RacingGame bootstrap
+## RacingGame import profile
 
-- `RacingGameCasaEngine/Bootstrap/RacingGameImportProfiles.cs` exposes the project-owned profile instance.
-- `RacingGameCasaEngine/Bootstrap/RacingGameLegacyMaterialImportProfile.cs` owns the RacingGame-specific rules:
+- `RacingGame.Gameplay/Import/RacingGameImportProfiles.cs` exposes the project-owned profile instance.
+- `RacingGame.Gameplay/Import/RacingGameLegacyMaterialImportProfile.cs` owns the RacingGame-specific rules:
   - exact `LegacyTechniqueIndex` reflection mapping,
   - `Sign` / `Banner` / `Windmill` bright-ambient conventions,
   - `Alpha` / `Palm` / `Leave` / `Ast` / `plants` alpha-cutout conventions.
-- `RacingGameCasaEngine/Worlds/LegacyTrackSceneFactory.cs` and `RacingGameCasaEngine/Components/LegacyCarVisualFactory.cs` load the converted models through `LegacyGltfModelReader` with that profile.
-- `RacingGameCasaEngine/Bootstrap/LegacyImportProfileVerifier.cs` is the bounded regression harness for representative assets.
+- `scripts/RgceAssetCooker` cooks the converted models through `LegacyGltfModelReader` with that profile (see its README).
+- `scripts/RgceAssetCooker/LegacyImportProfileVerifier.cs` is the bounded regression harness for representative assets, run by the cooker option `--verify-legacy-import-profile`.
 
 ## Isolation guarantees
 
@@ -40,16 +40,15 @@ This workspace keeps project-specific legacy material interpretation out of Casa
 
 1. Implement `ILegacyMaterialImportProfile` inside the game project.
 2. Expose it from a project bootstrap class similar to `RacingGameImportProfiles`.
-3. Pass it to `GltfStaticModelReader.ReadWithMetadata(...)` (or to a project reader that restores the legacy metadata first, like `LegacyGltfModelReader`) and `EditorAssetImportService.ImportFile(...)` where legacy content is imported.
+3. Pass it to `EditorAssetImportService.ReadStaticModel(...)` (or to a project reader that restores the legacy metadata first, like `LegacyGltfModelReader`) and `EditorAssetImportService.ImportFile(...)` where legacy content is imported.
 4. Add a bounded verifier on representative assets before deleting any compatibility fallback.
 
 ## Bounded verification
 
 ```powershell
-dotnet build RacingGameCasaEngine/RacingGameCasaEngine.csproj -c Debug --no-restore
-$process = Start-Process -FilePath RacingGameCasaEngine/bin/Debug/net9.0-windows/RacingGameCasaEngine.exe `
-  -ArgumentList '--verify-legacy-import-profile' -NoNewWindow -Wait -PassThru
-$process.ExitCode
+dotnet build scripts/RgceAssetCooker/RgceAssetCooker.csproj -c Debug
+scripts/RgceAssetCooker/bin/Debug/net9.0-windows/RgceAssetCooker.exe --verify-legacy-import-profile
+$LASTEXITCODE
 ```
 
 Expected result: `0`.

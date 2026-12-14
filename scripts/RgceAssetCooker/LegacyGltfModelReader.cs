@@ -1,25 +1,28 @@
 using System.Text.Json.Nodes;
+using CasaEngine.EditorServices;
+using CasaEngine.Framework.Assets.Animations;
 using CasaEngine.Framework.Assets.Loaders;
 using Microsoft.Xna.Framework;
 using SharpGLTF.Schema2;
 using SharpGLTF.Validation;
 using Color = Microsoft.Xna.Framework.Color;
 
-namespace RacingGame.Gameplay.Import;
+namespace RgceAssetCooker;
 
 /// <summary>
 /// Reads a legacy RacingGame model converted to glTF by scripts/LegacyModelGltfConverter and restores the
 /// material metadata the removed CasaEngine StaticModelImporter read from the original .x file
 /// (CasaEngine 295db0c6, StaticModelImporter.cs:159-200 and 345-392). The converter stores that metadata
 /// in the material extras: "legacyMaterial" (Assimp material values) and "legacyEffect" (EffectInstance).
-/// Self-contained on purpose (CasaEngine, SharpGLTF and the BCL only): the metadata parity probe compiles it as is.
+/// The model is read the way the CasaEngine editor import reads it (EditorAssetImportService.ReadStaticModel, CasaEngine ADR-0320):
+/// the runtime glTF reader, then the conversion to a static model.
 /// </summary>
 internal static class LegacyGltfModelReader
 {
     private const byte LegacyDefaultAmbient = 40;
     private const byte LegacyDefaultDiffuse = 210;
 
-    private static readonly GltfStaticModelReader Reader = new();
+    private static readonly GltfRiggedModelReader Reader = new();
 
     public static bool IsFileSupported(string filePath) => Reader.IsFileSupported(filePath);
 
@@ -30,7 +33,8 @@ internal static class LegacyGltfModelReader
     /// </summary>
     public static StaticModelImportResult ReadWithMetadata(string filePath, ILegacyMaterialImportProfile? legacyMaterialImportProfile)
     {
-        StaticModelImportResult result = Reader.ReadWithMetadata(filePath, null);
+        StaticModelImportResult result = EditorAssetImportService.ReadStaticModel(filePath, null)
+            ?? throw new InvalidDataException($"The engine's glTF reader refuses '{filePath}' (see the error logged above).");
         if (result.Materials.Count == 0)
         {
             return result;
@@ -130,7 +134,8 @@ internal static class LegacyGltfModelReader
         }
     }
 
-    // Same assignments as GltfStaticModelReader.ApplyLegacyImportProfile (GltfStaticModelReader.cs:505-520).
+    // Same assignments as the former CasaEngine GltfStaticModelReader.ApplyLegacyImportProfile (GltfStaticModelReader.cs:505-520,
+    // removed by CasaEngine 1848d5708), which the import conversion keeps (RiggedModelToStaticModelConverter).
     private static void ApplyLegacyImportProfile(
         StaticModelImportedMaterial material,
         string modelFilePath,

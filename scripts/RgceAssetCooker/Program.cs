@@ -9,6 +9,7 @@ internal static class Program
 
         Usage: RgceAssetCooker [--content <Content folder>] [--check | --verify] [--worlds]
                RgceAssetCooker --content <copy of the Content folder> (--roundtrip | --roundtrip-controls) [--out <folder>] [--type <extension>] [--file <file name>]
+               RgceAssetCooker [--content <Content folder>] --verify-legacy-import-profile
 
           (no option)  Writes Content/Models/<Name>.staticModel, Content/Materials/**/*.material and
                        Content/Textures/<Name>.texture, updates their entries in Content/AssetInfos.json,
@@ -33,6 +34,10 @@ internal static class Program
           --roundtrip-controls
                        Runs the five negative controls of --roundtrip on altered copies in <out>/controls and exits 1 if one is not
                        reported under the name of its own check.
+          --verify-legacy-import-profile
+                       Reads representative models of Content/Models with the legacy metadata and the RacingGame import profile and
+                       checks the material values the race relies on. Writes nothing. Exits 1 on any failure. Exclusive with every
+                       other mode.
           --content    The project Content folder (default: RacingGameCasaEngine/Content of the repository; required by the
                        roundtrip modes, which must be given a copy).
           --out        The output folder of the roundtrip modes.
@@ -46,6 +51,7 @@ internal static class Program
         bool worlds = false;
         bool roundTrip = false;
         bool roundTripControls = false;
+        bool verifyLegacyImportProfile = false;
         string? outputDirectory = null;
         string? typeFilter = null;
         string? fileFilter = null;
@@ -70,6 +76,9 @@ internal static class Program
                     break;
                 case "--roundtrip-controls":
                     roundTripControls = true;
+                    break;
+                case "--verify-legacy-import-profile":
+                    verifyLegacyImportProfile = true;
                     break;
                 case "--check":
                     check = true;
@@ -104,6 +113,12 @@ internal static class Program
             return 2;
         }
 
+        if (verifyLegacyImportProfile && (check || verify || worlds || roundTrip || roundTripControls))
+        {
+            Console.Error.WriteLine("--verify-legacy-import-profile is exclusive with every other mode.");
+            return 2;
+        }
+
         if ((roundTrip || roundTripControls) && contentDirectory == null)
         {
             Console.Error.WriteLine("--roundtrip needs --content <copy of the Content folder>.");
@@ -115,6 +130,11 @@ internal static class Program
         {
             Console.Error.WriteLine("Content folder not found: pass --content <folder>.");
             return 2;
+        }
+
+        if (verifyLegacyImportProfile)
+        {
+            return LegacyImportProfileVerifier.Run(contentDirectory);
         }
 
         if (roundTrip || roundTripControls)
