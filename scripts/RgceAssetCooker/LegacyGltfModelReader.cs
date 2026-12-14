@@ -35,6 +35,18 @@ internal static class LegacyGltfModelReader
     {
         StaticModelImportResult result = EditorAssetImportService.ReadStaticModel(filePath, null)
             ?? throw new InvalidDataException($"The engine's glTF reader refuses '{filePath}' (see the error logged above).");
+
+        // The cook links a mesh to its material by position (CookPlan.BuildModel), as the former static reader allowed: it
+        // listed every glTF material at its index. The engine's reader leaves out a material it refuses, which would shift
+        // the later ones onto the wrong meshes: refuse the model instead.
+        for (int i = 0; i < result.Materials.Count; i++)
+        {
+            if (result.Materials[i].MaterialIndex != i)
+            {
+                throw new InvalidDataException($"'{filePath}': the engine's glTF reader left out glTF material {i} (see the warning logged above); "
+                    + "the cook needs every material of the model.");
+            }
+        }
         if (result.Materials.Count == 0)
         {
             return result;

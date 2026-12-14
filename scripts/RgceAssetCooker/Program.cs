@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using CasaEngine.Core.Logging;
 
 namespace RgceAssetCooker;
 
@@ -132,14 +133,17 @@ internal static class Program
             return 2;
         }
 
-        if (verifyLegacyImportProfile)
-        {
-            return LegacyImportProfileVerifier.Run(contentDirectory);
-        }
-
         if (roundTrip || roundTripControls)
         {
             return RoundTrip(contentDirectory, outputDirectory, typeFilter, fileFilter, roundTripControls);
+        }
+
+        // The roundtrip modes collect the engine log themselves; the other modes show its warnings and errors.
+        Logs.AddLogger(new ConsoleWarningLogger());
+
+        if (verifyLegacyImportProfile)
+        {
+            return LegacyImportProfileVerifier.Run(contentDirectory);
         }
 
         if (worlds)

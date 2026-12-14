@@ -126,11 +126,22 @@ Hors périmètre : tout changement de format d'asset, toute retouche des matéri
 > - `RacingGameCasaEngine.exe --smoke-frontend` : code 0, « Smoke validation completed successfully », aucune ligne `Warn` ni `Error` au journal.
 > - Coins du ciel (`artifacts/single-gltf-reader/views.json`, `seam.py`) : `corner-ppp`, `corner-mpp`, `corner-pmp`, `edge-top` 0 pixel de ligne ; les cinq captures sont identiques pixel pour pixel à celles qui ont validé le correctif du ciel (moteur avant la fusion), sauf 2 pixels d'un niveau sur `edge-vert`. Le compteur donne 588 sur `edge-vert` comme sur ces captures de validation (588 aussi) : ce n'est pas une régression de ce chantier.
 
-### ⏳ T3.2 — Vérification indépendante
+### ✅ T3.2 — Vérification indépendante
 
 - Objectif : passe `verifier` (opus) sur la revendication « jeu compilé sur `d2a1f5c94` + T1.1, assets cuits identiques, vérificateur du profil réussi depuis le cuiseur », avec les diffs des deux dépôts.
 - Validation : CONFIRMED ; sinon traitement des constats selon leur priorité.
 - Commit : plan mis à jour (`docs(ai-agent): …`).
+
+> Validation (2026-12-14) : workflow de trois vérifications indépendantes sur `99903019a` / `a142315` / `e6afba3`.
+> - **Reproduction** : CONFIRMED. Builds 0 erreur ; cuisson d'une copie neuve « 0 files written, 269 unchanged », `diff -rq` vide contre `Content` ; contrôle négatif (deux fichiers cuits supprimés, un corrompu) régénéré à l'identique ; `--verify`, `--check`, `--worlds --verify`, `--verify-legacy-import-profile` code 0.
+> - **Équivalence du chemin de lecture** : INCONCLUSIVE, seulement parce que cette lecture n'avait ni build ni lancement (la reproduction les couvre). Aucun P0 à P2 : profil neutre pour `null`, sémantique de `MaterialIndex` (index glTF), ordre des matériaux, extensions, chemins, vérificateur inchangé hors `using` et namespace.
+> - **Docs et traces** : CONFIRMED.
+> - Constats traités (`FIX`, commit de cette tâche) :
+>   - P3 introduit : le cuiseur lie maillage et matériau par position (`CookPlan.cs:145-147`) ; l'ancien lecteur listait chaque matériau glTF à son index, le lecteur du moteur écarte un matériau inutilisé qu'il refuse, ce qui décalerait les suivants sans rien dire. `LegacyGltfModelReader` refuse maintenant un modèle dont un matériau manque à son index. Contrôle négatif : `Sign.gltf` avec un matériau inutilisé `extras.blend_mode` invalide en index 0 → avertissement du moteur affiché, puis `InvalidDataException` qui nomme le matériau.
+>   - P3 introduit : le cuiseur n'ajoutait aucun logger, les erreurs et avertissements du moteur (refus d'un modèle, matériau écarté) n'apparaissaient nulle part. `ConsoleWarningLogger` les écrit sur la sortie d'erreur, hors modes roundtrip qui ont leur propre collecteur. La cuisson de la copie `new2` n'en affiche aucun et reste à « 0 files written, 269 unchanged ».
+>   - P3 introduit : `scripts/LegacyModelGltfConverter/README.md` décrivait `GltfStaticModelReader` comme le lecteur actuel ; corrigé.
+> - Constats reportés (`DEFER`, P4) : l'exe ignore sans erreur `--verify-legacy-import-profile` (ADR-0021 historique, aucun script ne le passe) ; le commentaire XML de `ReadStaticModel` dit « Writes no file » alors qu'une source non glTF passe par un `.glb` temporaire effacé (l'ADR-0320 dit justement « no asset written ») ; l'en-tête `Verified against` de `asset-documents.md` du moteur reste `6d3557a9` ; écart de compte inexpliqué (4 fichiers écrits pour 3 retirés) dans le contrôle négatif de la reproduction, sans effet sur les octets ; différences de comportement du nouveau lecteur sur des cas absents du contenu actuel (image intégrée, `COLOR_0`, refus de modèles entiers plus stricts).
+> - Corrections de ce plan : T1.1 n'a pas ajouté de test sous `CasaEngine.Tests/EditorServices/` ; les trois tests existants de `CasaEngine.Tests/Graphics/` appellent la méthode publique. T3.1 est marquée ✅ alors que son `diff -rq` n'est pas vide : les seuls écarts sont expliqués (sortie de build ignorée, `picture_scale` des mondes, O2). La mention historique de `--verify-legacy-import-profile` reste aussi dans `docs/racinggame-3d-capture-bench-local-baseline.md` (journal daté).
 
 ---
 
