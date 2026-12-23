@@ -52,6 +52,8 @@ internal sealed class CarTopSpeedAuditValidator
     private float _stableDurationSeconds;
     private float _lastStabilitySampleSpeedMph;
     private bool _converged;
+    private readonly CarDisplacementMeter _displacement = new();
+    private int _segmentHint;
 
     public CarTopSpeedAuditValidator(RacingGameCasaEngineGame game, RaceFrontEndFlow flow, string? outputFilePath, string? trackName)
     {
@@ -162,6 +164,8 @@ internal sealed class CarTopSpeedAuditValidator
         _lastStabilitySampleSpeedMph = carState.CurrentSpeedMph;
         _lastStabilitySampleAt = totalTime;
         _converged = false;
+        _segmentHint = 0;
+        _displacement.Start(GetPosition(carState), totalTime);
         ApplyForcedInput(carState, 1f, 0f);
         Advance(AuditStep.RunTopSpeedSample, totalTime, "Running long top-speed sample");
     }
@@ -179,6 +183,7 @@ internal sealed class CarTopSpeedAuditValidator
         _sampleEndSpeedMph = carState.CurrentSpeedMph;
         _peakSpeedMph = Math.Max(_peakSpeedMph, carState.CurrentSpeedMph);
         _peakGear = Math.Max(_peakGear, carState.CurrentGear);
+        _displacement.Add(GetPosition(carState), totalTime);
 
         float sampleElapsedSeconds = (float)(totalTime - _lastTransitionAt).TotalSeconds;
         if (totalTime - _lastStabilitySampleAt >= TimeSpan.FromSeconds(StabilitySampleIntervalSeconds))
@@ -241,7 +246,9 @@ internal sealed class CarTopSpeedAuditValidator
             sampleDurationSeconds,
             _converged,
             BuildTransmissionSummary(profile),
-            Path.GetRelativePath(Path.GetDirectoryName(_outputFilePath)!, detailFilePath)));
+            Path.GetRelativePath(Path.GetDirectoryName(_outputFilePath)!, detailFilePath),
+            _displacement.Units,
+            _displacement.Mph));
 
         ClearForcedInput();
     }
@@ -250,10 +257,12 @@ internal sealed class CarTopSpeedAuditValidator
     {
         if (!TryGetTrackPhysics(out RaceTrackPhysicsComponent trackPhysics)
             || carState.Owner.RootComponent == null
-            || !trackPhysics.TrySampleSurface(carState.Owner.RootComponent.Position, 0, out RaceTrackSurfaceSample surfaceSample))
+            || !trackPhysics.TrySampleSurface(carState.Owner.RootComponent.Position, _segmentHint, out RaceTrackSurfaceSample surfaceSample))
         {
             return 0f;
         }
+
+        _segmentHint = surfaceSample.SegmentIndex;
 
         Vector3 currentForward = FlattenAndNormalize(carState.Owner.GetMovementForward(), surfaceSample.Forward);
         Vector3 targetForward = FlattenAndNormalize(surfaceSample.Forward, currentForward);
@@ -365,13 +374,13 @@ internal sealed class CarTopSpeedAuditValidator
         builder.AppendLine($"Sample duration: min={MinimumSampleDurationSeconds.ToString("0.00", CultureInfo.InvariantCulture)}s max={MaximumSampleDurationSeconds.ToString("0.00", CultureInfo.InvariantCulture)}s");
         builder.AppendLine($"Convergence: interval={StabilitySampleIntervalSeconds.ToString("0.00", CultureInfo.InvariantCulture)}s delta<={StabilitySpeedDeltaThresholdMph.ToString("0.00", CultureInfo.InvariantCulture)} mph stable={RequiredStableDurationSeconds.ToString("0.00", CultureInfo.InvariantCulture)}s");
         builder.AppendLine();
-        builder.AppendLine("| Car | Profile | Mass kg | Target mph | Start mph | End mph | Peak mph | Peak gear | Duration s | Converged | Transmission | Detail report | ");
-        builder.AppendLine("| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- | --- |");
+        builder.AppendLine("| Car | Profile | Mass kg | Target mph | Start mph | End mph | Peak mph | Peak gear | Duration s | Converged | Transmission | Detail report | Units | End world mph | ");
+        builder.AppendLine("| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- | --- | ---: | ---: |");
 
         foreach (CarTopSpeedAuditResult result in _results)
         {
             builder.AppendLine(
-                $"| {result.CarName} | {result.ProfileId} | {FormatNumber(result.MassKilograms)} | {FormatNumber(result.TargetTopSpeedMph)} | {FormatNumber(result.StartSpeedMph)} | {FormatNumber(result.EndSpeedMph)} | {FormatNumber(result.PeakSpeedMph)} | {result.PeakGear.ToString(CultureInfo.InvariantCulture)} | {FormatNumber(result.SampleDurationSeconds)} | {(result.Converged ? "Yes" : "No")} | {result.TransmissionSummary} | {result.DetailReportPath.Replace('\\', '/')} |");
+                $"| {result.CarName} | {result.ProfileId} | {FormatNumber(result.MassKilograms)} | {FormatNumber(result.TargetTopSpeedMph)} | {FormatNumber(result.StartSpeedMph)} | {FormatNumber(result.EndSpeedMph)} | {FormatNumber(result.PeakSpeedMph)} | {result.PeakGear.ToString(CultureInfo.InvariantCulture)} | {FormatNumber(result.SampleDurationSeconds)} | {(result.Converged ? "Yes" : "No")} | {result.TransmissionSummary} | {result.DetailReportPath.Replace('\\', '/')} | {FormatNumber(result.Units)} | {FormatNumber(result.EndWorldMph)} |");
         }
 
         return builder.ToString();
@@ -397,6 +406,8 @@ internal sealed class CarTopSpeedAuditValidator
     {
         return value;
     }
+
+    private static Vector3 GetPosition(RaceCarStateComponent carState) => carState.Owner.RootComponent?.Position ?? Vector3.Zero;
 
     private static string FormatNumber(float value)
     {
@@ -477,5 +488,7 @@ internal sealed class CarTopSpeedAuditValidator
         float SampleDurationSeconds,
         bool Converged,
         string TransmissionSummary,
-        string DetailReportPath);
+        string DetailReportPath,
+        float Units,
+        float EndWorldMph);
 }

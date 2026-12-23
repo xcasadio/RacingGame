@@ -54,6 +54,9 @@ internal sealed class CarProfileAuditValidator
     private float _turnPeakSpeedMph;
     private float _turnHeadingDeltaDegrees;
     private float _turnLateralDisplacementUnits;
+    private readonly CarDisplacementMeter _displacement = new();
+    private float _straightUnits;
+    private float _straightWorldMph;
     private Vector3 _phaseStartPosition;
     private Vector3 _phaseStartForward = Vector3.Forward;
     private Vector3 _phaseStartRight = Vector3.Right;
@@ -165,6 +168,7 @@ internal sealed class CarProfileAuditValidator
         _straightEndSpeedMph = carState.CurrentSpeedMph;
         _straightPeakSpeedMph = carState.CurrentSpeedMph;
         _straightPeakGear = carState.CurrentGear;
+        _displacement.Start(GetPosition(carState), totalTime);
         ApplyForcedInput(carState, 1f, 0f);
         Advance(AuditStep.RunStraightSample, totalTime, "Running straight-line acceleration sample");
     }
@@ -181,9 +185,12 @@ internal sealed class CarProfileAuditValidator
         _straightEndSpeedMph = carState.CurrentSpeedMph;
         _straightPeakSpeedMph = Math.Max(_straightPeakSpeedMph, carState.CurrentSpeedMph);
         _straightPeakGear = Math.Max(_straightPeakGear, carState.CurrentGear);
+        _displacement.Add(GetPosition(carState), totalTime);
 
         if ((float)(totalTime - _lastTransitionAt).TotalSeconds >= StraightSampleDurationSeconds)
         {
+            _straightUnits = _displacement.Units;
+            _straightWorldMph = _displacement.Mph;
             BeginTurnSample(carState, totalTime);
         }
     }
@@ -193,6 +200,7 @@ internal sealed class CarProfileAuditValidator
         _turnPeakSpeedMph = carState.CurrentSpeedMph;
         _turnHeadingDeltaDegrees = 0f;
         _turnLateralDisplacementUnits = 0f;
+        _displacement.Start(GetPosition(carState), totalTime);
         _phaseStartPosition = carState.Owner.RootComponent?.Position ?? Vector3.Zero;
         _phaseStartForward = FlattenAndNormalize(carState.Owner.GetMovementForward(), Vector3.Forward);
         _phaseStartRight = FlattenAndNormalize(Vector3.Cross(Vector3.Up, _phaseStartForward), Vector3.Right);
@@ -210,6 +218,7 @@ internal sealed class CarProfileAuditValidator
 
         ApplyForcedInput(carState, TurnSampleThrottle, TurnSampleSteering);
         _turnPeakSpeedMph = Math.Max(_turnPeakSpeedMph, carState.CurrentSpeedMph);
+        _displacement.Add(GetPosition(carState), totalTime);
 
         Vector3 currentForward = FlattenAndNormalize(carState.Owner.GetMovementForward(), _phaseStartForward);
         float headingDeltaDegrees = ComputeSignedHeadingDeltaDegrees(_phaseStartForward, currentForward);
@@ -255,7 +264,10 @@ internal sealed class CarProfileAuditValidator
             _turnPeakSpeedMph,
             _turnHeadingDeltaDegrees,
             _turnLateralDisplacementUnits,
-            BuildTransmissionSummary(profile)));
+            BuildTransmissionSummary(profile),
+            _straightUnits,
+            _straightWorldMph,
+            _displacement.Units));
         ClearForcedInput();
     }
 
@@ -348,8 +360,8 @@ internal sealed class CarProfileAuditValidator
             VehicleDrivingMode mode = Modes[modeIndex];
             builder.AppendLine($"## {mode}");
             builder.AppendLine();
-            builder.AppendLine("| Car | Profile | Mass kg | Target mph | Straight end mph | Straight peak mph | Peak gear | Avg accel mph/s | Turn peak mph | Turn heading deg | Turn lateral | Transmission |");
-            builder.AppendLine("| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |");
+            builder.AppendLine("| Car | Profile | Mass kg | Target mph | Straight end mph | Straight peak mph | Peak gear | Avg accel mph/s | Turn peak mph | Turn heading deg | Turn lateral | Transmission | Straight units | Straight end world mph | Turn units |");
+            builder.AppendLine("| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: |");
 
             for (int resultIndex = 0; resultIndex < _results.Count; resultIndex++)
             {
@@ -360,7 +372,7 @@ internal sealed class CarProfileAuditValidator
                 }
 
                 builder.AppendLine(
-                    $"| {result.CarName} | {result.ProfileId} | {FormatNumber(result.MassKilograms)} | {FormatNumber(result.TargetTopSpeedMph)} | {FormatNumber(result.StraightEndSpeedMph)} | {FormatNumber(result.StraightPeakSpeedMph)} | {result.StraightPeakGear.ToString(CultureInfo.InvariantCulture)} | {FormatNumber(result.StraightAverageAccelerationMphPerSecond)} | {FormatNumber(result.TurnPeakSpeedMph)} | {FormatNumber(result.TurnHeadingDeltaDegrees)} | {FormatNumber(result.TurnLateralDisplacementUnits)} | {result.TransmissionSummary} |");
+                    $"| {result.CarName} | {result.ProfileId} | {FormatNumber(result.MassKilograms)} | {FormatNumber(result.TargetTopSpeedMph)} | {FormatNumber(result.StraightEndSpeedMph)} | {FormatNumber(result.StraightPeakSpeedMph)} | {result.StraightPeakGear.ToString(CultureInfo.InvariantCulture)} | {FormatNumber(result.StraightAverageAccelerationMphPerSecond)} | {FormatNumber(result.TurnPeakSpeedMph)} | {FormatNumber(result.TurnHeadingDeltaDegrees)} | {FormatNumber(result.TurnLateralDisplacementUnits)} | {result.TransmissionSummary} | {FormatNumber(result.StraightUnits)} | {FormatNumber(result.StraightWorldMph)} | {FormatNumber(result.TurnUnits)} |");
             }
 
             builder.AppendLine();
@@ -384,6 +396,8 @@ internal sealed class CarProfileAuditValidator
 
         return builder.ToString();
     }
+
+    private static Vector3 GetPosition(RaceCarStateComponent carState) => carState.Owner.RootComponent?.Position ?? Vector3.Zero;
 
     private static string FormatNumber(float value)
     {
@@ -449,5 +463,8 @@ internal sealed class CarProfileAuditValidator
         float TurnPeakSpeedMph,
         float TurnHeadingDeltaDegrees,
         float TurnLateralDisplacementUnits,
-        string TransmissionSummary);
+        string TransmissionSummary,
+        float StraightUnits,
+        float StraightWorldMph,
+        float TurnUnits);
 }

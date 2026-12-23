@@ -162,11 +162,13 @@ Les lots D, E, F, G, H et la tâche 1.4 avancent en parallèle, chacun dans son 
 
 ## 6. Audits du jeu
 
-- [ ] ⏳ 6.1 Ajouter aux deux audits la distance parcourue dans le monde et la vitesse qui en découle ; dans l'audit de vitesse maximale, suivre le segment courant au lieu du segment 0.
+- [x] ✅ 6.1 Ajouter aux deux audits la distance parcourue dans le monde et la vitesse qui en découle ; dans l'audit de vitesse maximale, suivre le segment courant au lieu du segment 0.
 
   Dépend de : rien.
   Validation : deux passes identiques hors de la ligne « Generated » ; les colonnes qui existaient dans `car-profile-audit.txt` gardent leurs valeurs de `c5` ; la voiture de l'audit de vitesse maximale ne finit plus arrêtée dans une glissière. Réglages du joueur intacts. Contrôles.
   Commit : `test(racing-casa): record the distance covered in the car audits`
+
+  > **Validation (2026-12-23).** Deux passes de chaque audit sont identiques hors de la date, de l'heure des lignes du journal et de « Generated ». Pour isoler les colonnes ajoutées, l'audit modifié a tourné une fois sur le code de conduite de `127e46a` : toutes les anciennes colonnes de `car-profile-audit.txt` y ont leurs valeurs de `c5`. Il y montre aussi le défaut d'origine : la voiture 1 affichait 288 mph à 3 s et avançait à 125 mph. Avec le code actuel, elle affiche 91,5 mph et avance à 91,3, en 37,21 u pour 37,21 attendues. Audit de vitesse maximale sur Expert : plus aucune voiture dans une glissière (0 contact au journal) ; les voitures finissent à 253, 250 et 240 mph au lieu de 10, 10 et 240. Réglages du joueur intacts. Contrôles : 0 erreur, 0 écart.
 
 ## 7. Réunion
 
