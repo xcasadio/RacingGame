@@ -21,7 +21,11 @@ public sealed class RaceCarStateComponent : EntityComponent
 
     public float TargetTopSpeedMph { get; set; } = 170.0f;
 
+    /// <summary>The speed shown to the player: it has no sign, <see cref="IsReversing"/> tells the direction.</summary>
     public float CurrentSpeedMph { get; set; }
+
+    /// <summary>True when the car moves backwards.</summary>
+    public bool IsReversing { get; set; }
 
     public float SteeringInput { get; set; }
 
@@ -42,6 +46,7 @@ public sealed class RaceCarStateComponent : EntityComponent
             DrivingMode = DrivingMode,
             TargetTopSpeedMph = TargetTopSpeedMph,
             CurrentSpeedMph = CurrentSpeedMph,
+            IsReversing = IsReversing,
             SteeringInput = SteeringInput,
             TachometerAcceleration = TachometerAcceleration,
             CurrentGear = CurrentGear,

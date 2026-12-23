@@ -121,7 +121,11 @@ public sealed class ChaseCameraRigComponent : EntityComponent
 
         UpdateViewDistance(game, session.PlayerController, elapsedTime, zoomInTime);
 
-        float speedRatio = carState.TargetTopSpeedMph <= 0.01f ? 0f : carState.CurrentSpeedMph / carState.TargetTopSpeedMph;
+        // In reverse the camera keeps its distance at standstill: the signed speed of the original would bring the eye almost
+        // above the car (ADR-0052).
+        float speedRatio = carState.IsReversing || carState.TargetTopSpeedMph <= 0.01f
+            ? 0f
+            : carState.CurrentSpeedMph / carState.TargetTopSpeedMph;
         float distance = (BaseDistance + DistanceBySpeed * speedRatio) * _viewDistance;
         Vector3 lookAt = carPosition + carUp * LookAtHeight;
 

@@ -297,6 +297,7 @@ public sealed class VehicleDynamicsComponent : EntityComponent
         }
 
         state.CurrentSpeedMph = _telemetry.CurrentSpeedMph;
+        state.IsReversing = _telemetry.SpeedUnitsPerSecond < 0f;
         state.SteeringInput = _telemetry.SteeringInput;
         state.TachometerAcceleration = _telemetry.TachometerAcceleration;
         state.CurrentGear = _telemetry.CurrentGear;

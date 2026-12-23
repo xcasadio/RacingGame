@@ -77,6 +77,8 @@ Relevé en lecture seule par sept lecteurs indépendants (deux séries), faits d
 | P12 | **Sorties non versionnées** sous `artifacts/original-race-camera/` de l'arbre de travail (scripts de mesure, captures, rapports), dossier ignoré par git. |
 | P13 | **Retour en arrière** : tout est sur la branche de chantier, que rien n'oblige à fusionner ; rien n'est poussé ni avancé (`remaster`, `main` du moteur) sans demande de l'auteur. |
 
+> Note du 2026-12-23 sur P4 : la vitesse du portage n'a pas de signe, ce que l'exécution n'avait pas noté. En marche arrière, la caméra garde désormais sa distance d'arrêt, sur décision de l'auteur (ADR-0052).
+
 ## Règles d'exécution pour l'agent
 
 - **Une seule tâche à la fois**, icône `🚧` avant, `✅`/`🧪`/`⚠️` après, note de validation sous la tâche, **un commit par tâche** qui inclut ce fichier. Message en anglais, `type(area): summary`, par fichier et `git commit -F`, commande commençant par `cd D:/development/repo/RacingGame/.claude/worktrees/rgce-original-race-camera`.
@@ -212,6 +214,7 @@ Relevé en lecture seule par sept lecteurs indépendants (deux séries), faits d
 > Validation (2026-11-23), sorties dans `artifacts/original-race-camera/t21/`, `t21-chase-{a,b,legacy}/`, `t21-measure/report.md` :
 > - **Écart au déroulé** : `ChaseCameraRigComponent.cs` est réécrit d'un bloc, poursuite normale, descente (T2.2) et orbite de fin (T2.3) ensemble ; ce commit les porte toutes les trois, T2.2 et T2.3 ne portent que leurs contrôles. L'ancienne poursuite (distances, zoom, lissages, orbite de 15 m) disparaît ; ses propriétés publiques n'étaient pas sérialisées : `--worlds` écrit 0 fichier.
 > - Poursuite : point visé `racine + haut · 2`, vecteur de visée lissé à `60 · ln(1/0,9)` par seconde (P3) vers `haut · 0,8 − avant · d / 1,125`, haut de la racine non lissé, `d` de l'original avec la vitesse signée (P4), distance de vue de l'original (PageUp/PageDown, X/Y à 2 par seconde, molette `delta / 500` par `InputComponent.MouseManager.WheelDelta`, bornes 0,4 à 1,8 après le compte à rebours, minimum seul pendant ; P5). La caméra libre de débogage est inchangée et la poursuite se recale sans lissage à son relâchement (P8).
+> - **Rectification du 2026-12-23** : la vitesse utilisée n'était pas signée ; voir la note sur P4 et l'ADR-0052.
 > - **Précision de la capture** : la première passe montrait 0,05 à 0,07 mrad d'écart sur la voiture posée, que le bras de 123 m de la descente portait à 9 mm ; la cause était le passage des directions comme différence de deux points convertis, à 1000 m de l'origine. `ReferenceTrackSpace` gagne `DirectionToRaceWorld` et `DirectionToLegacy` (conversion de vecteur), que le validateur de T0.2 utilise désormais.
 > - Builds du jeu et de l'outil à 0 erreur ; contrôles de l'outil à 0.
 > - **Porte numérique, vues de poursuite (12)** : œil à **3,2 mm au plus** de celui de l'original (0,4 mm hors `Advanced-chase-sector-50`), avants et hauts à **0,16 mrad au plus**. Les 3,2 mm viennent de l'original : là, la direction de sa voiture a une longueur de 0,99917, car son repère n'est pas orthonormé (O5) ; sur le repère orthonormé, l'œil du portage est celui de la formule à 0,1 mm sur les 18 vues.

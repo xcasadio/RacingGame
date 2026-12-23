@@ -13,10 +13,12 @@ Chaque tâche cochée correspond à un commit qui inclut la mise à jour de ce f
 
   > Validation (2026-12-23) : 120 directions, écart maximal 0,000 mrad ; le même contrôle échouait avant la correction (vue retournée de 180° à 90° de cap). Contrôles à 0. À essayer en jeu par l'auteur (F1).
 
-- [ ] ⏳ 1.2 Garder la distance d'arrêt en marche arrière (design, décision 2) : `IsReversing`, rapport nul dans `ChaseCameraRigComponent`, ADR-0052 et sa ligne d'index, notes datées sous le tableau des points P1 à P11 (renvoi à P4) et sous la validation de T2.1 dans `ai-agent/tasks/rgce-original-race-camera-tasks.md`, qui disent que la vitesse signée est utilisée.
+- [x] ✅ 1.2 Garder la distance d'arrêt en marche arrière (design, décision 2) : `IsReversing`, rapport nul dans `ChaseCameraRigComponent`, ADR-0052 et sa ligne d'index, notes datées sous le tableau des points P1 à P13 (renvoi à P4) et sous la validation de T2.1 dans `ai-agent/tasks/rgce-original-race-camera-tasks.md`, qui disent que la vitesse signée est utilisée.
 
   Validation : en recul forcé en arcade, distance relevée dans la poursuite sur le repère de la pose : 3,78 m derrière la voiture à 0,05 m près une fois le lissage fini, et nettement plus sans la correction ; en simulation, `IsReversing` vrai et rapport nul quand la vitesse signée est négative ; en marche avant, la distance suit toujours la formule ; la modification temporaire est retirée avant le commit. Contrôles.
   Commit : `fix(racing-casa): keep the standstill chase distance when the car reverses`
+
+  > Validation (2026-12-23), voiture 1 sur Expert, distance de vue 1, rapport et distance relevés dans la poursuite : recul forcé en arcade jusqu'à 91,7 mph, œil à 3,778 m pendant tout le recul, contre 6,54 m sans la correction (rapport 0,318) ; en simulation, 1094 poses en recul (2,3 mph au plus), `IsReversing` vrai et rapport nul sur toutes ; en marche avant, à la vitesse maximale tenue, 12,440 à 12,449 m pour 12,444 m attendus. Quand la vitesse change, l'écart à la formule atteint 0,77 m : c'est le retard du lissage existant, la formule lissée de 10 % par pose de 1/60 s donne la distance relevée à 8 mm près. Modification temporaire retirée. Contrôles à 0. À essayer en jeu par l'auteur.
 
 ## 2. Réglages et aides
 
