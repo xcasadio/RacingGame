@@ -1,0 +1,64 @@
+# Plan agent IA — Le jeu sur le moteur `origin/main` `2a872be57`
+
+Demande de l'auteur du 2026-12-23 : « le moteur casaengine a beaucoup evolué depuis il faut deja le mettre a jour ». **Approuvé par l'auteur le 2026-12-23 (AUTO).**
+
+## Objectif
+
+`remaster` compile et fonctionne sur le moteur `2a872be57`, avec les images de la référence `c3`, ou avec des écarts mesurés, expliqués et acceptés par l'auteur.
+
+Hors périmètre : utiliser les nouveautés du moteur (brouillard, animations d'écran, etc.), changer le moteur, valider les ADR en attente, pousser.
+
+## État vérifié (2026-12-23)
+
+- `origin/remaster` = `0072b12`, moteur `a5503a5df`. `origin/main` du moteur = `2a872be57`, descendant direct : 686 commits, 1098 fichiers ; 15 fichiers de shader changés ou ajoutés sous `CasaEngine/Content/Shaders`, dont `LitPbr.fx`, `ShadowDepth.fx` et `SceneDepth.fx` ; MGUI passe de `2f9773d0` à `8e119b83`.
+- Le moteur n'a plus `GltfStaticModelReader`, que `remaster` utilise (`RacingGame.Gameplay/Import/LegacyGltfModelReader.cs:22`) : `remaster` ne peut pas compiler tel quel sur ce moteur.
+- L'adaptation existe déjà : `origin/chantier/rgce-render-on-engine-f1676b747` (`f01137f`, moteur `99903019a`) a 6 commits absents de `remaster` (lecteur glTF unique dans le cuiseur, `picture_scale` des mondes, filtrage « seamless » du ciel dans le moteur). Plan de ce travail : `rgce-engine-single-gltf-reader-tasks.md`.
+- Fusion d'essai (`git merge-tree`) : 3 conflits, `RacingGameCasaEngine/Program.cs`, `ai-agent/README.md`, `docs/decisions/README.md`.
+- Deux ADR portent le numéro 0047 : la caméra de course (`remaster`) et la lecture glTF (l'autre branche).
+- `99903019a` est un ancêtre de `2a872be57` ; il reste 161 commits entre les deux, jamais essayés avec le jeu.
+- Référence du banc : `c3` (`artifacts/original-race-camera/c3/` du checkout principal, hors version).
+
+## Décisions proposées
+
+| Réf | Décision |
+|---|---|
+| P1 | Le moteur visé est figé à `2a872be57`, même si `origin/main` avance pendant le travail. |
+| P2 | Fusion de `origin/chantier/rgce-render-on-engine-f1676b747`, sans rebase. |
+| P3 | L'ADR de la lecture glTF devient ADR-0050 ; la caméra garde 0047, déjà citée par 0048, 0049 et le HANDOVER. Seuls le numéro, le nom du fichier et les renvois changent. |
+| P4 | Une rupture du moteur qui se corrige mécaniquement est corrigée dans le jeu. Toute autre rupture, ou un défaut du moteur : ⚠️ et question à l'auteur. |
+| P5 | Une image qui diffère de `c3` : cause cherchée, écart mesuré et montré ; l'auteur décide d'une nouvelle référence. |
+| P6 | Travail dans le worktree `rgce-original-race-camera`, branche `chantier/rgce-engine-2a872be57`. Le checkout principal n'est pas touché. |
+
+## Règles
+
+- Une tâche à la fois, un commit par tâche, plan mis à jour dans le même commit. Aucun push, aucune avance de `remaster` sans demande de l'auteur.
+- Jeu, cuiseur, banc et tests : un seul lancement à la fois, sous `D:/development/rgce-run.lock`, 60 s entre deux séries. Réglages utilisateur contrôlés par SHA-1 avant et après.
+
+## Tâches
+
+### 🚧 T1 — Fusionner l'adaptation déjà faite
+
+- Fusion de P2, 3 conflits résolus, ADR renumérotée (P3), sous-module en `99903019a`.
+- Validation : builds de `RacingGame.slnx` et de `scripts/RgceAssetCooker` à 0 erreur ; `--verify`, `--worlds --verify` et `--verify-legacy-import-profile` du cuiseur à 0 écart, soleil et caméra compris.
+- Commit : le commit de fusion.
+
+### ⏳ T2 — Passer au moteur `2a872be57`
+
+- Sous-module et MGUI aux commits du moteur ; shaders et contenus générés refaits depuis les sources ; ruptures mécaniques corrigées ; mondes recuits si le format gagne un champ.
+- Validation : mêmes builds et contrôles que T1 ; tests du moteur sans échec ; `--smoke-frontend` code 0, sans `[Warning]` ni `[Error]`.
+- Commit : `chore(casaengine): move the game to the engine's origin/main 2a872be57`
+
+### ⏳ T3 — Banc contre `c3`
+
+- Série complète : vues, tunnels, interface, audits, export, audits de voitures. En cas d'écart, le même banc sur T1 sépare les effets des deux tranches du moteur.
+- Validation : images identiques à `c3`, ou P5 (la tâche passe en ⚠️ jusqu'à la décision de l'auteur).
+- Commit : `docs(ai-agent): record the bench on the engine 2a872be57`
+
+### ⏳ T4 — Vérification indépendante et clôture
+
+- Un vérificateur neuf rejoue builds, contrôles du cuiseur et une partie du banc. Passation et index mis à jour, y compris la ligne périmée sur la copie de `c2`.
+- Commit : `docs(ai-agent): close the move to the engine 2a872be57`
+
+## Points ouverts
+
+Aucun.
