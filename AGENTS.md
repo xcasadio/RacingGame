@@ -29,7 +29,7 @@ Règles pour les agents IA qui travaillent dans ce dépôt. Claude Code les lit 
 
 ## 4. Git
 
-- Une branche par chantier, depuis `remaster`. Jamais de commit direct sur `remaster` ni `master`, ni sur `main` du moteur.
+- Une branche par chantier, depuis `master`, seule branche permanente du jeu. Jamais de commit direct sur `master`, ni sur `main` du moteur.
 - Un commit par tâche, message en anglais `type(area): summary`. `git add` fichier par fichier.
 - Jamais de push ni de fusion sans demande explicite de l'auteur. Le moteur se pousse avant le jeu, qui doit pointer sur un commit présent sur `origin/main` du moteur.
 - Ne jamais indexer `.serena/`, `.codegraph/` ni `log.txt`. Ne pas écraser ni indexer les modifications de l'auteur.
@@ -55,7 +55,7 @@ python scripts/check_ui_element_names.py
 ```
 
 - Après un changement de `RaceWorldTemplates`, recuire les mondes (`RgceAssetCooker.exe --worlds`), puis vérifier.
-- Le jeu n'a pas de projet de tests. Si le moteur change : `dotnet test CasaEngine/CasaEngine.Tests/CasaEngine.Tests.csproj`, jamais avec `--no-build`.
+- Le jeu n'a pas de projet de tests. Si le moteur change : builder `CasaEngine/CasaEngine.Tests/CasaEngine.Tests.csproj`, puis lancer ses tests par groupes sous le chien de garde, selon `CasaEngine/AGENTS.md` §6. Jamais la suite complète en un seul processus.
 - Dans une copie de travail neuve, vérifier que `Content/Shaders/*.xnb` existe dans le dossier de build : sans ces fichiers, le jeu s'arrête au démarrage.
 
 ## 6. Lancer le jeu et le banc

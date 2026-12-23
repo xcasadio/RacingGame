@@ -36,7 +36,7 @@ rules:
 operations:
   apply:
     guidance:
-      - "Travailler sur une branche dédiée créée depuis remaster ; ne jamais committer sur remaster ni master, ne jamais pousser."
+      - "Travailler sur une branche dédiée créée depuis master ; ne jamais committer sur master, ne jamais pousser."
       - "Une seule tâche à la fois ; ne jamais laisser de 🚧 en fin de session."
       - "Information manquante, contradiction ou décision à prendre — passer la tâche en ⚠️, écrire la question dans tasks.md et s'arrêter."
       - "Indexer fichier par fichier (git add <chemin>) ; ne jamais indexer les modifications préexistantes de l'auteur."
