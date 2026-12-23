@@ -52,7 +52,7 @@ Hors périmètre : utiliser les nouveautés du moteur (brouillard, animations d'
 
 > Validation (2026-12-23) : moteur `2a872be57`, MGUI `8e119b83`, 21 shaders refaits depuis les sources ; aucune rupture, aucun code du jeu changé, aucun monde à recuire. Builds du jeu et du cuiseur à 0 erreur ; contrôles du cuiseur et des scripts à 0 comme en T1 ; tests du moteur : 12917 réussis, 0 échec ; `--smoke-frontend` code 0 sans `[Warning]` ni `[Error]`. Sorties : `artifacts/engine-2a872be57/t2/` (hors version).
 
-### ⚠️ T3 — Banc contre `c3`
+### ✅ T3 — Banc contre `c3`
 
 - Série complète : vues, tunnels, interface, audits, export, audits de voitures. En cas d'écart, le même banc sur T1 sépare les effets des deux tranches du moteur.
 - Validation : images identiques à `c3`, ou P5 (la tâche passe en ⚠️ jusqu'à la décision de l'auteur).
@@ -65,7 +65,9 @@ Hors périmètre : utiliser les nouveautés du moteur (brouillard, animations d'
 > - **Export de scène** : identique à `c3` une fois retirés dix champs nouveaux du moteur (transformation des UV, biais de profondeur), tous à leur valeur neutre. `compare_race_scene_exports.py` sort 1 pour cette seule raison.
 > - Planche : `artifacts/engine-2a872be57/t2/ecarts-c3.png`.
 
-### ⏳ T4 — Vérification indépendante et clôture
+> Décision de l'auteur (2026-12-23, « Oui, adopter ») : les images de T2 deviennent la référence `c4` (`artifacts/original-race-camera/c4/` du worktree, hors version). `c3` est gardée. Le juge passe sur `c4` et échoue toujours contre `c3`.
+
+### 🚧 T4 — Vérification indépendante et clôture
 
 - Un vérificateur neuf rejoue builds, contrôles du cuiseur et une partie du banc. Passation et index mis à jour, y compris la ligne périmée sur la copie de `c2`.
 - Commit : `docs(ai-agent): close the move to the engine 2a872be57`
@@ -76,4 +78,4 @@ Hors périmètre : utiliser les nouveautés du moteur (brouillard, animations d'
 
 ## Points ouverts
 
-- O1 (T3) : adopter les images de T2 comme référence `c4` du banc, ou garder `c3` ? Question posée à l'auteur le 2026-12-23.
+- ~~O1~~ (T3) réglé le 2026-12-23 : `c4` adoptée.

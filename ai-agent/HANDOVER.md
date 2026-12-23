@@ -334,7 +334,7 @@ Plan `ai-agent/tasks/rgce-original-race-camera-tasks.md`, approuvé par l'auteur
   - **Jeu** : `3654299` pointe dessus. Les images changent d'un niveau sur quelques centaines de pixels, à cause de l'échantillonnage « seamless » de l'irradiance arrivé en amont.
   - **Référence du banc** : `c2` (`artifacts/original-race-camera/c2/` du worktree), copie de `m1`, adoptée par l'auteur.
   - **Branches** : `main` du moteur avance à `160c8566c` et `remaster` à la tête de `chantier/rgce-original-race-camera`, puis les deux sont poussés.
-  - **Reste à faire** : copier `c2` dans `artifacts/` du checkout principal, et y faire pointer le juge.
+  - **Fait le 2026-11-30** : `c2` copiée dans `artifacts/` du checkout principal, et le juge y pointe.
 
 ## 21. Le soleil et son lens flare de l'original, occulté par le moteur (2026-11-30 au 2026-12-02)
 
@@ -348,3 +348,13 @@ Plan `ai-agent/tasks/archive/rgce-lens-flare-tasks.md`, approuvé par l'auteur l
 - **Fusion (2026-12-02)**, à la demande de l'auteur (« fusionne et pousse, moteur d'abord », plan `ai-agent/tasks/rgce-lens-flare-push-tasks.md`) : `origin/main` du moteur `8aba75973` (restructuration de la documentation : `ai-agent/` passe dans `docs/`, ADR rétro-saisies 0173 à 0247) fusionné dans `chantier/lens-flare` ; nos ADR du cycle de vie et du lens flare renumérotées 0248 à 0262 ; le jeu pointe sur la fusion, banc identique à `c3`. Push par `artifacts/push-main-remaster.ps1`, moteur d'abord (P5 du plan).
 - **Poussé le 2026-12-03** par `artifacts/push-main-remaster.ps1`, moteur d'abord, après une vérification indépendante CONFIRMED : `origin/main` du moteur = `52b2af8e5` (48 commits), `origin/remaster` = `8928c33` (16 commits), relevés par `git ls-remote`. La tête du moteur citée plus haut (`adb077ad9`) est celle d'avant la fusion. Puis trois avis mineurs du vérificateur corrigés (lien de l'index des audits du moteur, note datée sur O7 du plan du cycle de vie, script de contrôle de contenu) : moteur `a5503a5df`, poussé avec le jeu qui y pointe.
 - **Reste à l'auteur** : valider les ADR 0048, 0049 du jeu et 0248 à 0262 du moteur. Hors périmètre : le flare dans les menus (O2).
+
+## 22. Le jeu sur le moteur d'`origin/main` `2a872be57` (2026-12-23)
+
+Plan `ai-agent/tasks/rgce-engine-2a872be57-tasks.md`, approuvé par l'auteur le 2026-12-23 (AUTO). Travail dans le worktree `.claude/worktrees/rgce-original-race-camera`, branche `chantier/rgce-engine-2a872be57`, partie de `remaster` `0072b12`. **Rien n'est poussé.**
+
+- **Fusion** (`b8795e0`) : `origin/chantier/rgce-render-on-engine-f1676b747` rejoint la ligne de `remaster`, avec la lecture glTF par le lecteur unique du moteur, dans le cuiseur. Son ADR, numérotée 0047 des deux côtés, devient ADR-0050.
+- **Moteur** (`2b1238c`) : `a5503a5df` → `2a872be57` (686 commits), MGUI `8e119b83`. Aucun code du jeu à changer au-delà de la fusion ; 12917 tests du moteur réussis.
+- **Banc** : nouvelle référence `c4` (`artifacts/original-race-camera/c4/` du worktree, hors version), adoptée par l'auteur le 2026-12-23. Contre `c3` : les lignes pointillées des arêtes du ciel ont disparu, le chrono de `ui-race-hud` affiche un centième de plus, et un grain d'un niveau change ailleurs. Scripts : `artifacts/engine-2a872be57/scripts/`.
+- **Suite demandée par l'auteur** : passer le jeu à OpenSpec, comme le moteur.
+- **Reste à l'auteur** : avance de `remaster` et push ; copie de `c4` dans le checkout principal ; validation des ADR `Proposed`.
