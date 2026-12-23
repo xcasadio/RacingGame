@@ -121,7 +121,7 @@ internal sealed class DrivingTrials
 
     public void RunGuardRails(int carIndex, VehicleDrivingMode mode)
     {
-        foreach (float angle in new[] { 20f, 90f })
+        foreach (float angle in new[] { 20f, 50f, 90f })
         {
             string at = $"{Name(carIndex, mode)} rail {angle.ToString("0", CultureInfo.InvariantCulture)} deg";
             float radians = MathHelper.ToRadians(angle);
@@ -147,6 +147,11 @@ internal sealed class DrivingTrials
                 car.Step(1f, 0f);
                 outermost = car.OuterCornerOffset(out _);
                 maximumPenetration = MathF.Max(maximumPenetration, outermost - railOffset);
+                if (frame == 5 && angle >= 45f)
+                {
+                    _report.AtMost(at, "speed after 0.1 s mph", car.WorldMph, 3f);
+                }
+
                 if (frame == 14)
                 {
                     _report.Note(at, "speed after 0.25 s mph", car.WorldMph);

@@ -84,11 +84,13 @@ Les lots D, E, F, G, H et la tâche 1.4 avancent en parallèle, chacun dans son 
 
   > **Validation (2026-12-23).** Banc, trois voitures : 1,625 rad/s à 100, 150, 200 mph et à la vitesse maximale ; rayons de 18,5, 36,8 et 50,4 u à 100, 200 et 275 mph, à moins de 2 % des cibles ; réponse de 1,13 rad/s à 0,25 s et 1,48 à 0,5 s, à 1 % près. Voiture arrêtée : aucun pivot. En recul : 1,21 rad/s dans le sens opposé, comme avant. Contrôles : 0 erreur, 0 écart. Le banc stabilise maintenant la vitesse avant de braquer.
 
-- [ ] ⏳ 2.3 Arrêter la voiture arcade sur un choc de 45° ou plus (décision 5).
+- [x] ✅ 2.3 Arrêter la voiture arcade sur un choc de 45° ou plus (décision 5).
 
   Dépend de : 2.2.
   Validation : banc, chocs à 20° et 90° à la vitesse maximale ; la voiture se dégage en reculant. Contrôles.
   Commit : `feat(racing-casa): stop the arcade car on a frontal guard rail hit`
+
+  > **Validation (2026-12-23).** Banc, trois voitures, à la vitesse maximale : à 50° et 90° la voiture s'arrête en moins de 0,1 s, sans dépasser la glissière, puis recule de plus de 5 u en 3 s. À 20°, elle continue, freinée comme avant : de 275 à 141 mph en 0,25 s, puis 29 mph après 1 s d'accélérateur sans braquer, et elle quitte la glissière si le joueur braque. Contrôles : 0 erreur, 0 écart. Une voiture qui s'éloigne de la glissière n'est pas arrêtée, sinon elle ne pourrait pas se dégager.
 
 ## 3. Simulation
 

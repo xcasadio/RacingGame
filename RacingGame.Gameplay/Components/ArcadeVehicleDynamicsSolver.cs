@@ -134,6 +134,12 @@ internal sealed class ArcadeVehicleDynamicsSolver : IVehicleDynamicsSolver
         if (barrierContact.TouchedBarrier)
         {
             RaceGamepadVibration.ReportPlayerBarrierContact(car, session, barrierContact.ImpactStrength);
+            if (barrierContact.IsFrontalHit(nextMovementForward * _speedUnitsPerSecond))
+            {
+                _speedUnitsPerSecond = 0f;
+                _longitudinalModel.Stop();
+            }
+
             _speedUnitsPerSecond = TrackBarrierContactResolver.ApplySpeedPenalty(_speedUnitsPerSecond, trackPhysics, barrierContact.ImpactStrength, elapsedTime);
             nextMovementForward = TrackBarrierContactResolver.ProjectDirectionAlongBarrier(nextMovementForward, barrierContact.BarrierNormal, nextSurface.Up, nextSurface.Forward);
         }

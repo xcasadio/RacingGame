@@ -89,6 +89,9 @@ internal readonly struct TrackBarrierContact(
     Vector3 barrierNormal,
     float impactStrength)
 {
+    // |car forward . rail normal| at 45 degrees, as RaceGamepadVibration.
+    private const float FrontalImpactStrength = 0.70710678f;
+
     public float ResolvedLateralOffset { get; } = resolvedLateralOffset;
 
     public float AllowedCenterHalfWidth { get; } = allowedCenterHalfWidth;
@@ -104,4 +107,13 @@ internal readonly struct TrackBarrierContact(
     public Vector3 BarrierNormal { get; } = barrierNormal;
 
     public float ImpactStrength { get; } = impactStrength;
+
+    /// <summary>
+    /// True for a hit at 45 degrees or more, which stops the car as in the original
+    /// (<c>RacingGameOriginal/Core/GameLogic/CarPhysics.cs:1008-1023</c>). A car that moves away from the rail is free to go.
+    /// </summary>
+    public bool IsFrontalHit(Vector3 velocity)
+    {
+        return TouchedBarrier && ImpactStrength >= FrontalImpactStrength && Vector3.Dot(velocity, BarrierNormal) < 0f;
+    }
 }
