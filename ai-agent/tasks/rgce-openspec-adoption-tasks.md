@@ -40,13 +40,15 @@ Branche `chantier/rgce-openspec-adoption`, un commit par tâche avec ce plan à 
 
 ## Tâches
 
-### 🚧 T1 — Initialiser OpenSpec
+### ✅ T1 — Initialiser OpenSpec
 
 - `openspec init --tools claude,codex,github-copilot --scope project --language "French (fr-FR)" --no-copilot-cloud --no-animation .`, puis relevé de chaque fichier créé.
 - Validation : `openspec validate --all` passe ; aucun fichier existant modifié.
 - Commit : `chore(openspec): initialize OpenSpec 2.4.2 for Claude Code, Codex and Copilot`
 
-### ⏳ T2 — `AGENTS.md`, `CLAUDE.md` et `config.yaml`
+> Validation (2026-12-23) : 28 fichiers créés sous `openspec/`, `.agents/skills/` et `.claude/skills/` (7 skills, copiés pour Claude Code), aucun fichier existant modifié ; `openspec validate --all` : « No items found to validate. », attendu sans spec.
+
+### 🚧 T2 — `AGENTS.md`, `CLAUDE.md` et `config.yaml`
 
 - `AGENTS.md` : builds, contrôles du cuiseur, verrou de lancement, banc et référence, sous-modules, correction dans le moteur, langue, git, plans OpenSpec. `config.yaml` : contexte, règles par artefact, actions de fin (builds et contrôles, revue indépendante, ADR). Index et renvois mis à jour ; ADR-0051.
 - Validation : `openspec validate --all` ; `openspec lifecycle actions` liste les actions ; chaque commande citée existe et a été lancée.
