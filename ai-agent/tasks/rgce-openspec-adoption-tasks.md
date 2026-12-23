@@ -62,7 +62,7 @@ Branche `chantier/rgce-openspec-adoption`, un commit par tâche avec ce plan à 
 |---|---|---|
 | ✅ T3 | `race-camera` | `ChaseCameraRigComponent`, `RaceWorldTemplates`, ADR-0047 |
 | ✅ T4 | `race-rendering` | mondes de course, ombre, ambiant, ciel, soleil ; ADR-0043, 0044, 0046, 0048, 0049 |
-| ⏳ T5 | `screens-and-hud` | écrans, view models, options et leur enregistrement ; ADR des écrans |
+| ✅ T5 | `screens-and-hud` | écrans, view models, options et leur enregistrement ; ADR des écrans |
 | ⏳ T6 | `asset-cooking` | `scripts/RgceAssetCooker`, catalogue, mondes, profil d'import ; ADR-0042 et 0050 |
 
 - Les quatre rédactions se font en parallèle, une spec par agent ; je relis chacune contre le code.
@@ -72,6 +72,8 @@ Branche `chantier/rgce-openspec-adoption`, un commit par tâche avec ce plan à 
 > T3 (2026-12-23) : 17 exigences écrites depuis le code, contrôlées par un agent neuf qui a corrigé 3 fautes, relues ; `openspec validate --all` passe.
 
 > T4 (2026-12-23) : 18 exigences écrites depuis le code, contrôlées par un agent neuf qui a corrigé 6 fautes, relues ; `openspec validate --all` passe.
+
+> T5 (2026-12-23) : 18 exigences écrites depuis le code, contrôlées par un agent neuf qui a corrigé 2 fautes, relues ; `openspec validate --all` passe.
 
 ### ⏳ T7 — Vérification indépendante et clôture
 
