@@ -112,11 +112,15 @@ Les lots D, E, F, G, H et la tâche 1.4 avancent en parallèle, chacun dans son 
   > >
   > > **Correction technique.** Le modèle de départ de la décision 3 oubliait la force de recul, qui s'ajoute au frein. Avec une force de frein constante, aucun réglage ne tient les 10 % demandés jusqu'à 5 % de la vitesse : l'original freine bien plus fort à grande vitesse que près de l'arrêt. Le frein a donc une seconde valeur, `BrakeForceAtRest`, et passe de l'une à l'autre avec la vitesse. Les pneus et la boîte ne changent pas. Valeurs finales : traction 8900, 11800 et 9200 ; recul 7800, 10700 et 8600 ; frein de 4000 à 32800, de 6700 à 35000 et de 5400 à 22700.
 
-- [ ] ⏳ 3.3 Mettre l'adhérence et les amortissements à l'échelle (décision 3).
+- [x] ✅ 3.3 Mettre l'adhérence et les amortissements à l'échelle (décision 3).
 
   Dépend de : 3.2.
   Validation : banc, rayon à la même vitesse affichée égal au relevé de 1.1 à 15 % près ; freinage dans la tolérance ; aucune oscillation en ligne droite à fond pendant 30 s ; cadences 30, 60 et 144 à 2 % près. Contrôles.
   Commit : `feat(racing-casa): scale the tyre grip with the speed`
+
+  > **Validation (2026-12-23).** Banc, trois voitures : rayons à la même vitesse affichée à moins de 15 % du relevé de 1.1 dans les 36 virages ; freinage à moins de 3 % de l'original ; après un coup de volant à fond, le cap ne bouge plus pendant 30 s ; cadences 30 et 144 à moins de 1,2 % de 60. Contrôles : 0 erreur, 0 écart.
+  > >
+  > > **Corrections techniques.** 1. Les facteurs de la décision 3 (4,78 et 2,186) laissaient des rayons de 20 à 50 % trop grands, car la tâche 3.1 a rendu à la voiture le chemin qu'elle perdait. Réglages au banc : `TireGripScale` 6,11, 6,71 et 6,82 ; `LateralGrip` 10770, 10860 et 9120 ; `AngularDrag` 6,15, 7,83 et 5,29. Le reste suit les facteurs. 2. À fond de volant, la voiture ne tient plus la même vitesse qu'avant dans le même virage. Le banc compare donc le rayon à celui du relevé pour la vitesse affichée réellement tenue, comme le demande la spécification, et non pour la vitesse d'entrée.
 
 - [ ] ⏳ 3.4 Borner la simulation aux glissières avec le contact commun (décision 5).
 

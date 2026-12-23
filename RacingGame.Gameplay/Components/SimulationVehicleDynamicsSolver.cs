@@ -11,7 +11,12 @@ internal sealed class SimulationVehicleDynamicsSolver : IVehicleDynamicsSolver
 {
     private const float DebugSampleIntervalSeconds = 0.2f;
     private const float WheelSampleRequeryPadding = 1.25f;
-    private const float FallbackSupportCorrectionMinimum = 3.5f;
+    private const float FallbackSupportCorrectionMinimum = 7.6f;
+    private const float MinimumGripForce = 4300f;
+
+    // The slip shown by the revolution counter and the debug report; no force reads it.
+    private const float SlipForcePerSpeed = 260f;
+    private const float SlipMinimumSpeed = 13f;
 
     private float _debugElapsedSeconds;
     private float _nextDebugSampleSeconds;
@@ -180,7 +185,7 @@ internal sealed class SimulationVehicleDynamicsSolver : IVehicleDynamicsSolver
 
             float lateralForce = -lateralVelocity * tuning.LateralGrip * definition.StaticLoadRatio;
             Vector2 tireForce = new(longitudinalForce, lateralForce);
-            float maxGripForce = Math.Max(900f, wheelLoad * tuning.TireGripScale);
+            float maxGripForce = Math.Max(MinimumGripForce, wheelLoad * tuning.TireGripScale);
             if (tireForce.LengthSquared() > maxGripForce * maxGripForce)
             {
                 tireForce.Normalize();
@@ -207,7 +212,7 @@ internal sealed class SimulationVehicleDynamicsSolver : IVehicleDynamicsSolver
             state.NormalizedCompression = definition.SuspensionTravel <= 0.0001f ? 0f : compression / definition.SuspensionTravel;
             state.RotationSpeedRadiansPerSecond = definition.Radius > 0.0001f ? longitudinalVelocity / definition.Radius : 0f;
             state.RotationAngleRadians += state.RotationSpeedRadiansPerSecond * context.ElapsedTime;
-            state.SlipRatio = Math.Clamp((driveForce - longitudinalVelocity * 120f) / Math.Max(Math.Abs(longitudinalVelocity), 6f), -1f, 1f);
+            state.SlipRatio = Math.Clamp((driveForce - longitudinalVelocity * SlipForcePerSpeed) / Math.Max(Math.Abs(longitudinalVelocity), SlipMinimumSpeed), -1f, 1f);
             state.SlipAngleRadians = MathF.Atan2(lateralVelocity, Math.Max(Math.Abs(longitudinalVelocity), 1f));
             state.ApproximateLoad = wheelLoad;
         }

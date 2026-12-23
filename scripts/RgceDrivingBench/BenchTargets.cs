@@ -48,14 +48,40 @@ internal static class BenchTargets
     /// The radius of the turns in simulation mode before the speed scale changed, by car, entry speed and steering input:
     /// at a shown speed, the car must keep it. Measured by this bench on commit <c>127e46a</c>.
     /// </summary>
-    public static readonly float[][][] SimulationTurnRadius =
+    private static readonly float[][][] SimulationTurnRadius =
     [
         [[136.12f, 45.48f, 20.64f], [133.84f, 46.82f, 39.25f], [131.86f, 71.41f, 58.38f], [132.54f, 119.95f, 106.64f]],
         [[150.12f, 50.01f, 20.30f], [139.81f, 45.99f, 34.02f], [131.40f, 63.57f, 49.77f], [123.65f, 94.66f, 83.83f]],
         [[108.24f, 36.19f, 20.05f], [109.90f, 40.88f, 38.33f], [111.51f, 66.34f, 55.95f], [112.78f, 82.60f, 73.48f]],
     ];
 
+    /// <summary>The shown speed the car held in each of those turns: at full lock it is well below the entry speed.</summary>
+    private static readonly float[][][] SimulationTurnMph =
+    [
+        [[100.3f, 100.2f, 99.8f], [150.1f, 150.0f, 145.2f], [200.0f, 199.8f, 178.0f], [278.8f, 264.3f, 243.3f]],
+        [[100.3f, 100.2f, 99.8f], [150.1f, 149.9f, 135.9f], [199.9f, 197.8f, 167.3f], [270.0f, 250.4f, 227.1f]],
+        [[100.3f, 100.2f, 99.8f], [150.0f, 149.8f, 144.9f], [199.8f, 199.7f, 176.3f], [237.7f, 225.4f, 202.7f]],
+    ];
+
     public const float SimulationTurnRadiusTolerance = 0.15f;
+
+    /// <summary>
+    /// The radius the car had at a shown speed and a steering input before the scale changed, read between the measured
+    /// turns: the car may hold another speed than before in the same turn, and the radius follows the speed.
+    /// </summary>
+    public static float SimulationRadiusAt(int carIndex, int lockIndex, float mph)
+    {
+        float[][] speeds = SimulationTurnMph[carIndex];
+        float[][] radii = SimulationTurnRadius[carIndex];
+        int next = 1;
+        while (next < speeds.Length - 1 && speeds[next][lockIndex] < mph)
+        {
+            next++;
+        }
+
+        float share = MathF.Log(mph / speeds[next - 1][lockIndex]) / MathF.Log(speeds[next][lockIndex] / speeds[next - 1][lockIndex]);
+        return radii[next - 1][lockIndex] * MathF.Pow(radii[next][lockIndex] / radii[next - 1][lockIndex], share);
+    }
 
     public static readonly CarTargets[] Cars =
     [

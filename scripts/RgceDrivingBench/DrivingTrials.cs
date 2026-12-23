@@ -64,6 +64,7 @@ internal sealed class DrivingTrials
     public void RunTurns(int carIndex, VehicleDrivingMode mode)
     {
         string name = Name(carIndex, mode);
+        RunSteadiness(name + " straight 30 s", carIndex, mode);
         float[] entries = [.. BenchTargets.TurnEntryMph, BenchTargets.Cars[carIndex].TopSpeedMph];
         for (int entry = 0; entry < entries.Length; entry++)
         {
@@ -77,13 +78,11 @@ internal sealed class DrivingTrials
             {
                 for (int index = 0; index < BenchTargets.SimulationTurnLocks.Length; index++)
                 {
-                    float steering = BenchTargets.SimulationTurnLocks[index];
                     RunSimulationTurn(
-                        $"{at} lock {steering.ToString("0.0", CultureInfo.InvariantCulture)}",
+                        $"{at} lock {BenchTargets.SimulationTurnLocks[index].ToString("0.0", CultureInfo.InvariantCulture)}",
                         carIndex,
                         entryMph,
-                        steering,
-                        BenchTargets.SimulationTurnRadius[carIndex][entry][index]);
+                        index);
                 }
             }
         }
@@ -408,11 +407,40 @@ internal sealed class DrivingTrials
         _report.Near(at, "radius units", speed / rate, entryMph * BenchTargets.UnitsPerSecondPerMph / BenchTargets.TurnRate, 0.05f);
     }
 
+    /// <summary>A short touch of the steering at speed, then 30 seconds of full throttle: the car must keep one heading.</summary>
+    private void RunSteadiness(string at, int carIndex, VehicleDrivingMode mode)
+    {
+        BenchCar car = CreateOnPlain(carIndex, mode);
+        Accelerate(car, 10f);
+        for (int frame = 0; frame < 15; frame++)
+        {
+            car.Step(1f, 0.1f);
+        }
+
+        float heading = 0f;
+        float lowest = float.MaxValue;
+        float highest = float.MinValue;
+        for (int frame = 0; frame < 60 * 30; frame++)
+        {
+            Vector3 before = car.Forward;
+            car.Step(1f, 0f);
+            heading += HeadingChange(before, car.Forward) * 180f / MathF.PI;
+            if (frame >= 120)
+            {
+                lowest = MathF.Min(lowest, heading);
+                highest = MathF.Max(highest, heading);
+            }
+        }
+
+        _report.AtMost(at, "heading range deg", highest - lowest, 0.1f);
+    }
+
     private static float HoldThrottle(BenchCar car, float mph) => Math.Clamp((mph - car.MeterMph) * 0.2f, -1f, 1f);
 
     // The path does not depend on the speed scale when forces follow it, so the window is a distance and not a time.
-    private void RunSimulationTurn(string at, int carIndex, float entryMph, float steering, float targetRadius)
+    private void RunSimulationTurn(string at, int carIndex, float entryMph, int lockIndex)
     {
+        float steering = BenchTargets.SimulationTurnLocks[lockIndex];
         BenchCar car = CreateOnPlain(carIndex, VehicleDrivingMode.Simulation);
         Accelerate(car, 60f, entryMph * 0.995f);
         float entered = car.Distance;
@@ -433,7 +461,7 @@ internal sealed class DrivingTrials
         }
 
         _report.Note(at, "mph in the turn", mph / samples);
-        _report.Near(at, "radius units", samples / heading, targetRadius, BenchTargets.SimulationTurnRadiusTolerance);
+        _report.Near(at, "radius units", samples / heading, BenchTargets.SimulationRadiusAt(carIndex, lockIndex, mph / samples), BenchTargets.SimulationTurnRadiusTolerance);
     }
 
     private void WriteLaunch(string at, BenchCar car, float throttle, LaunchPoint[] targets, float judgedFrom, float speedTolerance, float distanceTolerance)
