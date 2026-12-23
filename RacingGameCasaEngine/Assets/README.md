@@ -104,7 +104,7 @@ The game loads its worlds and its player car from assets ([ADR-0042](../../docs/
 - The race camera is the original's ([ADR-0047](../../docs/decisions/0047-rgce-follows-the-race-camera-of-the-original.md)):
   - **Projection**: `RaceWorldTemplates.CreateCameraEntity` writes a field of view of π/2, a far plane of 1750 and a near plane of 0.5 into the world files. The far plane is set first, because the near plane is clamped against it.
   - **Rig**: `ChaseCameraRigComponent` poses the camera every frame:
-    - the original's chase behind the car root, its distance growing with the speed and the view distance (PageUp / PageDown, X / Y on the pad, the mouse wheel; at least 0.4, at most 1.8 once the countdown is over);
+    - the original's chase behind the car root, its distance growing with the speed (which counts as 0 in reverse, unlike the original: [ADR-0052](../../docs/decisions/0052-the-race-camera-keeps-its-standstill-distance-in-reverse.md)) and the view distance (PageUp / PageDown, X / Y on the pad, the mouse wheel; at least 0.4, at most 1.8 once the countdown is over);
     - the original's descent from above the car, replayed over the 3 s countdown;
     - the original's orbit around the car at the finish.
   - **Engine dependency**: the reference views only stay identical with the engine's shadow pass reading alpha masks through the material's sampler (engine `61b7a99b7`).

@@ -11,7 +11,7 @@ namespace RacingGame.Gameplay.Components;
 /// up; its eye is that point plus a look vector that moves towards its target by a tenth per frame at 60 frames per second.
 /// <list type="bullet">
 /// <item>During the race the target puts the eye d / 1.125 behind the car and 0.8 m above the point it looks at, with
-/// d = (4.25 + 9.75 · speed / top speed) · view distance.</item>
+/// d = (4.25 + 9.75 · speed / top speed) · view distance; in reverse the speed counts as 0, unlike the original (ADR-0052).</item>
 /// <item>During the start countdown it replays the original's descent: the countdown of 3 s stands for the original's 5000 ms;
 /// the eye comes down from about 80 m above and 100 m behind the car, posed without smoothing, until 3000 ms remain; its
 /// target then stays d behind the car and 0.6 m above the point it looks at, until the race target replaces it at 1500 ms.</item>

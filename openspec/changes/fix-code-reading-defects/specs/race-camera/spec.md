@@ -4,7 +4,7 @@
 
 ### Requirement: Distance de poursuite selon la vitesse
 
-La poursuite SHALL calculer une distance d = (4,25 + 9,75 × vitesse / vitesse maximale) × distance de vue, et SHALL chercher à placer l'œil à d / 1,125 derrière la voiture et à 0,8 m au-dessus de L. La vitesse et la vitesse maximale sont celles de l'état de la voiture, en mph. En marche arrière, la vitesse SHALL compter pour 0 : c'est un écart voulu avec l'original.
+La poursuite SHALL calculer une distance d = (4,25 + 9,75 × vitesse / vitesse maximale) × distance de vue, et SHALL chercher à placer l'œil à d / 1,125 derrière la voiture et à 0,8 m au-dessus de L. En marche arrière, la vitesse SHALL compter pour 0.
 
 Source : `RacingGame.Gameplay/Components/ChaseCameraRigComponent.cs`, `RacingGame.Gameplay/Components/RaceCarStateComponent.cs`, `RacingGame.Gameplay/Cars/CarPerformanceProfile.cs` (ADR-0047, Proposed ; ADR-0052)
 
@@ -15,13 +15,13 @@ Source : `RacingGame.Gameplay/Components/ChaseCameraRigComponent.cs`, `RacingGam
 
 #### Scenario: Voiture à sa vitesse maximale
 
-- **WHEN** la voiture tient sa vitesse maximale avec une distance de vue de 1
+- **WHEN** la voiture tient sa vitesse maximale avec une distance de vue de 1, les deux vitesses étant celles de l'état de la voiture, en mph
 - **THEN** l'œil tend vers un point situé à environ 12,44 m derrière la voiture
 
 #### Scenario: Marche arrière
 
 - **WHEN** la voiture recule, à n'importe quelle vitesse, avec une distance de vue de 1
-- **THEN** l'œil tend vers le même point qu'à l'arrêt, à environ 3,78 m derrière la voiture
+- **THEN** l'œil tend vers le même point qu'à l'arrêt, à environ 3,78 m derrière la voiture ; c'est un écart voulu avec l'original
 
 ### Requirement: Déplacement de la caméra libre
 
