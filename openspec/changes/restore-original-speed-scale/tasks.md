@@ -172,11 +172,23 @@ Les lots D, E, F, G, H et la tâche 1.4 avancent en parallèle, chacun dans son 
 
 ## 7. Réunion
 
-- [ ] ⏳ 7.1 Réunir les lots, donner aux voitures 288,75 et 242 mph dans `RaceFrontEndCatalog.cs`, et régler les derniers écarts dans les deux fichiers de réglage.
+- [x] ✅ 7.1 Réunir les lots, donner aux voitures 288,75 et 242 mph dans `RaceFrontEndCatalog.cs`, et régler les derniers écarts dans les deux fichiers de réglage.
 
   Dépend de : 1.4, 2.3, 3.4, 4.2, 5.1, 6.1.
   Validation : banc complet en 0, deux passes identiques ; les six courses par piste finissent ; temps par tour comparés aux temps codés et à l'estimation du design ; audit du jeu et banc égaux à 2 % près sur le même essai de 3 s. Contrôles.
   Commit : `feat(racing-casa): give the cars their exact original top speeds`
+
+  > **Validation (2026-12-23).** Banc complet : code 0, 597 contrôles, 0 manqué, deux passes identiques à l'octet. Aucun coefficient n'a eu besoin d'une retouche. Audit du jeu et banc, même essai de 3 s : écart de 0,15 % au plus en vitesse et de 0,05 % en distance (voiture 1 en arcade : 37,21 u dans le jeu, 37,216 au banc, 37,21 dans l'original). Les 18 courses finissent, tous les tours, sans passer une glissière. Contrôles : 0 erreur, 0 écart. Réglages du joueur intacts.
+  > >
+  > > Temps du pilote automatique, des trois voitures :
+  > >
+  > > | Piste | Meilleur temps codé | Premier tour, arcade | Premier tour, simulation | Premier tour estimé | Tour lancé, arcade | Tour lancé, simulation | Tour lancé estimé |
+  > > |---|---|---|---|---|---|---|---|
+  > > | Beginner | 71,82 s | 45,8 à 48,3 s | 47,1 à 50,8 s | 41 à 51 s | 49,3 à 51,6 s | 51,2 à 54,6 s | 42 à 51 s |
+  > > | Advanced | 108,22 s | 79,6 à 83,0 s | 78,5 à 83,1 s | 70 à 90 s | 99,8 à 103,8 s | 97,7 à 103,2 s | 82 à 105 s |
+  > > | Expert | 151,51 s | 148,9 à 155,9 s | 154,5 à 163,8 s | 132 à 164 s | 191,2 à 198,4 s | 195,9 à 206,1 s | 163 à 212 s |
+  > >
+  > > Les estimations du design tiennent, sauf le tour lancé de Beginner, plus long de 0,6 s en arcade et de 3,6 s en simulation. Sur Expert, le pilote ne bat le temps codé qu'au premier tour, avec la voiture 2 en arcade.
 
 - [ ] ⏳ 7.2 Passer le banc d'images complet contre `c5` et préparer la nouvelle référence, sans l'adopter.
 
