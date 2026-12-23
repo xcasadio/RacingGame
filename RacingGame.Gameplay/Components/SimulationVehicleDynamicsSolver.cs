@@ -152,15 +152,18 @@ internal sealed class SimulationVehicleDynamicsSolver : IVehicleDynamicsSolver
             Vector3 wheelVelocity = context.Chassis.LinearVelocity + Vector3.Cross(context.Chassis.AngularVelocity, wheelOffset);
             float longitudinalVelocity = Vector3.Dot(wheelVelocity, wheelForward);
             float lateralVelocity = Vector3.Dot(wheelVelocity, wheelRight);
+            // The reverse drive stops at the reverse speed of the tuning, as in arcade mode.
+            bool isAtReverseTopSpeed = context.Input.Throttle < 0f && longitudinalVelocity <= -tuning.MaxReverseSpeedUnitsPerSecond;
             float driveForce = forwardThrottle > 0f
                 ? forwardThrottle * tuning.MaxDriveForce * transmissionFrame.DriveForceScale * definition.DriveForceRatio
-                : context.Input.Throttle * tuning.MaxReverseDriveForce * definition.DriveForceRatio;
+                : isAtReverseTopSpeed ? 0f : context.Input.Throttle * tuning.MaxReverseDriveForce * definition.DriveForceRatio;
             float longitudinalDampingForce = longitudinalVelocity * tuning.LongitudinalDamping * definition.StaticLoadRatio;
             float longitudinalForce = driveForce - longitudinalDampingForce;
             totalDriveForce += driveForce;
             totalLongitudinalDampingForce += Math.Abs(longitudinalDampingForce);
 
-            if (context.Input.Throttle < 0f && Math.Abs(longitudinalVelocity) > 0.25f)
+            // The brake acts only against the motion: a car that already reverses is driven by the reverse throttle, not braked.
+            if (context.Input.Throttle * longitudinalVelocity < 0f && Math.Abs(longitudinalVelocity) > 0.25f)
             {
                 float brakeForce = MathF.Sign(longitudinalVelocity) * tuning.MaxBrakeForce * definition.BrakeForceRatio;
                 longitudinalForce -= brakeForce;
