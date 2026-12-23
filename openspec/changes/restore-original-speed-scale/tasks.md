@@ -94,11 +94,13 @@ Les lots D, E, F, G, H et la tâche 1.4 avancent en parallèle, chacun dans son 
 
 ## 3. Simulation
 
-- [ ] ⏳ 3.1 Corriger la perte de déplacement : la correction de hauteur s'ajoute à la position avancée au lieu de la ramener vers l'appui d'avant.
+- [x] ✅ 3.1 Corriger la perte de déplacement : la correction de hauteur s'ajoute à la position avancée au lieu de la ramener vers l'appui d'avant.
 
   Dépend de : 1.3.
   Validation : banc, écart entre compteur et monde sous 1 % ; la hauteur au-dessus de la route reste celle d'avant à 0,02 u près, boucles comprises. Contrôles.
   Commit : `fix(racing-casa): let the simulated car cover the distance its speed says`
+
+  > **Validation (2026-12-23).** Banc : l'écart entre le compteur et le monde vient maintenant de la seule échelle ; à la vitesse maximale, les trois voitures avancent des 38/275 u/s par mph prévus, au lieu de 16 % de moins. Hauteur au-dessus de la route, comparée sur les trois pistes, boucles comprises, à la même vitesse dans le monde (18 u/s) : les extrêmes changent de 0,011 u au plus. Contrôles : 0 erreur, 0 écart. Comme la voiture ne perd plus de chemin, ses rayons grandissent de 16 à 24 % ; la tâche 3.3 les ramène au relevé de 1.1.
 
 - [ ] ⏳ 3.2 Appliquer l'échelle et régler la traction, la résistance, le frein, le recul et les valeurs de secours (décision 3), en gardant la structure de `f3a6b6f`.
 

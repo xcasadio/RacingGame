@@ -242,8 +242,10 @@ internal sealed class SimulationVehicleDynamicsSolver : IVehicleDynamicsSolver
         context.Chassis.AngularVelocity += angularAcceleration * context.ElapsedTime;
         context.Chassis.AngularVelocity -= context.Chassis.AngularVelocity * tuning.AngularDrag * context.ElapsedTime;
 
-        context.Chassis.Position += context.Chassis.LinearVelocity * context.ElapsedTime;
-        context.Chassis.Position = Vector3.Lerp(context.Chassis.Position, averageSupportedPosition, Math.Clamp(context.ElapsedTime * tuning.RideHeightCorrection, 0f, 1f));
+        // The supported position belongs to the start of the step: its correction is added to the displacement. Pulling the
+        // advanced position toward it would take back a part of the way.
+        Vector3 rideHeightCorrection = (averageSupportedPosition - context.Chassis.Position) * Math.Clamp(context.ElapsedTime * tuning.RideHeightCorrection, 0f, 1f);
+        context.Chassis.Position += (context.Chassis.LinearVelocity * context.ElapsedTime) + rideHeightCorrection;
 
         Quaternion integratedOrientation = VehicleDynamicsMath.IntegrateAngularVelocity(currentOrientation, context.Chassis.AngularVelocity, context.ElapsedTime);
         Quaternion targetOrientation = VehicleDynamicsMath.CreateSurfaceOrientation(
