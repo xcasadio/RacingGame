@@ -12,6 +12,9 @@ internal sealed class SimulationVehicleDynamicsSolver : IVehicleDynamicsSolver
     private const float DebugSampleIntervalSeconds = 0.2f;
     private const float WheelSampleRequeryPadding = 1.25f;
     private const float FallbackSupportCorrectionMinimum = 7.6f;
+
+    // The least grip of a tyre whatever its load, so that a wheel that a bump or a crest unloads still holds: 900 before the
+    // speeds were multiplied by 2.19, and forces go with the square of the speed (900 x 4.78).
     private const float MinimumGripForce = 4300f;
 
     // A rail cuts the drive, which comes back at the pace of the force of the original: that force fades by about 4% per 1/60 s

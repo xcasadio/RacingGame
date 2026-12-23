@@ -85,6 +85,29 @@ internal static class SimulationVehicleTuning
     }
 }
 
+/// <remarks>
+/// The straight-line and turning values were fitted by <c>scripts/RgceDrivingBench</c>: the first against the figures of the
+/// original, the second against the radius each car had at the same shown speed before the scale changed (ADR-0053). Forces are
+/// in mass x world units per second squared.
+/// </remarks>
+/// <param name="ChassisMass">The mass; it also gives the static load of the wheels.</param>
+/// <param name="MaxReverseSpeedUnitsPerSecond">The reverse drive stops at this speed: 131, 149 and 159 mph, as in the original.</param>
+/// <param name="MaxDriveForce">The force of full throttle, multiplied by the gear and the torque curve.</param>
+/// <param name="MaxReverseDriveForce">The force of the reverse throttle; it adds to the brake while the car still rolls forward.</param>
+/// <param name="MaxBrakeForce">The brake at the top speed.</param>
+/// <param name="BrakeForceAtRest">The brake near a stop. Between the two it follows the speed: the original brakes harder when fast.</param>
+/// <param name="RollingResistanceForce">The constant resistance without throttle.</param>
+/// <param name="LongitudinalDamping">The resistance of the wheels, per unit of speed; the tyres carry it.</param>
+/// <param name="LateralGrip">The sideways force of the tyres per unit of sideways speed, before their limit: the sharpness of a turn.</param>
+/// <param name="SuspensionSpringStrength">The spring; its compression adds to the load of a wheel, and so to its grip.</param>
+/// <param name="SuspensionDamperStrength">The damper of that spring.</param>
+/// <param name="TireGripScale">The largest force of a tyre per unit of load, drive, brake and turn together: the radius at the limit.</param>
+/// <param name="LinearDrag">The resistance of the air, per second.</param>
+/// <param name="AngularDrag">The fading of the yaw rate, per second: more of it widens every turn.</param>
+/// <param name="ChassisYawInertia">The resistance to a change of the yaw rate.</param>
+/// <param name="OrientationStabilization">The pace, per second, at which the body lines up with the road.</param>
+/// <param name="RideHeightCorrection">The pace, per second, at which the body returns to its height over the road.</param>
+/// <param name="FallbackForwardAcceleration">Used with the three next values only when no wheel finds the road.</param>
 internal sealed record SimulationVehicleTuningProfile(
     float ChassisMass,
     float MaxReverseSpeedUnitsPerSecond,
