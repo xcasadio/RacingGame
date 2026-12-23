@@ -90,8 +90,6 @@ internal sealed class SimulationVehicleDynamicsSolver : IVehicleDynamicsSolver
         float totalLongitudinalDampingForce = 0f;
         float totalBrakeOrRollingForce = 0f;
         int groundedWheelCount = 0;
-        bool touchedGuardRail = false;
-        float guardRailImpactStrength = 0f;
 
         for (int index = 0; index < context.WheelDefinitions.Length; index++)
         {
@@ -137,16 +135,6 @@ internal sealed class SimulationVehicleDynamicsSolver : IVehicleDynamicsSolver
             float suspensionForce = Math.Max(0f, (compression * tuning.SuspensionSpringStrength) + (compressionVelocity * tuning.SuspensionDamperStrength));
             float staticLoad = context.Chassis.Mass * 9.81f * definition.StaticLoadRatio;
             float wheelLoad = staticLoad + suspensionForce;
-            if (Math.Abs(sample.LateralOffset) > Math.Max(0f, sample.HalfWidth - context.TrackPhysics.GuardRailInset))
-            {
-                touchedGuardRail = true;
-
-                // Impact strength as the arcade solver measures it: |car forward . rail normal|, normal toward the road.
-                Vector3 barrierNormal = VehicleDynamicsMath.NormalizeOrFallback(sample.LateralOffset >= 0f ? -sample.Right : sample.Right, sample.Right);
-                Vector3 surfaceForward = VehicleDynamicsMath.ProjectDirectionOntoSurface(baseForward, sample.Up, sample.Forward);
-                guardRailImpactStrength = Math.Max(guardRailImpactStrength, Math.Clamp(Math.Abs(Vector3.Dot(surfaceForward, barrierNormal)), 0f, 1f));
-            }
-
             Vector3 wheelForward = VehicleDynamicsMath.ProjectDirectionOntoSurface(baseForward, sample.Up, sample.Forward);
             if (definition.CanSteer)
             {
@@ -264,11 +252,7 @@ internal sealed class SimulationVehicleDynamicsSolver : IVehicleDynamicsSolver
         context.Chassis.SurfaceSegmentHint = ResolveBestSegmentHint(context.WheelStates, context.Chassis.SurfaceSegmentHint);
         context.Chassis.HasValidSurface = true;
 
-        if (touchedGuardRail)
-        {
-            RaceGamepadVibration.ReportPlayerBarrierContact(context.Car, context.Session, guardRailImpactStrength);
-            context.Chassis.LinearVelocity *= MathF.Pow(context.TrackPhysics.EdgeSpeedRetainFactor, Math.Clamp(context.ElapsedTime * 60f, 0f, 8f));
-        }
+        bool touchedGuardRail = KeepInsideGuardRails(context, context.TrackPhysics);
 
         VehicleTransmissionLogic.SampleCurrentGear(
             context.TransmissionState,
@@ -291,6 +275,41 @@ internal sealed class SimulationVehicleDynamicsSolver : IVehicleDynamicsSolver
             estimatedNetForwardForce,
             currentGearRedlineSpeedUnits,
             currentGearRedlineMph);
+    }
+
+    /// <summary>Holds the car on its side of the guard rails, as the arcade mode does, and applies the hit to its velocity.</summary>
+    /// <returns>True when the car touches a rail.</returns>
+    private static bool KeepInsideGuardRails(VehicleDynamicsExecutionContext context, RaceTrackPhysicsComponent trackPhysics)
+    {
+        VehicleChassisRuntimeState chassis = context.Chassis;
+        if (!trackPhysics.TrySampleSurface(chassis.Position, chassis.SurfaceSegmentHint, out RaceTrackSurfaceSample surface))
+        {
+            return false;
+        }
+
+        TrackBarrierContact contact = TrackBarrierContactResolver.Resolve(trackPhysics, surface, chassis.MovementForward);
+        if (!contact.TouchedBarrier)
+        {
+            return false;
+        }
+
+        RaceGamepadVibration.ReportPlayerBarrierContact(context.Car, context.Session, contact.ImpactStrength);
+        chassis.Position += surface.Right * (contact.ResolvedLateralOffset - surface.LateralOffset);
+        if (contact.IsFrontalHit(chassis.LinearVelocity))
+        {
+            chassis.LinearVelocity = Vector3.Zero;
+            chassis.AngularVelocity = Vector3.Zero;
+            return true;
+        }
+
+        float speedTowardRoad = Vector3.Dot(chassis.LinearVelocity, contact.BarrierNormal);
+        if (speedTowardRoad < 0f)
+        {
+            chassis.LinearVelocity -= contact.BarrierNormal * speedTowardRoad;
+        }
+
+        chassis.LinearVelocity *= TrackBarrierContactResolver.ApplySpeedPenalty(1f, trackPhysics, contact.ImpactStrength, context.ElapsedTime);
+        return true;
     }
 
     private void ApplyFallback(VehicleDynamicsExecutionContext context, string reason)

@@ -122,11 +122,15 @@ Les lots D, E, F, G, H et la tâche 1.4 avancent en parallèle, chacun dans son 
   > >
   > > **Corrections techniques.** 1. Les facteurs de la décision 3 (4,78 et 2,186) laissaient des rayons de 20 à 50 % trop grands, car la tâche 3.1 a rendu à la voiture le chemin qu'elle perdait. Réglages au banc : `TireGripScale` 6,11, 6,71 et 6,82 ; `LateralGrip` 10770, 10860 et 9120 ; `AngularDrag` 6,15, 7,83 et 5,29. Le reste suit les facteurs. 2. À fond de volant, la voiture ne tient plus la même vitesse qu'avant dans le même virage. Le banc compare donc le rayon à celui du relevé pour la vitesse affichée réellement tenue, comme le demande la spécification, et non pour la vitesse d'entrée.
 
-- [ ] ⏳ 3.4 Borner la simulation aux glissières avec le contact commun (décision 5).
+- [x] ✅ 3.4 Borner la simulation aux glissières avec le contact commun (décision 5).
 
   Dépend de : 3.3.
   Validation : banc, chocs à 20° et 90° à la vitesse maximale, sans traversée ; dégagement en reculant. Contrôles.
   Commit : `fix(racing-casa): keep the simulated car inside the guard rails`
+
+  > **Validation (2026-12-23).** Banc, simulation, trois voitures, chocs à 20°, 50° et 90° à la vitesse maximale (240 à 275 mph) : aucune traversée, contre 2,8 à 7,5 u avant. À 50° et 90°, la voiture est arrêtée en moins de 0,1 s et se dégage en reculant de 31 à 42 u en 3 s. À 20°, elle glisse et ralentit (275 à 176 mph en 0,25 s), puis quitte la glissière quand on braque. Les neuf courses en simulation finissent, sans toucher de glissière : premier tour en 47 à 51 s sur Beginner, 79 à 83 s sur Advanced, 155 à 164 s sur Expert. Contrôles : 0 erreur, 0 écart.
+  > >
+  > > Le banc mesure maintenant la vitesse 1 s après un choc de face sur un quart de seconde : une voiture qui pousse contre la glissière est reculée de quelques centièmes d'unité en une image, ce qui ressemblait à 8 mph.
 
 ## 4. Pas de calcul et roues
 
