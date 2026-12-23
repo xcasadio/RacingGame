@@ -42,11 +42,13 @@ Les lots D, E, F, G, H et la tâche 1.4 avancent en parallèle, chacun dans son 
   > **Validation (2026-12-23).** Le banc écrit 501 contrôles, dont 348 manqués sur l'état actuel : il sort en 1, et en 0 avec `--report-only`. Deux passes donnent les mêmes octets ; le seul fichier écrit est celui de `--out`. À 275 mph affichés, la voiture 2 avance de 36,0 u/s en arcade et de 31,7 u/s en simulation, au lieu des 38 attendus : 16 % de perte. En recul, elle avance de 12,0 et 10,1 u/s pour 87 à 92 mph affichés. Relevé : `artifacts/restore-original-speed-scale/before/driving-bench.txt`. Deux builds et contrôles du §5 : 0 erreur, 0 écart.
   > **Précisions techniques.** Toutes les classes se construisent sans fenêtre. L'accesseur existait déjà en lecture ; il reçoit un `set` `internal`, pour la ligne droite du banc. Celle-ci fait 6000 u et non 4000, car la voiture 1 parcourt plus de 4000 u en 60 s. Les cibles portent deux décimales de plus que les tableaux du design, qu'elles redonnent une fois arrondies : la formule de l'original a été recalculée à part. Le banc relève aussi les rayons de la simulation, que la tâche 3.3 doit garder.
 
-- [ ] ⏳ 1.2 Écrire l'ADR-0053 (échelle unique, loi arcade de l'original, simulation réglée, écarts de la décision 4, dont celui des commandes de frein) et sa ligne d'index.
+- [x] ✅ 1.2 Écrire l'ADR-0053 (échelle unique, loi arcade de l'original, simulation réglée, écarts de la décision 4, dont celui des commandes de frein) et sa ligne d'index.
 
   Dépend de : rien.
   Validation : chaque affirmation relue contre le code cité.
   Commit : `docs(decisions): record the return to the original speed scale`
+
+  > **Validation (2026-12-23).** Affirmations relues contre `CarPhysics.cs` (`:53-56`, `:73-88`, `:107-109`, `:690-800`), `CarSelection.cs:30-63` de l'original et `CarPerformanceProfile.cs` ; les chiffres de l'original viennent du calcul refait pour la tâche 1.1. Documentation seule : pas de build.
 
 - [ ] ⏳ 1.3 Séparer les réglages sans changer le comportement : `Cars/ArcadeVehicleTuning.cs` et `Cars/SimulationVehicleTuning.cs` portent chacun leur type, les valeurs des trois voitures, leur échelle et leur ligne du rapport de débogage ; le contact avec la glissière passe dans `Components/TrackBarrierContactResolver.cs`, et l'appel du solveur, partagé par le composant et le banc, dans `Components/VehicleDynamicsStepper.cs`, avec un seul pas par image. Ces deux derniers fichiers ne changent plus dans les lots D et E. Ajouter la constante commune de 0,30206 u/s par mph, pas encore utilisée.
 

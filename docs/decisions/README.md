@@ -66,3 +66,4 @@ This folder records the architecture decisions of this repository: architecture,
 | ADR-0050 | RacingGameCasaEngine reads its glTF models through the engine's import read, in the cooker (numbered ADR-0047 until 2026-12-23) | Accepted | 2026-12-14 |
 | ADR-0051 | OpenSpec plans the work of the game | Accepted | 2026-12-23 |
 | ADR-0052 | The race camera keeps its standstill distance in reverse | Accepted | 2026-12-23 |
+| ADR-0053 | The cars drive at the speed scale of the original | Accepted | 2026-12-23 |
