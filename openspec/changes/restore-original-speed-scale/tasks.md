@@ -190,7 +190,7 @@ Les lots D, E, F, G, H et la tâche 1.4 avancent en parallèle, chacun dans son 
   > >
   > > Les estimations du design tiennent, sauf le tour lancé de Beginner, plus long de 0,6 s en arcade et de 3,6 s en simulation. Sur Expert, le pilote ne bat le temps codé qu'au premier tour, avec la voiture 2 en arcade.
 
-- [ ] 🧪 7.2 Passer le banc d'images complet contre `c5` et préparer la nouvelle référence, sans l'adopter.
+- [x] ✅ 7.2 Passer le banc d'images complet contre `c5` et préparer la nouvelle référence, sans l'adopter.
 
   Dépend de : 7.1.
   Validation : `--smoke-frontend` en 0 ; 76 images et export identiques, tout écart expliqué ; audits changés, avec un tableau avant et après ; réglages du joueur intacts. Revue du changement par un agent neuf.
@@ -209,7 +209,23 @@ Les lots D, E, F, G, H et la tâche 1.4 avancent en parallèle, chacun dans son 
   > >
   > > En arcade, la voiture couvre donc moins de chemin qu'avant pendant les trois premières secondes : elle atteignait aussitôt son plafond, qui était plus de deux fois trop bas. Elle va plus vite ensuite. Audit de vitesse maximale sur Expert : 252, 250 et 242 mph à la fin, au lieu de 10, 10 et 240.
   > >
-  > > **Reste à faire, par l'orchestrateur :** les 76 images contre `c5` et la revue par un agent neuf. Écart attendu : `ui-race-finished` diffère par les lignes de contrôle cachées jusqu'à F4, venues de `chantier/rgce-editor-project`.
+  > > **Banc d'images, sur `5a4217a` (code final), deux passes, identiques entre elles.** 54 images identiques à `c5` sur 76 : toutes les vues, les tunnels et les menus. `--smoke-frontend` : code 0. Export identique hors de `GeneratedAtUtc`. Aucun avertissement. Réglages du joueur intacts. Les 22 écarts :
+  > >
+  > > - 19 images d'audit, 0,006 à 0,311 % des pixels, en segments fins : les lignes de contrôle bleues, cachées jusqu'à F4 par `271eb0e`. Beginner et Advanced : `helper-laterns`, `helper-palms`, `sector-20`, `sector-50`, `sector-80`, `start-full` ; Beginner : `helper-tunnel` ; Advanced et Expert : `terrain-overview` ; Expert : `sector-20`, `sector-50`, `sector-80`, `start-full`.
+  > > - `ui-race-hud`, `ui-pause`, `ui-race-finished` : la voiture garée est 1,90 u plus en arrière (journal du jeu, `race-finished pose`), et la caméra la suit.
+  > >
+  > > **Position de départ.** Voiture posée sur `PlayerStart`, sans commande, trois voitures, trois pistes, déplacement vers l'avant après 1,5 s :
+  > >
+  > > | Mode | Avant 5.1 (`bc8d851`) | 5.1 seule (`43d48ef`) | `5a4217a` |
+  > > |---|---|---|---|
+  > > | Arcade | 0,000 u | 0,000 u | 0,000 u |
+  > > | Simulation | +1,82 à +1,90 u | 0,000 à -0,011 u | 0,000 u |
+  > >
+  > > Sur la piste ouverte, l'appui des roues arrière, à 1,82 u derrière la ligne, était ramené au point 0, et la correction de hauteur tirait la voiture jusqu'à ce que ces roues y soient. La tâche 5.1 donne le bon appui ; la 8.2 retire aussi cette traction. La nouvelle position est la bonne : `PlayerStart` est le point 0, comme `points[0].pos` dans l'original (`Track.cs`, `StartPosition`).
+  > >
+  > > **Audits de voiture relancés sur `5a4217a`.** Ligne droite : valeurs du tableau inchangées. Vitesse maximale : 252, 250 et 242 mph. Seul l'essai de virage change nettement depuis `62506fb`, après les corrections de la revue : en arcade, 9 à 15° de cap et 29,6 à 34,2 u parcourues, au lieu de 40 à 41° et 23,5 à 25,4 u. Cooker et contrôles Python : 0 écart. Banc de conduite : 1563 contrôles, 0 manqué.
+  > >
+  > > Revue par un agent neuf : faite, voir la section 8. Images avant et après : `artifacts/restore-original-speed-scale/bench/compare/`. La nouvelle référence n'est pas adoptée (tâche 7.4).
 
 - [x] ✅ 7.3 Mettre à jour les textes : `scripts/RgceDrivingBench/README.md`, `ai-agent/HANDOVER.md`, les commentaires qui citent 36, 38 ou 12 u/s. Proposer à l'auteur la ligne du banc de conduite pour `AGENTS.md` §5.
 
