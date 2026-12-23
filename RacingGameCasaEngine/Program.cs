@@ -26,10 +26,9 @@ public static class Program
         bool captureCarProfileAudit = args.Contains("--capture-car-profile-audit", StringComparer.OrdinalIgnoreCase);
         bool captureCarTopSpeedAudit = args.Contains("--capture-car-top-speed-audit", StringComparer.OrdinalIgnoreCase);
         bool exportTrackRuntimeScene = args.Contains("--export-track-runtime-scene", StringComparer.OrdinalIgnoreCase);
-        bool verifyLegacyImportProfile = args.Contains("--verify-legacy-import-profile", StringComparer.OrdinalIgnoreCase);
         bool captureReferenceViews = args.Contains("--capture-reference-views", StringComparer.OrdinalIgnoreCase);
         bool captureChaseViews = args.Contains("--capture-chase-views", StringComparer.OrdinalIgnoreCase);
-        EnsureSingleAutomationMode(validateFrontEndNavigation, captureTrackAudit, captureUiScreens, captureCarProfileAudit, captureCarTopSpeedAudit, exportTrackRuntimeScene, verifyLegacyImportProfile, captureReferenceViews, captureChaseViews);
+        EnsureSingleAutomationMode(validateFrontEndNavigation, captureTrackAudit, captureUiScreens, captureCarProfileAudit, captureCarTopSpeedAudit, exportTrackRuntimeScene, captureReferenceViews, captureChaseViews);
 
         Logs.AddLogger(new DebugLogger());
         string logFileName = Path.Combine(AppContext.BaseDirectory, $"racinggame-casaengine-{Environment.ProcessId}.log");
@@ -38,12 +37,6 @@ public static class Program
 
         string projectPath = Path.Combine(AppContext.BaseDirectory, "Content");
         EngineEnvironment.ProjectPath = projectPath;
-
-        if (verifyLegacyImportProfile)
-        {
-            Environment.ExitCode = LegacyImportProfileVerifier.Run(projectPath);
-            return;
-        }
 
         AssetCatalog.Load(Path.Combine(projectPath, "AssetInfos.json"));
 
@@ -110,7 +103,6 @@ public static class Program
         bool captureCarProfileAudit,
         bool captureCarTopSpeedAudit,
         bool exportTrackRuntimeScene,
-        bool verifyLegacyImportProfile,
         bool captureReferenceViews,
         bool captureChaseViews)
     {
@@ -141,11 +133,6 @@ public static class Program
         }
 
         if (exportTrackRuntimeScene)
-        {
-            enabledModes++;
-        }
-
-        if (verifyLegacyImportProfile)
         {
             enabledModes++;
         }

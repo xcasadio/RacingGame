@@ -1,9 +1,9 @@
-using CasaEngine.Core.Log;
+using CasaEngine.Core.Logging;
 using CasaEngine.Framework.Assets.Loaders;
 using CasaEngine.Framework.Materials.Runtime;
 using RacingGame.Gameplay.Import;
 
-namespace RacingGameCasaEngine.Bootstrap;
+namespace RgceAssetCooker;
 
 internal static class LegacyImportProfileVerifier
 {

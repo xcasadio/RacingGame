@@ -36,13 +36,15 @@ Hors périmètre : utiliser les nouveautés du moteur (brouillard, animations d'
 
 ## Tâches
 
-### 🚧 T1 — Fusionner l'adaptation déjà faite
+### ✅ T1 — Fusionner l'adaptation déjà faite
 
 - Fusion de P2, 3 conflits résolus, ADR renumérotée (P3), sous-module en `99903019a`.
 - Validation : builds de `RacingGame.slnx` et de `scripts/RgceAssetCooker` à 0 erreur ; `--verify`, `--worlds --verify` et `--verify-legacy-import-profile` du cuiseur à 0 écart, soleil et caméra compris.
 - Commit : le commit de fusion.
 
-### ⏳ T2 — Passer au moteur `2a872be57`
+> Validation (2026-12-23) : builds de `RacingGame.slnx` et du cuiseur à 0 erreur sur le moteur `99903019a`, shaders refaits depuis les sources (19) ; `--worlds --verify` (6 fichiers, 3344 entités) et `--verify` 0 écart, `--check` 0, `--verify-legacy-import-profile` « passed », `generate_rgce_content_assets.py --check` 0, types du gameplay 0 collision. Script `artifacts/engine-2a872be57/scripts/state.sh`, sorties `artifacts/engine-2a872be57/t1/` (hors version).
+
+### 🚧 T2 — Passer au moteur `2a872be57`
 
 - Sous-module et MGUI aux commits du moteur ; shaders et contenus générés refaits depuis les sources ; ruptures mécaniques corrigées ; mondes recuits si le format gagne un champ.
 - Validation : mêmes builds et contrôles que T1 ; tests du moteur sans échec ; `--smoke-frontend` code 0, sans `[Warning]` ni `[Error]`.
@@ -58,6 +60,10 @@ Hors périmètre : utiliser les nouveautés du moteur (brouillard, animations d'
 
 - Un vérificateur neuf rejoue builds, contrôles du cuiseur et une partie du banc. Passation et index mis à jour, y compris la ligne périmée sur la copie de `c2`.
 - Commit : `docs(ai-agent): close the move to the engine 2a872be57`
+
+## Suite demandée par l'auteur
+
+- 2026-12-23 : « une fois le moteur a jour, il faudra passer a openspec car le moteur l'utilise maintenant ». Chantier à part, après T4, sur le modèle de `CasaEngine/docs/tasks/openspec-adoption-tasks.md` : questions groupées, puis plan à approuver.
 
 ## Points ouverts
 

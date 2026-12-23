@@ -10,6 +10,7 @@ Like the other tools of `scripts/`, it is not part of `RacingGame.slnx`. Build a
 dotnet build scripts/RgceAssetCooker/RgceAssetCooker.csproj
 scripts/RgceAssetCooker/bin/Debug/net9.0-windows/RgceAssetCooker.exe [--content <Content folder>] [--check | --verify] [--worlds]
 scripts/RgceAssetCooker/bin/Debug/net9.0-windows/RgceAssetCooker.exe --content <copy of Content> (--roundtrip | --roundtrip-controls) [--out <folder>] [--type <extension>] [--file <file name>]
+scripts/RgceAssetCooker/bin/Debug/net9.0-windows/RgceAssetCooker.exe [--content <Content folder>] --verify-legacy-import-profile
 ```
 
 The default `--content` is `RacingGameCasaEngine/Content` of the repository that holds the executable. No graphics device is needed.
@@ -26,7 +27,7 @@ The default `--content` is `RacingGameCasaEngine/Content` of the repository that
 - Files are written with the editor serializers (`EditorAssetWriterService`), so the editor re-saves them unchanged.
 - Ids are `uuid5` of the asset name in the namespace of `generate_rgce_ui_assets.py` (`racinggame-casaengine/ui-assets`).
   A `.texture` points to the png entry `Image.<Name>` (`uuid5("Image.<Name>")`).
-- **Models**: vertices, indices, nodes and tangents are exactly what `LegacyGltfModelReader` reads, with the RacingGame import profile. A mesh whose glTF primitive has a `TANGENT` accessor gets a `tangents` array (one entry per vertex, written by the engine serializer, ADR-0123 of CasaEngine); the converter writes `TANGENT` for the primitives whose material has a normal texture.
+- **Models**: vertices, indices, nodes and tangents are exactly what `LegacyGltfModelReader` reads, with the RacingGame import profile. That reader reads the glTF the way the CasaEngine editor import does (`EditorAssetImportService.ReadStaticModel`, ADR-0320 of CasaEngine). A mesh whose glTF primitive has a `TANGENT` accessor gets a `tangents` array (one entry per vertex, written by the engine serializer, ADR-0123 of CasaEngine); the converter writes `TANGENT` for the primitives whose material has a normal texture.
   Every model except `Car` and `CarSelectionPlate` gets the root node rotated by pi/2 about X that the game used to add when it loaded
   the glTF (`LegacyTrackSceneFactory.ApplyLegacyModelRootCorrection`, removed in T5.5 once the game loaded the cooked models), named
   `<Name>.LegacyRootCorrection`. Each mesh points to its material by `material_asset_id`.
@@ -105,6 +106,7 @@ these files (plan `ai-agent/tasks/rgce-worlds-as-assets-tasks.md`, M5).
   paint rule the game applies at run time (a car-textured slot is painted when its cooked material has a clear coat) against the paint role of each `Car.gltf` material in the recipes. Exit code 1 on any mismatch. It does not compile the materials (that needs a graphics device); the editor catalogue walk opens them.
 - `--worlds`: write the five worlds and `Entities/PlayerCar.entity` (see above). It touches neither the models, materials and textures nor the catalogue. Not combinable with `--check`.
 - `--worlds --verify`: re-read those six files and compare them with the constructors. Writes nothing; exit code 1 on any mismatch.
+- `--verify-legacy-import-profile`: reads representative models of `Content/Models` through `LegacyGltfModelReader` with the RacingGame import profile and checks the material values the race relies on (`LegacyImportProfileVerifier`, moved from the game executable, ADR-0050). Writes nothing; exit code 1 on any failure. Not combinable with any other mode.
 
 ## Save round trip and preview headers (`--roundtrip`)
 
