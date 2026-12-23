@@ -6,7 +6,7 @@
 
 ## Context
 
-The chase distance is d = (4.25 + 9.75 · speed / top speed) · view distance (ADR-0047). In the original the speed is signed (`RacingGameOriginal/Core/GameLogic/CarPhysics.cs:1218-1220`), so the camera comes closer in reverse. In the port `CurrentSpeedMph` has no sign (`VehicleSpeedCalibration.ConvertSpeedUnitsToDisplayMph`), so the camera moved away in reverse, as it does going forward. At the port's top reverse speed in arcade mode, 12 units per second, the signed formula would put the eye 0.5 to 1.0 m behind the centre of the car and 2.8 m above it: a view that looks almost straight down.
+The chase distance is d = (4.25 + 9.75 · speed / top speed) · view distance (ADR-0047). In the original the speed is signed (`RacingGameOriginal/Core/GameLogic/CarPhysics.cs:1218-1220`), so the camera comes closer in reverse. In the port `CurrentSpeedMph` has no sign (`VehicleSpeedCalibration.ConvertSpeedUnitsToDisplayMph`), so the camera moved away in reverse, as it does going forward. At the port's top reverse speed in arcade mode, 12 units per second, the signed formula would put the eye 0.5 to 1.0 m behind the centre of the car and 2.8 m above it: a view that looks 40 to 60 degrees down, from almost above the car.
 
 ## Decision
 
