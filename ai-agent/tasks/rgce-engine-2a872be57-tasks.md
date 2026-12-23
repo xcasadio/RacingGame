@@ -44,17 +44,26 @@ Hors périmètre : utiliser les nouveautés du moteur (brouillard, animations d'
 
 > Validation (2026-12-23) : builds de `RacingGame.slnx` et du cuiseur à 0 erreur sur le moteur `99903019a`, shaders refaits depuis les sources (19) ; `--worlds --verify` (6 fichiers, 3344 entités) et `--verify` 0 écart, `--check` 0, `--verify-legacy-import-profile` « passed », `generate_rgce_content_assets.py --check` 0, types du gameplay 0 collision. Script `artifacts/engine-2a872be57/scripts/state.sh`, sorties `artifacts/engine-2a872be57/t1/` (hors version).
 
-### 🚧 T2 — Passer au moteur `2a872be57`
+### ✅ T2 — Passer au moteur `2a872be57`
 
 - Sous-module et MGUI aux commits du moteur ; shaders et contenus générés refaits depuis les sources ; ruptures mécaniques corrigées ; mondes recuits si le format gagne un champ.
 - Validation : mêmes builds et contrôles que T1 ; tests du moteur sans échec ; `--smoke-frontend` code 0, sans `[Warning]` ni `[Error]`.
 - Commit : `chore(casaengine): move the game to the engine's origin/main 2a872be57`
 
-### ⏳ T3 — Banc contre `c3`
+> Validation (2026-12-23) : moteur `2a872be57`, MGUI `8e119b83`, 21 shaders refaits depuis les sources ; aucune rupture, aucun code du jeu changé, aucun monde à recuire. Builds du jeu et du cuiseur à 0 erreur ; contrôles du cuiseur et des scripts à 0 comme en T1 ; tests du moteur : 12917 réussis, 0 échec ; `--smoke-frontend` code 0 sans `[Warning]` ni `[Error]`. Sorties : `artifacts/engine-2a872be57/t2/` (hors version).
+
+### ⚠️ T3 — Banc contre `c3`
 
 - Série complète : vues, tunnels, interface, audits, export, audits de voitures. En cas d'écart, le même banc sur T1 sépare les effets des deux tranches du moteur.
 - Validation : images identiques à `c3`, ou P5 (la tâche passe en ⚠️ jusqu'à la décision de l'auteur).
 - Commit : `docs(ai-agent): record the bench on the engine 2a872be57`
+
+> Mesure (2026-12-23), en attente de la décision de l'auteur (P5, O1). Banc complet sur T1 (moteur `99903019a`) et T2 : `-a` = `-b` partout, aucun avertissement, réglages utilisateur inchangés, audits de voitures identiques à `c3`.
+> - **Contre `c3`** : 70 images sur 76 diffèrent. Écart moyen au plus : vues 0,0018 niveau, tunnels 0,0015, écrans 0,0429, audits de piste 0,0080 ; au plus 0,49 % des pixels d'une image.
+> - **Origine** : presque tout vient de T1. (a) les arêtes du cube du ciel, sans les lignes pointillées de `c3` (filtrage « seamless » du moteur) ; (b) le chrono de `ui-race-hud`, 0:01.01 au lieu de 0:01.00, cause probable et non prouvée : l'interface dessine l'état de l'image courante (ADR-0309 et 0312 du moteur) ; (c) un grain d'un niveau, attribué par hypothèse au même filtrage dans l'éclairage par l'environnement.
+> - **T2 contre T1** : 36 images sur 76 identiques ; ailleurs, au plus 336 pixels, écart moyen 0.0001 et écart maximal 14 (`t2/diff-t1.txt`).
+> - **Export de scène** : identique à `c3` une fois retirés dix champs nouveaux du moteur (transformation des UV, biais de profondeur), tous à leur valeur neutre. `compare_race_scene_exports.py` sort 1 pour cette seule raison.
+> - Planche : `artifacts/engine-2a872be57/t2/ecarts-c3.png`.
 
 ### ⏳ T4 — Vérification indépendante et clôture
 
@@ -67,4 +76,4 @@ Hors périmètre : utiliser les nouveautés du moteur (brouillard, animations d'
 
 ## Points ouverts
 
-Aucun.
+- O1 (T3) : adopter les images de T2 comme référence `c4` du banc, ou garder `c3` ? Question posée à l'auteur le 2026-12-23.
