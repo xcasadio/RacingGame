@@ -4,28 +4,87 @@ context: |
   Language: French (fr-FR)
   All artifacts must be written in French (fr-FR).
   Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  Projet : portage du jeu RacingGame (XNA) sur CasaEngine, moteur C# / MonoGame DesktopGL.
+  Code courant : RacingGameCasaEngine/ (exécutable, écrans, contenu) et RacingGame.Gameplay/
+  (code de jeu, chargé aussi par l'éditeur). Outils dans scripts/, dont RgceAssetCooker.
+  RacingGameOriginal/ est la référence d'aspect et de comportement ; il ne se modifie pas.
+  CasaEngine/ est un sous-module git, avec ses propres règles et son propre openspec/.
+  Les règles complètes des agents sont dans AGENTS.md ; elles priment sur ce fichier
+  en cas de conflit.
+  Principe absolu : ne rien inventer, ne rien supposer, demander.
+
+rules:
+  proposal:
+    - "Poser à l'auteur, en une seule fois, toutes les questions dont la réponse change le travail, avant d'écrire la proposition."
+    - "Séparer les faits vérifiés (avec fichier et ligne) des hypothèses ; une hypothèse non confirmée devient une question."
+    - "Écrire explicitement le périmètre et le hors-périmètre."
+    - "Quand le changement dépend du moteur, citer l'identifiant du changement OpenSpec de CasaEngine."
+  specs:
+    - "Ne décrire que des comportements vus dans le code ou décidés avec l'auteur ; citer le fichier source des comportements existants."
+    - "Signaler un comportement porté par une ADR encore Proposed ; la spec ne vaut pas validation de l'ADR."
+  design:
+    - "Toute décision d'architecture, de format, d'API publique ou de backend donne une ADR dans docs/decisions/ (modèle template.md, index README.md)."
+    - "Pas de contournement côté jeu : un défaut ou un manque du moteur se corrige dans le moteur."
+    - "Un écart voulu avec l'original est écrit et justifié."
+  tasks:
+    - "Préfixer chaque tâche d'une icône de statut : ⏳ Todo, 🚧 In progress, 🧪 Needs testing, ✅ Done, ⚠️ Blocked."
+    - "Une tâche = un commit atomique et buildable, message en anglais au format type(area): summary, qui inclut la mise à jour de tasks.md."
+    - "Indiquer pour chaque tâche sa validation : builds, contrôles d'AGENTS.md section 5, et banc d'images si le rendu ou l'interface change."
+
+operations:
+  apply:
+    guidance:
+      - "Travailler sur une branche dédiée créée depuis remaster ; ne jamais committer sur remaster ni master, ne jamais pousser."
+      - "Une seule tâche à la fois ; ne jamais laisser de 🚧 en fin de session."
+      - "Information manquante, contradiction ou décision à prendre — passer la tâche en ⚠️, écrire la question dans tasks.md et s'arrêter."
+      - "Indexer fichier par fichier (git add <chemin>) ; ne jamais indexer les modifications préexistantes de l'auteur."
+      - "Tout lancement du jeu, de l'éditeur ou des tests du moteur se fait sous le verrou D:/development/rgce-run.lock, jamais pendant un build."
+  archive:
+    guidance:
+      - "Terminer par le rapport de fin de tâche d'AGENTS.md section 8."
+
+lifecycle:
+  actions:
+    build-and-check:
+      title: Builds et contrôles de fin d'implémentation
+      instructions: |
+        Lancer les deux builds et tous les contrôles d'AGENTS.md section 5.
+        Si le sous-module CasaEngine a changé, lancer aussi les tests du moteur.
+        Rapporter le résultat exact. En cas d'échec, ne pas déclarer l'implémentation terminée :
+        repasser la tâche concernée en ⚠️ ou 🧪 avec la sortie d'erreur.
+    image-bench:
+      title: Banc d'images
+      instructions: |
+        Si le changement touche le rendu, la caméra, les mondes ou l'interface, comparer les
+        captures à la référence du banc (AGENTS.md section 6). Montrer les écarts à l'auteur,
+        qui décide seul d'une nouvelle référence.
+    independent-review:
+      title: Revue indépendante
+      instructions: |
+        Pour un changement non trivial, faire vérifier l'implémentation par un agent neuf avant
+        de la déclarer faite. Rapporter son verdict tel quel.
+    adr-and-docs-check:
+      title: Vérification des ADR et de la documentation
+      instructions: |
+        Vérifier que chaque décision du changement a son ADR et sa ligne d'index dans
+        docs/decisions/, et que la documentation touchée est à jour. Signaler tout manque à
+        l'auteur avant d'archiver.
+
+  triggers:
+    - on: change.apply.completed
+      action: build-and-check
+      mode: auto
+    - on: change.apply.completed
+      action: image-bench
+      mode: suggest
+    - on: change.apply.completed
+      action: independent-review
+      mode: suggest
+    - on: change.archive.before
+      action: adr-and-docs-check
+      mode: auto
+
 githubCopilot:
   cloudAgent: false
 skillsScope: project
-
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always state what is out of scope
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
-
-# Per-operation guidance (optional)
-# Add advisory guidance for how apply and archive work should be conducted.
-# This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing

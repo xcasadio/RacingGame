@@ -59,6 +59,8 @@ Défauts connus, non corrigés :
 
 ## 5. Règles de travail à rappeler à la nouvelle session
 
+> Depuis le 2026-12-23, les règles en vigueur sont dans `AGENTS.md` et `openspec/config.yaml` (ADR-0051). Cette section est gardée pour l'historique ; en cas d'écart, `AGENTS.md` prime.
+
 Préférences de l'auteur, qui ne sont pas toutes écrites ailleurs :
 
 - Réponses en français, concises. Code, commits, `docs/` et ADR en anglais ; plans en français.

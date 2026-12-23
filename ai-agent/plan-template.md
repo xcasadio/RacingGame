@@ -1,7 +1,8 @@
 # Plan agent IA — <Sujet>
 
 <!--
-Modèle canonique des plans d'agent IA (ai-agent/plan-template.md).
+Modèle des plans d'agent IA antérieurs à OpenSpec (ai-agent/plan-template.md).
+Depuis le 2026-12-23, un nouveau chantier est un changement OpenSpec (AGENTS.md §3, ADR-0051).
 Copier ce fichier dans ai-agent/tasks/<sujet>-tasks.md, remplacer les <…>, supprimer ce commentaire,
 puis ajouter le plan au tableau de ai-agent/README.md.
 Règles générales : AGENTS.md à la racine du dépôt.

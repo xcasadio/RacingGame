@@ -48,11 +48,13 @@ Branche `chantier/rgce-openspec-adoption`, un commit par tâche avec ce plan à 
 
 > Validation (2026-12-23) : 28 fichiers créés sous `openspec/`, `.agents/skills/` et `.claude/skills/` (7 skills, copiés pour Claude Code), aucun fichier existant modifié ; `openspec validate --all` : « No items found to validate. », attendu sans spec.
 
-### 🚧 T2 — `AGENTS.md`, `CLAUDE.md` et `config.yaml`
+### ✅ T2 — `AGENTS.md`, `CLAUDE.md` et `config.yaml`
 
 - `AGENTS.md` : builds, contrôles du cuiseur, verrou de lancement, banc et référence, sous-modules, correction dans le moteur, langue, git, plans OpenSpec. `config.yaml` : contexte, règles par artefact, actions de fin (builds et contrôles, revue indépendante, ADR). Index et renvois mis à jour ; ADR-0051.
 - Validation : `openspec validate --all` ; `openspec lifecycle actions` liste les actions ; chaque commande citée existe et a été lancée.
 - Commit : `docs(agents): make OpenSpec changes the plan format for new work`
+
+> Validation (2026-12-23) : `openspec validate --all` passe ; `openspec lifecycle actions` liste les quatre actions ; les deux builds à 0 erreur ; les quatre contrôles du cuiseur et les trois scripts Python d'`AGENTS.md` §5 à 0 écart. Index, passation et modèle de plan renvoient à `AGENTS.md` et à l'ADR-0051.
 
 ### ⏳ T3 à T6 — Specs de base
 

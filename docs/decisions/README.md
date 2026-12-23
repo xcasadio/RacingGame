@@ -64,3 +64,4 @@ This folder records the architecture decisions of this repository: architecture,
 | ADR-0048 | RacingGameCasaEngine draws the sun and its lens flare of the original | Proposed; tunnel cut superseded by ADR-0049 | 2026-12-01 |
 | ADR-0049 | RacingGameCasaEngine occludes the sun's lens flare instead of cutting it in tunnels | Proposed | 2026-12-02 |
 | ADR-0050 | RacingGameCasaEngine reads its glTF models through the engine's import read, in the cooker (numbered ADR-0047 until 2026-12-23) | Accepted | 2026-12-14 |
+| ADR-0051 | OpenSpec plans the work of the game | Accepted | 2026-12-23 |
