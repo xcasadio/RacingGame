@@ -51,9 +51,11 @@ Chaque tâche cochée correspond à un commit qui inclut la mise à jour de ce f
 
 ## 4. Contrôle d'ensemble
 
-- [ ] ⏳ 4.1 Vérifier l'ensemble et mettre à jour `ai-agent/HANDOVER.md` : `--smoke-frontend` sort en 0 ; banc complet contre `c4`, où seules les trois images de 2.2 changent ; exports et audits de la voiture identiques ; réglages du joueur intacts ; revue par un agent neuf.
+- [x] ✅ 4.1 Vérifier l'ensemble et mettre à jour `ai-agent/HANDOVER.md` : `--smoke-frontend` sort en 0 ; banc complet contre `c4`, où seules les trois images de 2.2 changent ; exports et audits de la voiture identiques ; réglages du joueur intacts ; revue par un agent neuf.
 
   Commit : `docs(ai-agent): record the fixes of the code reading`
+
+  > Validation (2026-12-23) : `--smoke-frontend` sort en 0 ; banc complet (`artifacts/engine-2a872be57/f1/`), passes a et b identiques, 73 images sur 76 identiques à `c4`, seules `ui-help`, `ui-pause` et `ui-race-finished` changent ; export et audits de la voiture identiques ; empreintes des réglages du joueur inchangées. Un premier banc, arrêté 16 fois sur 16 par la panne graphique, n'est pas compté. Revue par un agent neuf : aucun bug, quatre défauts de texte, trois corrigés dans `c048570` (non relu par cet agent), le quatrième (formulation de l'ADR-0052) laissé à l'auteur. Contrôles à 0.
 
 ## Workflow follow-up
 

@@ -369,3 +369,13 @@ Plan `ai-agent/tasks/rgce-openspec-adoption-tasks.md`, approuvé par l'auteur le
 - Un nouveau chantier est un changement dans `openspec/changes/`. Règles : `AGENTS.md` et `openspec/config.yaml`.
 - Quatre specs décrivent le jeu actuel : `race-camera`, `race-rendering`, `screens-and-hud`, `asset-cooking` (71 exigences, contrôlées contre le code par des agents neufs).
 - **Reste à l'auteur** : les points ouverts O1 à O5 du plan (défauts du jeu et textes périmés trouvés à la lecture du code), les ADR `Proposed`, le push.
+
+## 24. Défauts trouvés à la lecture du code (2026-12-23)
+
+Changement OpenSpec `openspec/changes/fix-code-reading-defects/`, approuvé par l'auteur le 2026-12-23 (AUTO). Branche `chantier/rgce-code-reading-fixes`, partie de `chantier/rgce-openspec-adoption` (§23). **Rien n'est poussé.** Le moteur ne change pas.
+
+- **Corrigé** : direction de la caméra libre à l'activation (F1) ; distance de la caméra en marche arrière, qui reste celle de l'arrêt, écart voulu avec l'original (ADR-0052) ; `front-end-options.json` illisible, qui n'arrête plus le jeu ; aides qui omettaient des commandes ; commentaires et guides périmés.
+- **Banc** (`artifacts/engine-2a872be57/f1/`, hors version) contre `c4` : 73 images identiques sur 76 ; `ui-help`, `ui-pause` et `ui-race-finished` changent, dans leurs seules lignes de texte. Export et audits de la voiture identiques, `--smoke-frontend` sort en 0. La référence reste `c4` tant que l'auteur n'en décide pas autrement.
+- **Vérification indépendante** : aucun bug ; quatre défauts de texte, dont trois corrigés (`c048570`). Le quatrième est une formulation de l'ADR-0052 (« almost straight down », alors que la vue écartée plongerait de 38 à 60°), laissée à l'auteur.
+- **Panne au démarrage** (`NoSuitableGraphicsDeviceException`, `GL.LoadExtensions`) : très probablement l'épuisement des objets USER de la session Windows (65 536 au plus) par des `testhost` d'autres sessions. 16 lancements sur 16 ont échoué ; 52 243 objets relevés juste après. Aucun échec sur 16 sous 15 000 objets. La cause n'a pas été prouvée en la provoquant. `artifacts/code-reading-fixes/gated_bench.py <tranche>` lance le banc en attendant que ce nombre soit bas.
+- **Reste à l'auteur** : essai en jeu de F1 et de la marche arrière, nouvelle référence du banc, formulation de l'ADR-0052, archivage du changement, push des deux branches. Hors périmètre et non corrigés : le recul presque nul en mode simulation (2,3 mph au plus mesurés), la section « Car paint » de `RacingGameCasaEngine/Assets/README.md`.
