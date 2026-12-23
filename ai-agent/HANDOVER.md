@@ -379,3 +379,13 @@ Changement OpenSpec `openspec/changes/archive/2026-12-23-fix-code-reading-defect
 - **Vérification indépendante** : aucun bug ; quatre défauts de texte, tous corrigés (`c048570`, et `a0ea919` pour une formulation de l'ADR-0052, avec l'accord de l'auteur).
 - **Panne au démarrage** (`NoSuitableGraphicsDeviceException`, `GL.LoadExtensions`) : très probablement l'épuisement des objets USER de la session Windows (65 536 au plus) par des `testhost` d'autres sessions. 16 lancements sur 16 ont échoué ; 52 243 objets relevés juste après. Aucun échec sur 16 sous 15 000 objets. La cause n'a pas été prouvée en la provoquant. `artifacts/code-reading-fixes/gated_bench.py <tranche>` lance le banc en attendant que ce nombre soit bas.
 - **Reste à l'auteur** : fusion des deux branches dans `remaster`. Hors périmètre et non corrigés : le recul presque nul en mode simulation (2,3 mph au plus mesurés), la section « Car paint » de `RacingGameCasaEngine/Assets/README.md`.
+
+## 25. L'échelle de vitesse de l'original (2026-12-23)
+
+Changement OpenSpec `openspec/changes/restore-original-speed-scale/`, approuvé par l'auteur, ADR-0053. Branche `chantier/restore-original-speed-scale`, avec `chantier/rgce-editor-project` fusionnée. **Rien n'est poussé.** Le moteur ne change pas.
+
+- **Corrigé** : les voitures avançaient 2,2 à 2,3 fois moins vite que dans l'original, et toutes plafonnaient à 12 u/s en recul. Un mph affiché vaut maintenant 0,30206 unité du monde par seconde dans les deux modes, en avant comme en recul : 275 mph font 83,07 u/s, et le recul plafonne à 131, 149 et 159 mph selon la voiture. Le mode arcade suit la loi de l'original ; les coefficients de la simulation sont réglés sur ses mesures.
+- **Glissières** : la règle de l'original dans les deux modes (arrêt à 45° ou plus, glissement en dessous). La simulation ne les traverse plus.
+- **Ligne de départ** : la surface de la piste est fermée. La voiture ne s'arrête plus au dernier point et, en simulation, elle ne glisse plus de 1,8 à 1,9 u vers l'avant au départ.
+- **Banc de conduite** : `scripts/RgceDrivingBench` (mode d'emploi dans son README) mesure les voitures par leur déplacement, sans fenêtre. Le compteur ne prouve pas une vitesse : il annonçait 275 mph pour 36 u/s. Dernier passage complet : 1563 contrôles, 0 manqué.
+- **Reste à l'auteur** : l'essai en jeu (tâche 7.4), l'adoption de la référence, l'accord sur la seconde valeur de frein de la simulation (`BrakeForceAtRest`), l'ajout du banc de conduite à `AGENTS.md` §5.

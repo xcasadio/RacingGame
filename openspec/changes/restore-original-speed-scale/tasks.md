@@ -211,11 +211,15 @@ Les lots D, E, F, G, H et la tâche 1.4 avancent en parallèle, chacun dans son 
   > >
   > > **Reste à faire, par l'orchestrateur :** les 76 images contre `c5` et la revue par un agent neuf. Écart attendu : `ui-race-finished` diffère par les lignes de contrôle cachées jusqu'à F4, venues de `chantier/rgce-editor-project`.
 
-- [ ] ⏳ 7.3 Mettre à jour les textes : `scripts/RgceDrivingBench/README.md`, `ai-agent/HANDOVER.md`, les commentaires qui citent 36, 38 ou 12 u/s. Proposer à l'auteur la ligne du banc de conduite pour `AGENTS.md` §5.
+- [x] ✅ 7.3 Mettre à jour les textes : `scripts/RgceDrivingBench/README.md`, `ai-agent/HANDOVER.md`, les commentaires qui citent 36, 38 ou 12 u/s. Proposer à l'auteur la ligne du banc de conduite pour `AGENTS.md` §5.
 
   Dépend de : 7.2.
   Validation : recherche des anciennes valeurs sans reste ; phrases relues contre le code. Contrôles.
   Commit : `docs(racing-casa): describe the original speed scale and its bench`
+
+  > **Validation (2026-12-23).** README du banc et section 25 de la passation écrits, relus contre `Program.cs`, `BenchTargets.cs` et les essais. Recherche de 36, 38 et 12 u/s dans le code, les scripts, `docs/` et `ai-agent/` : il ne reste que l'ADR-0053 et la passation, qui décrivent l'ancien état. Aucun commentaire à corriger. Les ADR-0008 et 0009 citent encore 240 mph pour la voiture 3 ; elles ne se réécrivent pas, l'ADR-0053 fait foi. Contrôles Python : 0 écart. Aucun code ne change.
+  >
+  > Ligne proposée à l'auteur pour `AGENTS.md` §5, à la suite des contrôles : « Après un changement de la conduite, des voitures ou de la surface de la piste : `dotnet run --project scripts/RgceDrivingBench`, à 0 contrôle manqué (voir son README). »
 
 - [ ] 🧪 7.4 Essai de l'auteur (liste du design) et adoption, ou non, de la nouvelle référence.
 
