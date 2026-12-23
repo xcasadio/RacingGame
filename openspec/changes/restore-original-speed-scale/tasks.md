@@ -58,11 +58,13 @@ Les lots D, E, F, G, H et la tâche 1.4 avancent en parallèle, chacun dans son 
 
   > **Validation (2026-12-23).** Les 501 mesures du banc sont identiques à l'octet avant et après. La constante de 0,30206 est ajoutée et n'est pas encore utilisée. Contrôles : 0 erreur, 0 écart.
 
-- [ ] ⏳ 1.4 Ajouter au banc le pilote automatique et les courses complètes : visée devant la voiture, vitesse selon la courbure, points de contrôle, nombre de tours de `RaceGameMode`, temps par tour comparés aux temps codés.
+- [x] ✅ 1.4 Ajouter au banc le pilote automatique et les courses complètes : visée devant la voiture, vitesse selon la courbure, points de contrôle, nombre de tours de `RaceGameMode`, temps par tour comparés aux temps codés.
 
   Dépend de : 1.3. Le passage de la ligne de départ dépend de 5.1.
   Validation : deux passes identiques ; sur l'état actuel, le premier tour finit sur les trois pistes, ou l'échec est relevé avec sa position.
   Commit : `test(racing-casa): drive whole races in the driving bench`
+
+  > **Validation (2026-12-23).** Avec le profil fermé et l'ancienne échelle, les 18 courses finissent (trois voitures, deux modes, trois pistes, tous les tours), et deux passes donnent les mêmes octets. Voiture 1, premier tour en arcade : 73,2 s sur Beginner, 127,0 s sur Advanced, 251,0 s sur Expert, contre 71,82, 108,22 et 151,51 s de meilleur temps codé. Deux contrôles sont manqués, comme attendu avant la tâche 3.4 : la voiture 2 en simulation dépasse la glissière de 0,70 u sur Advanced et de 0,39 u sur Expert. Le pilote règle sa vitesse sur les rayons et le freinage qu'il mesure d'abord sur la ligne droite. Relevé : `artifacts/restore-original-speed-scale/before/race.txt`.
 
 ## 2. Arcade
 

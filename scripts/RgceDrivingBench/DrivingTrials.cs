@@ -3,6 +3,8 @@ using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using Microsoft.Xna.Framework;
 using RacingGame.Gameplay.Components;
+using RacingGame.Gameplay.GameFramework;
+using RacingGame.Gameplay.Race;
 using RacingGame.Gameplay.Track;
 
 namespace RgceDrivingBench;
@@ -242,6 +244,91 @@ internal sealed class DrivingTrials
         }
 
         _report.Text($"{track.Name} surface", $"{track.Centers.Count} points, 10000 samples {Convert.ToHexString(hash.GetHashAndReset(), 0, 8)}");
+    }
+
+    /// <summary>
+    /// Drives a whole race from the grid, with the checkpoints and the lap count of the game. Every frame looks at the rails
+    /// and at the height of the car over the road.
+    /// </summary>
+    public void RunRace(BenchTrack track, int trackIndex, int carIndex, VehicleDrivingMode mode)
+    {
+        const float maximumSecondsWithoutProgress = 6f;
+        string at = $"{Name(carIndex, mode)} {track.Name}";
+        RaceTrackLayout layout = track.Layout!;
+        RaceDriver.Ability ability = RaceDriver.Measure(_plain, carIndex, mode);
+        var car = new BenchCar(carIndex, mode, track, layout.PlayerStartPose.Position, layout.PlayerStartPose.Forward);
+        RaceDriver driver = RaceDriver.Create(car, ability);
+
+        var race = new RaceGameMode();
+        race.Configure(new RaceFrontEndState { SelectedTrackIndex = trackIndex, SelectedCarIndex = carIndex, SelectedDrivingMode = mode });
+        RaceCheckpointTriggerComponent[] checkpoints = layout.CheckpointTriggers.Select(trigger => new RaceCheckpointTriggerComponent
+        {
+            HalfWidth = trigger.HalfWidth,
+            HalfHeight = trigger.HalfHeight,
+            HalfDepth = trigger.HalfDepth,
+            LocalPosition = trigger.Position,
+            LocalOrientation = trigger.Orientation,
+        }).ToArray();
+        race.ConfigureCheckpointCount(checkpoints.Length);
+        race.UpdateCountdown(RaceGameMode.CountdownStartSeconds);
+
+        float pastRail = float.MinValue;
+        float lowest = float.MaxValue;
+        float highest = float.MinValue;
+        float fastest = 0f;
+        int railFrames = 0;
+        float progressTime = 0f;
+        int farthest = 0;
+        while (!race.IsRaceFinished && car.Time - progressTime < maximumSecondsWithoutProgress)
+        {
+            Vector3 before = car.Position;
+            driver.Step();
+            race.UpdateRaceClock(Frame);
+            if (checkpoints[race.NextCheckpointIndex].IsTriggered(before, car.Position))
+            {
+                race.RegisterCheckpointPass();
+            }
+
+            float past = car.OuterCornerOffset(out RaceTrackSurfaceSample road) - (road.HalfWidth - GuardRailInset);
+            pastRail = MathF.Max(pastRail, past);
+            railFrames += past > -0.1f ? 1 : 0;
+            float height = Vector3.Dot(car.Position - road.Center, road.Up);
+            lowest = MathF.Min(lowest, height);
+            highest = MathF.Max(highest, height);
+            fastest = MathF.Max(fastest, car.WorldMph);
+
+            // Progress: at least one point of the track forward, whatever the lap.
+            int ahead = track.WrapIndex(road.SegmentIndex - farthest);
+            if (ahead > 0 && ahead < track.Centers.Count / 2)
+            {
+                farthest = road.SegmentIndex;
+                progressTime = car.Time;
+            }
+        }
+
+        _report.AtLeast(at, "laps finished", race.CompletedLaps, race.TotalLaps);
+        if (!race.IsRaceFinished)
+        {
+            _report.Text(at, $"stopped at point {farthest} of {track.Centers.Count}, before checkpoint {race.NextCheckpointIndex + 1} of lap {race.CompletedLaps + 1}");
+        }
+
+        for (int lap = 0; lap < race.CompletedLapTimesSeconds.Count; lap++)
+        {
+            _report.Note(at, $"lap {lap + 1} seconds", race.CompletedLapTimesSeconds[lap]);
+        }
+
+        _report.Note(at, "best written time seconds", ParseTime(RaceFrontEndCatalog.Highscores[track.Name][0].Time));
+        _report.Note(at, "fastest world mph", fastest);
+        _report.AtMost(at, "past the rail units", pastRail, 0.05f);
+        _report.Note(at, "frames near a rail", railFrames);
+        _report.Note(at, "lowest over the road", lowest);
+        _report.Note(at, "highest over the road", highest);
+    }
+
+    private static float ParseTime(string time)
+    {
+        string[] parts = time.Split(':');
+        return (int.Parse(parts[0], CultureInfo.InvariantCulture) * 60) + float.Parse(parts[1], CultureInfo.InvariantCulture);
     }
 
     private (float Mph, float Units, float BrakeUnits) RunCadence(int carIndex, VehicleDrivingMode mode, int cadence)
