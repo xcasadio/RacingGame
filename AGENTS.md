@@ -25,7 +25,7 @@ Règles pour les agents IA qui travaillent dans ce dépôt. Claude Code les lit 
 4. Information manquante ou contradiction : ⚠️, question écrite dans le plan, arrêt.
 5. Une vérification indépendante avant de clore un chantier non trivial.
 
-`openspec/config.yaml` porte les règles par artefact. Les skills `openspec*` de `.claude/skills/` sont des copies de `.agents/skills/`, régénérées par `openspec update` : ne pas les modifier à la main. L'`openspec/` du moteur est indépendant : un changement du jeu qui en dépend cite l'identifiant du changement du moteur, et sa tâche reste ⚠️ tant que celui-ci n'est pas archivé.
+`openspec/config.yaml` porte les règles par artefact. Les skills `openspec*` de `.claude/skills/` sont des copies de `.agents/skills/`, régénérées par `openspec update` : ne pas les modifier à la main. L'`openspec/` du moteur est indépendant : un changement du jeu qui en dépend cite l'identifiant du changement du moteur, et sa tâche reste ⚠️ tant que celui-ci n'est pas terminé, relu, contrôlé et présent sur la branche d'intégration du moteur (décision de l'auteur du 2026-12-23 ; l'archivage n'est plus attendu). La règle de push du §4 ne change pas.
 
 ## 4. Git
 
