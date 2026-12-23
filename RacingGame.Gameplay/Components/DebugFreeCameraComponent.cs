@@ -137,7 +137,8 @@ public sealed class DebugFreeCameraComponent : EntityComponent
             forward.Normalize();
         }
 
-        _yaw = MathF.Atan2(forward.X, -forward.Z);
+        // The inverse of the rotation Update applies: a yaw turns Vector3.Forward to (-sin yaw, 0, -cos yaw).
+        _yaw = MathF.Atan2(-forward.X, -forward.Z);
         _pitch = Math.Clamp(MathF.Asin(forward.Y), -PitchLimitRadians, PitchLimitRadians);
     }
 

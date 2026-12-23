@@ -6,10 +6,12 @@ Chaque tâche cochée correspond à un commit qui inclut la mise à jour de ce f
 
 ## 1. Caméra
 
-- [ ] ⏳ 1.1 Corriger le lacet initial de `DebugFreeCameraComponent` (design, décision 1).
+- [x] ✅ 1.1 Corriger le lacet initial de `DebugFreeCameraComponent` (design, décision 1).
 
   Validation : le programme jetable appelle le calcul des angles et compare la direction rebâtie à celle de départ, pour des caps tous les 15° et des tangages de -1,4 à 1,4 rad : écart de 1 mrad au plus. Contrôles.
   Commit : `fix(racing-casa): keep the view direction when the free camera is switched on`
+
+  > Validation (2026-12-23) : 120 directions, écart maximal 0,000 mrad ; le même contrôle échouait avant la correction (vue retournée de 180° à 90° de cap). Contrôles à 0. À essayer en jeu par l'auteur (F1).
 
 - [ ] ⏳ 1.2 Garder la distance d'arrêt en marche arrière (design, décision 2) : `IsReversing`, rapport nul dans `ChaseCameraRigComponent`, ADR-0052 et sa ligne d'index, notes datées sous le tableau des points P1 à P11 (renvoi à P4) et sous la validation de T2.1 dans `ai-agent/tasks/rgce-original-race-camera-tasks.md`, qui disent que la vitesse signée est utilisée.
 
