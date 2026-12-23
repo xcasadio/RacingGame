@@ -14,7 +14,7 @@ Verifier de facon deterministe que la migration du circuit depuis RacingGame ver
 
 - Comparateur CLI : `scripts/TrackPlacementExporter`
 - Exports JSON : `artifacts/track-placement/`
-- Runtime debug : `F1` camera libre, `F2` screenshot, `F3` route seule
+- Runtime debug : `F1` camera libre, `F2` screenshot, `F3` route seule, `F4` lignes des points de contrôle
 
 ## Definition of done
 
