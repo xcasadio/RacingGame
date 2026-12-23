@@ -122,7 +122,7 @@ public sealed class VehicleDynamicsComponent : EntityComponent
         }
 
         VehicleDynamicsExecutionContext context = CreateContext(state, elapsedTime, controlInput, trackPhysics, session);
-        GetSolver(_activeDrivingMode).Update(context);
+        VehicleDynamicsStepper.Advance(GetSolver(_activeDrivingMode), context);
         ApplyRuntimeToPawn(state);
     }
 
@@ -145,8 +145,6 @@ public sealed class VehicleDynamicsComponent : EntityComponent
 
         CarPerformanceProfile profile = _activeProfile;
         VehicleTransmissionDefinition transmission = _transmissionDefinition;
-        ArcadeVehicleTuningProfile arcade = profile.Arcade;
-        SimulationVehicleTuningProfile simulation = profile.Simulation;
 
         float totalDriveRatio = 0f;
         float totalBrakeRatio = 0f;
@@ -168,8 +166,8 @@ public sealed class VehicleDynamicsComponent : EntityComponent
         builder.AppendLine($"Profile: id={profile.Id} name='{profile.Name}' targetTopSpeedMph={profile.TargetTopSpeedMph:0.0} legacyMassKg={profile.LegacyMassKilograms:0.0} legacyAccel={profile.LegacyMaxAccelerationPerSecond:0.00}");
         builder.AppendLine($"Transmission: forward={BuildForwardGearRatioSummary(transmission)} reverse={transmission.ReverseGearRatio.ToString("0.00", CultureInfo.InvariantCulture)} finalDrive={transmission.FinalDriveRatio.ToString("0.00", CultureInfo.InvariantCulture)} idleRpm={transmission.IdleRpm:0} upshiftRpm={transmission.UpshiftRpm:0} downshiftRpm={transmission.DownshiftRpm:0} redlineRpm={transmission.RedlineRpm:0}");
         builder.AppendLine($"WheelModel: drivenRadius={averageDrivenWheelRadius.ToString("0.000", CultureInfo.InvariantCulture)} driveRatioSum={totalDriveRatio.ToString("0.00", CultureInfo.InvariantCulture)} brakeRatioSum={totalBrakeRatio.ToString("0.00", CultureInfo.InvariantCulture)} staticLoadRatioSum={totalStaticLoadRatio.ToString("0.00", CultureInfo.InvariantCulture)}");
-        builder.AppendLine($"ArcadeTuning: accel={arcade.ForwardAcceleration.ToString("0.00", CultureInfo.InvariantCulture)} reverseAccel={arcade.ReverseAcceleration.ToString("0.00", CultureInfo.InvariantCulture)} maxUnits={arcade.MaxForwardSpeedUnitsPerSecond.ToString("0.00", CultureInfo.InvariantCulture)} idleDecel={arcade.IdleDeceleration.ToString("0.00", CultureInfo.InvariantCulture)} turnRate={arcade.TurnRateRadiansPerSecond.ToString("0.00", CultureInfo.InvariantCulture)}");
-        builder.AppendLine($"SimulationTuning: mass={simulation.ChassisMass.ToString("0.00", CultureInfo.InvariantCulture)} maxUnits={simulation.MaxForwardSpeedUnitsPerSecond.ToString("0.00", CultureInfo.InvariantCulture)} maxDrive={simulation.MaxDriveForce.ToString("0.00", CultureInfo.InvariantCulture)} reverseDrive={simulation.MaxReverseDriveForce.ToString("0.00", CultureInfo.InvariantCulture)} brake={simulation.MaxBrakeForce.ToString("0.00", CultureInfo.InvariantCulture)} longDamp={simulation.LongitudinalDamping.ToString("0.00", CultureInfo.InvariantCulture)} linearDrag={simulation.LinearDrag.ToString("0.000", CultureInfo.InvariantCulture)} lateralGrip={simulation.LateralGrip.ToString("0.00", CultureInfo.InvariantCulture)} tireGripScale={simulation.TireGripScale.ToString("0.00", CultureInfo.InvariantCulture)}");
+        builder.AppendLine(ArcadeVehicleTuning.BuildDebugLine(profile.Arcade));
+        builder.AppendLine(SimulationVehicleTuning.BuildDebugLine(profile.Simulation));
 
         builder.AppendLine("GearRedline:");
         for (int gear = 1; gear <= transmission.ForwardGearCount; gear++)

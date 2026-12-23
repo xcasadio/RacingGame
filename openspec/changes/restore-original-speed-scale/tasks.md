@@ -50,11 +50,13 @@ Les lots D, E, F, G, H et la tâche 1.4 avancent en parallèle, chacun dans son 
 
   > **Validation (2026-12-23).** Affirmations relues contre `CarPhysics.cs` (`:53-56`, `:73-88`, `:107-109`, `:690-800`), `CarSelection.cs:30-63` de l'original et `CarPerformanceProfile.cs` ; les chiffres de l'original viennent du calcul refait pour la tâche 1.1. Documentation seule : pas de build.
 
-- [ ] ⏳ 1.3 Séparer les réglages sans changer le comportement : `Cars/ArcadeVehicleTuning.cs` et `Cars/SimulationVehicleTuning.cs` portent chacun leur type, les valeurs des trois voitures, leur échelle et leur ligne du rapport de débogage ; le contact avec la glissière passe dans `Components/TrackBarrierContactResolver.cs`, et l'appel du solveur, partagé par le composant et le banc, dans `Components/VehicleDynamicsStepper.cs`, avec un seul pas par image. Ces deux derniers fichiers ne changent plus dans les lots D et E. Ajouter la constante commune de 0,30206 u/s par mph, pas encore utilisée.
+- [x] ✅ 1.3 Séparer les réglages sans changer le comportement : `Cars/ArcadeVehicleTuning.cs` et `Cars/SimulationVehicleTuning.cs` portent chacun leur type, les valeurs des trois voitures, leur échelle et leur ligne du rapport de débogage ; le contact avec la glissière passe dans `Components/TrackBarrierContactResolver.cs`, et l'appel du solveur, partagé par le composant et le banc, dans `Components/VehicleDynamicsStepper.cs`, avec un seul pas par image. Ces deux derniers fichiers ne changent plus dans les lots D et E. Ajouter la constante commune de 0,30206 u/s par mph, pas encore utilisée.
 
   Dépend de : 1.1.
   Validation : sortie du banc identique à l'octet avant et après. Contrôles.
   Commit : `refactor(racing-casa): keep the tuning of each driving mode in its own file`
+
+  > **Validation (2026-12-23).** Les 501 mesures du banc sont identiques à l'octet avant et après. La constante de 0,30206 est ajoutée et n'est pas encore utilisée. Contrôles : 0 erreur, 0 écart.
 
 - [ ] ⏳ 1.4 Ajouter au banc le pilote automatique et les courses complètes : visée devant la voiture, vitesse selon la courbure, points de contrôle, nombre de tours de `RaceGameMode`, temps par tour comparés aux temps codés.
 

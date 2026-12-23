@@ -55,62 +55,13 @@ internal sealed class CarPerformanceProfile
     public SimulationVehicleTuningProfile Simulation { get; }
 }
 
-internal sealed record ArcadeVehicleTuningProfile(
-    float ForwardAcceleration,
-    float ReverseAcceleration,
-    float MaxReverseSpeedUnitsPerSecond,
-    float TurnRateRadiansPerSecond,
-    float IdleDeceleration)
-{
-    public float MaxForwardSpeedUnitsPerSecond { get; init; }
-
-    public ArcadeVehicleTuningProfile WithDerivedForwardSpeed(float targetTopSpeedMph)
-    {
-        return this with
-        {
-            MaxForwardSpeedUnitsPerSecond = VehicleSpeedCalibration.ComputeForwardSpeedUnitsPerSecond(targetTopSpeedMph, VehicleDrivingMode.Arcade),
-        };
-    }
-}
-
-internal sealed record SimulationVehicleTuningProfile(
-    float ChassisMass,
-    float MaxReverseSpeedUnitsPerSecond,
-    float MaxDriveForce,
-    float MaxReverseDriveForce,
-    float MaxBrakeForce,
-    float RollingResistanceForce,
-    float LongitudinalDamping,
-    float LateralGrip,
-    float SuspensionSpringStrength,
-    float SuspensionDamperStrength,
-    float TireGripScale,
-    float LinearDrag,
-    float AngularDrag,
-    float ChassisYawInertia,
-    float OrientationStabilization,
-    float RideHeightCorrection,
-    float FallbackForwardAcceleration,
-    float FallbackReverseAcceleration,
-    float FallbackIdleDeceleration,
-    float FallbackSteeringRateRadiansPerSecond)
-{
-    public float MaxForwardSpeedUnitsPerSecond { get; init; }
-
-    public SimulationVehicleTuningProfile WithDerivedForwardSpeed(float targetTopSpeedMph)
-    {
-        return this with
-        {
-            MaxForwardSpeedUnitsPerSecond = VehicleSpeedCalibration.ComputeForwardSpeedUnitsPerSecond(targetTopSpeedMph, VehicleDrivingMode.Simulation),
-        };
-    }
-}
-
 internal static class VehicleSpeedCalibration
 {
-    private const float ReferenceTopSpeedMph = 275f;
-    private const float ArcadeReferenceForwardSpeedUnitsPerSecond = 36f;
-    private const float SimulationReferenceForwardSpeedUnitsPerSecond = 38f;
+    /// <summary>
+    /// The world units per second of one mph in the original game, about 0.30206 (ADR-0053): it shows
+    /// <c>speed * 1.609344 * 3.6</c> mph and moves the car by <c>speed * 1.75</c> units per second.
+    /// </summary>
+    public const float OriginalUnitsPerSecondPerMph = 1.75f / (1.609344f * 3.6f);
 
     public static float ComputeForwardSpeedUnitsPerSecond(float targetTopSpeedMph, VehicleDrivingMode drivingMode)
     {
@@ -133,7 +84,7 @@ internal static class VehicleSpeedCalibration
     private static float GetForwardSpeedUnitsPerMph(VehicleDrivingMode drivingMode)
     {
         return drivingMode == VehicleDrivingMode.Simulation
-            ? SimulationReferenceForwardSpeedUnitsPerSecond / ReferenceTopSpeedMph
-            : ArcadeReferenceForwardSpeedUnitsPerSecond / ReferenceTopSpeedMph;
+            ? SimulationVehicleTuning.UnitsPerSecondPerMph
+            : ArcadeVehicleTuning.UnitsPerSecondPerMph;
     }
 }

@@ -103,7 +103,7 @@ internal sealed class BenchCar
     public void Step(float throttle, float steering, float elapsedTime = 1f / 60f)
     {
         Vector3 before = _chassis.Position;
-        _solver.Update(CreateContext(new VehicleControlInput(throttle, steering), elapsedTime));
+        VehicleDynamicsStepper.Advance(_solver, CreateContext(new VehicleControlInput(throttle, steering), elapsedTime));
         float displacement = Vector3.Distance(before, _chassis.Position);
         Time += elapsedTime;
         Distance += displacement;
