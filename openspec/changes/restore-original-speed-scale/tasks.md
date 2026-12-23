@@ -1,0 +1,163 @@
+# Tasks
+
+Chaque tâche cochée correspond à un commit atomique et compilable, qui inclut la mise à jour de ce fichier. Icônes : ⏳ Todo, 🚧 In progress, 🧪 Needs testing, ✅ Done (case cochée), ⚠️ Blocked (question écrite sous la tâche, arrêt). Rien n'est poussé.
+
+« Contrôles » désigne les deux builds et les contrôles d'`AGENTS.md` §5, à 0 erreur et 0 écart. « Banc » désigne `scripts/RgceDrivingBench` ; il ne lance pas le jeu. Tout lancement du jeu se fait sous le verrou `D:/development/rgce-run.lock`, jamais pendant un build.
+
+**Première tâche à lancer : 1.1.** Les tâches 1.2 et 6.1 peuvent partir en même temps.
+
+## Lots et fichiers
+
+| Lot | Tâches | Dépend de | Fichiers réservés |
+|---|---|---|---|
+| A. Mesure | 1.1 puis 1.4 | rien (1.4 : 1.3) | `scripts/RgceDrivingBench/`, `RacingGame.Gameplay.csproj`, `RaceTrackPhysicsComponent.cs` |
+| B. Décision | 1.2 | rien | `docs/decisions/` |
+| C. Socle | 1.3 | 1.1 | l'appel du solveur dans le banc, `CarPerformanceProfile.cs`, `RaceFrontEndCatalog.cs`, `VehicleDynamicsComponent.cs`, `ArcadeVehicleDynamicsSolver.cs`, fichiers créés |
+| D. Arcade | 2.1 à 2.3 | 1.3 | `ArcadeVehicleDynamicsSolver.cs`, `Cars/ArcadeVehicleTuning.cs`, `OriginalLongitudinalModel.cs` |
+| E. Simulation | 3.1 à 3.4 | 1.3 | `SimulationVehicleDynamicsSolver.cs`, `Cars/SimulationVehicleTuning.cs` |
+| F. Pas et roues | 4.1, 4.2 | 1.3 | `VehicleDynamicsStepper.cs`, `VehicleWheelVisualComponent.cs` |
+| G. Piste | 5.1 | 1.1 | `RaceTrackPhysicsProfile.cs`, `RaceTrackLayout.cs` |
+| H. Audits du jeu | 6.1 | rien | `CarProfileAuditValidator.cs`, `CarTopSpeedAuditValidator.cs` |
+| I. Réunion | 7.1 à 7.4 | tous | voir les tâches |
+
+```text
+1.1 ─┬─ 1.3 ─┬─ 2.1 ─ 2.2 ─ 2.3 ───────┐
+     │       ├─ 3.1 ─ 3.2 ─ 3.3 ─ 3.4 ─┤
+     │       ├─ 4.1 ─ 4.2 ─────────────┼─ 7.1 ─ 7.2 ─ 7.3 ─ 7.4
+     │       └─ 1.4 ───────────────────┤
+     └─ 5.1 ───────────────────────────┤
+1.2, 6.1 ──────────────────────────────┘
+```
+
+Les lots D, E, F, G, H et la tâche 1.4 avancent en parallèle, chacun dans son arbre de travail. Seul `tasks.md` est touché par tous : chacun n'y change que ses tâches.
+
+## 1. Préparation
+
+- [ ] ⏳ 1.1 Créer le banc `scripts/RgceDrivingBench` (design, décision 9) : ligne droite, trois pistes réelles, essais d'accélération, de vitesse maximale, de freinage, de recul, de roue libre, de virage, de choc et de passage de la ligne de départ, cadences 30, 60 et 144, cibles du design dans un fichier du banc, `--report-only`. Ajouter l'`InternalsVisibleTo` et l'accesseur `internal` de `TrackPhysicsProfile`.
+
+  Dépend de : rien.
+  Validation : deux passes identiques à l'octet ; aucun fichier écrit hors du dossier de sortie. Sur l'état actuel, le banc relève environ 36 u/s en arcade à 275 mph et montre la perte de 15 à 16 % de la simulation ; il sort en 1 sans `--report-only`. Si une classe ne se construit pas sans fenêtre, écrire laquelle et s'arrêter. Relevé gardé sous `artifacts/restore-original-speed-scale/before/`. Contrôles.
+  Commit : `test(racing-casa): measure the driving in world units without a window`
+
+- [ ] ⏳ 1.2 Écrire l'ADR-0053 (échelle unique, loi arcade de l'original, simulation réglée, écarts de la décision 4, dont celui des commandes de frein) et sa ligne d'index.
+
+  Dépend de : rien.
+  Validation : chaque affirmation relue contre le code cité.
+  Commit : `docs(decisions): record the return to the original speed scale`
+
+- [ ] ⏳ 1.3 Séparer les réglages sans changer le comportement : `Cars/ArcadeVehicleTuning.cs` et `Cars/SimulationVehicleTuning.cs` portent chacun leur type, les valeurs des trois voitures, leur échelle et leur ligne du rapport de débogage ; le contact avec la glissière passe dans `Components/TrackBarrierContactResolver.cs`, et l'appel du solveur, partagé par le composant et le banc, dans `Components/VehicleDynamicsStepper.cs`, avec un seul pas par image. Ces deux derniers fichiers ne changent plus dans les lots D et E. Ajouter la constante commune de 0,30206 u/s par mph, pas encore utilisée.
+
+  Dépend de : 1.1.
+  Validation : sortie du banc identique à l'octet avant et après. Contrôles.
+  Commit : `refactor(racing-casa): keep the tuning of each driving mode in its own file`
+
+- [ ] ⏳ 1.4 Ajouter au banc le pilote automatique et les courses complètes : visée devant la voiture, vitesse selon la courbure, points de contrôle, nombre de tours de `RaceGameMode`, temps par tour comparés aux temps codés.
+
+  Dépend de : 1.3. Le passage de la ligne de départ dépend de 5.1.
+  Validation : deux passes identiques ; sur l'état actuel, le premier tour finit sur les trois pistes, ou l'échec est relevé avec sa position.
+  Commit : `test(racing-casa): drive whole races in the driving bench`
+
+## 2. Arcade
+
+- [ ] ⏳ 2.1 Appliquer l'échelle et la formule de l'original (décisions 1 et 2) : `Components/OriginalLongitudinalModel.cs`, masse et accélération d'origine, référence de l'aiguille, seuil du journal de déplacement.
+
+  Dépend de : 1.3.
+  Validation : banc, essais arcade d'accélération, de vitesse maximale, de freinage, de recul et de roue libre dans les tolérances ; aiguille à zéro à l'arrêt. Contrôles.
+  Commit : `feat(racing-casa): drive the arcade car with the original speed law`
+
+- [ ] ⏳ 2.2 Suivre le taux de rotation de l'original (décision 4).
+
+  Dépend de : 2.1.
+  Validation : banc, taux et rayons à 5 % près à 100, 200 et 275 mph ; réponse à 0,25 et 0,5 s à 10 % près ; aucun pivot à l'arrêt ; sens du recul inchangé. Contrôles.
+  Commit : `feat(racing-casa): turn the arcade car at the rate of the original`
+
+- [ ] ⏳ 2.3 Arrêter la voiture arcade sur un choc de 45° ou plus (décision 5).
+
+  Dépend de : 2.2.
+  Validation : banc, chocs à 20° et 90° à la vitesse maximale ; la voiture se dégage en reculant. Contrôles.
+  Commit : `feat(racing-casa): stop the arcade car on a frontal guard rail hit`
+
+## 3. Simulation
+
+- [ ] ⏳ 3.1 Corriger la perte de déplacement : la correction de hauteur s'ajoute à la position avancée au lieu de la ramener vers l'appui d'avant.
+
+  Dépend de : 1.3.
+  Validation : banc, écart entre compteur et monde sous 1 % ; la hauteur au-dessus de la route reste celle d'avant à 0,02 u près, boucles comprises. Contrôles.
+  Commit : `fix(racing-casa): let the simulated car cover the distance its speed says`
+
+- [ ] ⏳ 3.2 Appliquer l'échelle et régler la traction, la résistance, le frein, le recul et les valeurs de secours (décision 3), en gardant la structure de `f3a6b6f`.
+
+  Dépend de : 3.1. L'adhérence de 3.3 peut limiter le freinage : le mesurer de nouveau après 3.3.
+  Validation : banc, accélération, vitesse maximale et recul dans les tolérances. Contrôles.
+  Commit : `feat(racing-casa): bring the simulated car to the original speed scale`
+
+- [ ] ⏳ 3.3 Mettre l'adhérence et les amortissements à l'échelle (décision 3).
+
+  Dépend de : 3.2.
+  Validation : banc, rayon à la même vitesse affichée égal au relevé de 1.1 à 15 % près ; freinage dans la tolérance ; aucune oscillation en ligne droite à fond pendant 30 s ; cadences 30, 60 et 144 à 2 % près. Contrôles.
+  Commit : `feat(racing-casa): scale the tyre grip with the speed`
+
+- [ ] ⏳ 3.4 Borner la simulation aux glissières avec le contact commun (décision 5).
+
+  Dépend de : 3.3.
+  Validation : banc, chocs à 20° et 90° à la vitesse maximale, sans traversée ; dégagement en reculant. Contrôles.
+  Commit : `fix(racing-casa): keep the simulated car inside the guard rails`
+
+## 4. Pas de calcul et roues
+
+- [ ] ⏳ 4.1 Découper une image longue en pas de 1/60 s au plus (décision 7).
+
+  Dépend de : 1.3.
+  Validation : à 60 images par seconde, sortie du banc identique à l'octet ; à 30, écart de 2 % au plus ; une image de 0,5 s vers une glissière ne la traverse pas. Contrôles.
+  Commit : `fix(racing-casa): split long frames into fixed driving steps`
+
+- [ ] ⏳ 4.2 Tourner les roues visibles comme dans l'original (décision 8).
+
+  Dépend de : 4.1.
+  Validation : à vitesse connue, l'angle visible avance de vitesse / 1,75 par seconde ; angle nul à l'arrêt ; régime du moteur inchangé. Contrôles.
+  Commit : `fix(racing-casa): spin the visible wheels at the original rate`
+
+## 5. Piste
+
+- [ ] ⏳ 5.1 Fermer le profil physique de la piste (décision 6) : d'abord montrer le blocage au banc, puis corriger.
+
+  Dépend de : 1.1. À finir avant que `convert-tracks-to-splines` fige ses références.
+  Validation : le banc passe la ligne dans les deux sens et les deux modes, sur les trois pistes ; loin de la ligne, 10 000 échantillons par piste sont identiques au bit avant et après ; si le blocage n'apparaît pas avant correction, l'écrire et s'arrêter. Contrôles.
+  Commit : `fix(racing-casa): close the track surface at the start line`
+
+## 6. Audits du jeu
+
+- [ ] ⏳ 6.1 Ajouter aux deux audits la distance parcourue dans le monde et la vitesse qui en découle ; dans l'audit de vitesse maximale, suivre le segment courant au lieu du segment 0.
+
+  Dépend de : rien.
+  Validation : deux passes identiques hors de la ligne « Generated » ; les colonnes qui existaient dans `car-profile-audit.txt` gardent leurs valeurs de `c5` ; la voiture de l'audit de vitesse maximale ne finit plus arrêtée dans une glissière. Réglages du joueur intacts. Contrôles.
+  Commit : `test(racing-casa): record the distance covered in the car audits`
+
+## 7. Réunion
+
+- [ ] ⏳ 7.1 Réunir les lots, donner aux voitures 288,75 et 242 mph dans `RaceFrontEndCatalog.cs`, et régler les derniers écarts dans les deux fichiers de réglage.
+
+  Dépend de : 1.4, 2.3, 3.4, 4.2, 5.1, 6.1.
+  Validation : banc complet en 0, deux passes identiques ; les six courses par piste finissent ; temps par tour comparés aux temps codés et à l'estimation du design ; audit du jeu et banc égaux à 2 % près sur le même essai de 3 s. Contrôles.
+  Commit : `feat(racing-casa): give the cars their exact original top speeds`
+
+- [ ] ⏳ 7.2 Passer le banc d'images complet contre `c5` et préparer la nouvelle référence, sans l'adopter.
+
+  Dépend de : 7.1.
+  Validation : `--smoke-frontend` en 0 ; 76 images et export identiques, tout écart expliqué ; audits changés, avec un tableau avant et après ; réglages du joueur intacts. Revue du changement par un agent neuf.
+  Commit : `docs(openspec): record the bench of the original speed scale`
+
+- [ ] ⏳ 7.3 Mettre à jour les textes : `scripts/RgceDrivingBench/README.md`, `ai-agent/HANDOVER.md`, les commentaires qui citent 36, 38 ou 12 u/s. Proposer à l'auteur la ligne du banc de conduite pour `AGENTS.md` §5.
+
+  Dépend de : 7.2.
+  Validation : recherche des anciennes valeurs sans reste ; phrases relues contre le code. Contrôles.
+  Commit : `docs(racing-casa): describe the original speed scale and its bench`
+
+- [ ] ⏳ 7.4 Essai de l'auteur (liste du design) et adoption, ou non, de la nouvelle référence.
+
+  Dépend de : 7.3. Reste 🧪 tant que l'auteur n'a pas répondu.
+  Commit : `docs(ai-agent): record the author's trial of the speed scale`
+
+## Workflow follow-up
+
+- Archiver le changement après l'accord de l'auteur, puis prévenir `convert-tracks-to-splines` et `run-the-game-from-the-editor`.
