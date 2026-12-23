@@ -238,8 +238,9 @@ internal sealed class SimulationVehicleDynamicsSolver : IVehicleDynamicsSolver
         context.Chassis.AngularVelocity -= context.Chassis.AngularVelocity * tuning.AngularDrag * context.ElapsedTime;
 
         // The supported position belongs to the start of the step: its correction is added to the displacement. Pulling the
-        // advanced position toward it would take back a part of the way.
-        Vector3 rideHeightCorrection = (averageSupportedPosition - context.Chassis.Position) * Math.Clamp(context.ElapsedTime * tuning.RideHeightCorrection, 0f, 1f);
+        // advanced position toward it would take back a part of the way. It acts along the normal of the road only: its
+        // sideways part would make a parked car creep.
+        Vector3 rideHeightCorrection = averageSurfaceUp * Vector3.Dot(averageSupportedPosition - context.Chassis.Position, averageSurfaceUp) * Math.Clamp(context.ElapsedTime * tuning.RideHeightCorrection, 0f, 1f);
         context.Chassis.Position += (context.Chassis.LinearVelocity * context.ElapsedTime) + rideHeightCorrection;
 
         Quaternion integratedOrientation = VehicleDynamicsMath.IntegrateAngularVelocity(currentOrientation, context.Chassis.AngularVelocity, context.ElapsedTime);

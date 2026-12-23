@@ -256,6 +256,31 @@ internal sealed class DrivingTrials
         }
     }
 
+    /// <summary>Leaves the car alone at 20 places of a track, slopes and banked bends included: it must stay where it settles.</summary>
+    public void RunParked(BenchTrack track, int carIndex, VehicleDrivingMode mode)
+    {
+        float farthest = 0f;
+        for (int place = 0; place < 20; place++)
+        {
+            int point = place * track.Centers.Count / 20;
+            var car = new BenchCar(carIndex, mode, track, track.Centers[point], track.Sample(track.Centers[point]).Forward);
+            for (int frame = 0; frame < 120; frame++)
+            {
+                car.Step(0f, 0f);
+            }
+
+            Vector3 settled = car.Position;
+            for (int frame = 0; frame < 600; frame++)
+            {
+                car.Step(0f, 0f);
+            }
+
+            farthest = MathF.Max(farthest, Vector3.Distance(settled, car.Position));
+        }
+
+        _report.AtMost($"{Name(carIndex, mode)} {track.Name} parked", "units in 10 s", farthest, 0.02f);
+    }
+
     /// <summary>
     /// Writes a digest of 10000 road samples of a track, all more than 40 points away from its first point: a change to the
     /// start line must keep it, and so must any change that claims to keep the surface.

@@ -85,6 +85,7 @@ internal static class Program
                 foreach (BenchTrack track in tracks)
                 {
                     trials.RunStartLine(track, car, mode);
+                    trials.RunParked(track, car, mode);
                 }
             });
         }
