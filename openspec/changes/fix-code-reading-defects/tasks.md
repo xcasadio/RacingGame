@@ -22,10 +22,12 @@ Chaque tâche cochée correspond à un commit qui inclut la mise à jour de ce f
 
 ## 2. Réglages et aides
 
-- [ ] ⏳ 2.1 Protéger `FrontEndOptionsPersistence.Load` (design, décision 3).
+- [x] ✅ 2.1 Protéger `FrontEndOptionsPersistence.Load` (design, décision 3).
 
   Validation : le programme jetable lit, dans un dossier temporaire, un fichier absent, vide, tronqué, une racine qui n'est pas un objet, une valeur « abc » pour un volume et un fichier valide ; état inchangé dans les cas invalides, erreur journalisée, octets du fichier inchangés, puis écriture et relecture correctes. Les fichiers de réglages du joueur gardent leur empreinte SHA-1. Contrôles.
   Commit : `fix(racing-casa): start with the default options when the options file is unreadable`
+
+  > Validation (2026-12-23) : le programme jetable lit un fichier absent, vide, tronqué, deux racines qui ne sont pas un objet (`[1]`, `null`), « abc » pour le dernier volume lu, un booléen nul et un fichier valide, plus une clé seule et un mode de conduite inconnu : état par défaut entier, ligne `[Error]` au journal et contenu du fichier inchangé dans les six cas invalides ; un fichier abîmé réécrit par `Save` se relit. Les six cas invalides échouaient avant la correction. Le jeu n'a pas été lancé avec un fichier abîmé. Empreintes des réglages du joueur inchangées. Contrôles à 0.
 
 - [ ] ⏳ 2.2 Compléter les textes des aides (design, décision 4), dans le code, `Pause.xaml` et les fichiers `.design.json` de `Help` et `RaceHud`.
 
