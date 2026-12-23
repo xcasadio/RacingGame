@@ -190,11 +190,26 @@ Les lots D, E, F, G, H et la tâche 1.4 avancent en parallèle, chacun dans son 
   > >
   > > Les estimations du design tiennent, sauf le tour lancé de Beginner, plus long de 0,6 s en arcade et de 3,6 s en simulation. Sur Expert, le pilote ne bat le temps codé qu'au premier tour, avec la voiture 2 en arcade.
 
-- [ ] ⏳ 7.2 Passer le banc d'images complet contre `c5` et préparer la nouvelle référence, sans l'adopter.
+- [ ] 🧪 7.2 Passer le banc d'images complet contre `c5` et préparer la nouvelle référence, sans l'adopter.
 
   Dépend de : 7.1.
   Validation : `--smoke-frontend` en 0 ; 76 images et export identiques, tout écart expliqué ; audits changés, avec un tableau avant et après ; réglages du joueur intacts. Revue du changement par un agent neuf.
   Commit : `docs(openspec): record the bench of the original speed scale`
+
+  > **Fait, le 2026-12-23, sur `62506fb`.** `--smoke-frontend` : code 0, aucun avertissement. `scene.json` : identique à `c5` hors de `GeneratedAtUtc`. Les deux audits du jeu : code 0. Réglages du joueur intacts après chaque lancement. Audits avant (`c5`) et après ; la vitesse dans le monde d'avant vient de l'audit de 6.1 lancé sur le code de `127e46a` :
+  > >
+  > > | À 3 s, Beginner | Affiché avant | Dans le monde avant | Affiché après | Dans le monde après | Distance avant | Distance après |
+  > > |---|---|---|---|---|---|---|
+  > > | Arcade, voiture 1 | 288,0 mph | 125,1 mph | 91,5 mph | 91,3 mph | 70,7 u | 37,2 u |
+  > > | Arcade, voiture 2 | 233,8 | 101,7 | 108,1 | 108,0 | 79,0 | 44,5 |
+  > > | Arcade, voiture 3 | 240,0 | 103,9 | 118,6 | 118,5 | 69,6 | 49,3 |
+  > > | Simulation, voiture 1 | 135,5 | 52,5 | 87,2 | 87,2 | 27,5 | 40,9 |
+  > > | Simulation, voiture 2 | 141,0 | 54,0 | 105,3 | 105,2 | 27,7 | 48,7 |
+  > > | Simulation, voiture 3 | 154,9 | 60,3 | 112,1 | 112,0 | 32,3 | 52,5 |
+  > >
+  > > En arcade, la voiture couvre donc moins de chemin qu'avant pendant les trois premières secondes : elle atteignait aussitôt son plafond, qui était plus de deux fois trop bas. Elle va plus vite ensuite. Audit de vitesse maximale sur Expert : 252, 250 et 242 mph à la fin, au lieu de 10, 10 et 240.
+  > >
+  > > **Reste à faire, par l'orchestrateur :** les 76 images contre `c5` et la revue par un agent neuf. Écart attendu : `ui-race-finished` diffère par les lignes de contrôle cachées jusqu'à F4, venues de `chantier/rgce-editor-project`.
 
 - [ ] ⏳ 7.3 Mettre à jour les textes : `scripts/RgceDrivingBench/README.md`, `ai-agent/HANDOVER.md`, les commentaires qui citent 36, 38 ou 12 u/s. Proposer à l'auteur la ligne du banc de conduite pour `AGENTS.md` §5.
 
@@ -202,10 +217,15 @@ Les lots D, E, F, G, H et la tâche 1.4 avancent en parallèle, chacun dans son 
   Validation : recherche des anciennes valeurs sans reste ; phrases relues contre le code. Contrôles.
   Commit : `docs(racing-casa): describe the original speed scale and its bench`
 
-- [ ] ⏳ 7.4 Essai de l'auteur (liste du design) et adoption, ou non, de la nouvelle référence.
+- [ ] 🧪 7.4 Essai de l'auteur (liste du design) et adoption, ou non, de la nouvelle référence.
 
   Dépend de : 7.3. Reste 🧪 tant que l'auteur n'a pas répondu.
   Commit : `docs(ai-agent): record the author's trial of the speed scale`
+
+## Points ouverts
+
+1. **Choc de biais, sous 45°.** La règle reste celle d'avant, comme le demande la décision 5 : en arcade, la voiture garde son cap vers la glissière et ralentit fort (275 à 141 mph en 0,25 s, puis 29 mph après 1 s à 20°). L'original tourne la voiture le long de la glissière. De plus, `TrackBarrierContactResolver.ProjectDirectionAlongBarrier` retire la composante qui s'éloigne de la glissière, et non celle qui y entre : le signe semble inversé, et ce défaut existait avant ce changement. Question à l'auteur, après l'essai : faut-il guider la voiture le long de la glissière comme l'original ?
+2. **Frein en simulation.** Une seconde valeur, `BrakeForceAtRest`, a été ajoutée pour tenir les 10 % de la spécification (tâche 3.2). L'auteur peut le refuser ; il faudrait alors élargir la tolérance.
 
 ## Workflow follow-up
 
