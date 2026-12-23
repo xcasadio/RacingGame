@@ -9,21 +9,25 @@ internal static class ArcadeVehicleTuning
     /// <summary>The world units per second of one mph shown to the player: the scale of the original.</summary>
     public const float UnitsPerSecondPerMph = VehicleSpeedCalibration.OriginalUnitsPerSecondPerMph;
 
+    // 1.625 rad/s with the default steering sensitivity, which multiplies it by 1.17: the rate the original reaches at full
+    // lock with its own default sensitivity, whatever the car (CarPhysics.cs:528-625).
+    private const float TurnRate = 1.389f;
+
     // The masses and accelerations of RacingGameOriginal/Core/GameScreens/CarSelection.cs:43-63.
     public static ArcadeVehicleTuningProfile Car1 { get; } = new(
         MassKilograms: 1015f,
         Acceleration: 2.125f,
-        TurnRateRadiansPerSecond: 1.68f);
+        TurnRateRadiansPerSecond: TurnRate);
 
     public static ArcadeVehicleTuningProfile Car2 { get; } = new(
         MassKilograms: 1175f,
         Acceleration: 3.0f,
-        TurnRateRadiansPerSecond: 1.60f);
+        TurnRateRadiansPerSecond: TurnRate);
 
     public static ArcadeVehicleTuningProfile Car3 { get; } = new(
         MassKilograms: 875f,
         Acceleration: 2.5f,
-        TurnRateRadiansPerSecond: 1.88f);
+        TurnRateRadiansPerSecond: TurnRate);
 
     /// <summary>The line of the vehicle debug report.</summary>
     public static string BuildDebugLine(ArcadeVehicleTuningProfile arcade)

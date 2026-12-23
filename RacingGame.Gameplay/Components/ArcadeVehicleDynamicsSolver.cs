@@ -12,11 +12,17 @@ internal sealed class ArcadeVehicleDynamicsSolver : IVehicleDynamicsSolver
 {
     private const float DebugSampleIntervalSeconds = 0.15f;
     private const float DebugInitialSamplingWindowSeconds = 6.0f;
+    // The steering follows the input with the delay of the original, and turns the car at its full rate from this speed on. The
+    // rate follows the speed below it, so a parked car does not turn (ADR-0053).
+    private const float SteeringResponseSeconds = 0.21f;
+    private const float FullTurnRateMph = 20f;
+    private const float ReverseTurnRateScale = 0.75f;
     private const float DebugTeleportDistanceMargin = 0.5f;
     private const float DebugTeleportDistanceFactor = 1.5f;
 
     private readonly OriginalLongitudinalModel _longitudinalModel = new();
     private float _speedUnitsPerSecond;
+    private float _steering;
     private Vector3 _movementForward = Vector3.Forward;
     private int _segmentHint = -1;
     private bool _movementBasisInitialized;
@@ -36,6 +42,7 @@ internal sealed class ArcadeVehicleDynamicsSolver : IVehicleDynamicsSolver
     {
         _speedUnitsPerSecond = 0f;
         _longitudinalModel.Stop();
+        _steering = 0f;
         _movementForward = VehicleDynamicsMath.NormalizeOrFallback(context.Chassis.MovementForward, Vector3.Forward);
         _segmentHint = context.Chassis.SurfaceSegmentHint;
         _movementBasisInitialized = context.Chassis.HasValidSurface;
@@ -59,6 +66,7 @@ internal sealed class ArcadeVehicleDynamicsSolver : IVehicleDynamicsSolver
 
         float previousSpeedUnitsPerSecond = _speedUnitsPerSecond;
         UpdateSpeed(context, throttle, elapsedTime, tuning);
+        float turnRate = UpdateTurnRate(car.Controller(), steering, elapsedTime, tuning);
 
         RaceTrackPhysicsComponent? trackPhysics = context.TrackPhysics;
         if (trackPhysics == null
@@ -70,7 +78,7 @@ internal sealed class ArcadeVehicleDynamicsSolver : IVehicleDynamicsSolver
                 trackPhysics == null
                     ? "track physics component unavailable"
                     : "surface sampling failed for current position");
-            UpdateFallbackMovement(context, steering, elapsedTime, tuning);
+            UpdateFallbackMovement(context, turnRate, elapsedTime);
             PopulateSharedWheelState(context);
             UpdateTelemetry(context, steering, previousSpeedUnitsPerSecond, elapsedTime, fallbackActive: true, tuning);
             MaybeLogFallbackSample(session, context, throttle, steering);
@@ -103,11 +111,9 @@ internal sealed class ArcadeVehicleDynamicsSolver : IVehicleDynamicsSolver
             _movementForward = VehicleDynamicsMath.ProjectDirectionOntoSurface(_movementForward, currentSurface.Up, currentSurface.Forward);
         }
 
-        if (Math.Abs(_speedUnitsPerSecond) > 0.05f && Math.Abs(steering) > 0f)
+        if (turnRate != 0f)
         {
-            float steeringScale = Math.Clamp(_speedUnitsPerSecond / tuning.MaxForwardSpeedUnitsPerSecond, -0.75f, 1f);
-            float turnAmount = steering * GetSteeringSensitivityScale(car.Controller()) * tuning.TurnRateRadiansPerSecond * steeringScale * elapsedTime;
-            _movementForward = VehicleDynamicsMath.RotateDirectionAroundAxis(_movementForward, currentSurface.Up, turnAmount, currentSurface.Forward);
+            _movementForward = VehicleDynamicsMath.RotateDirectionAroundAxis(_movementForward, currentSurface.Up, turnRate * elapsedTime, currentSurface.Forward);
         }
 
         Vector3 startPosition = context.Chassis.Position;
@@ -141,7 +147,7 @@ internal sealed class ArcadeVehicleDynamicsSolver : IVehicleDynamicsSolver
         _movementForward = VehicleDynamicsMath.ProjectDirectionOntoSurface(nextMovementForward, nextSurface.Up, nextSurface.Forward);
         context.Chassis.Orientation = VehicleDynamicsMath.CreateSurfaceOrientation(_movementForward, nextSurface.Up);
         context.Chassis.LinearVelocity = _movementForward * _speedUnitsPerSecond;
-        context.Chassis.AngularVelocity = nextSurface.Up * (steering * tuning.TurnRateRadiansPerSecond);
+        context.Chassis.AngularVelocity = nextSurface.Up * turnRate;
         context.Chassis.MovementForward = _movementForward;
         context.Chassis.SurfaceUp = nextSurface.Up;
         context.Chassis.SurfaceSegmentHint = nextSurface.SegmentIndex;
@@ -159,6 +165,15 @@ internal sealed class ArcadeVehicleDynamicsSolver : IVehicleDynamicsSolver
         return controller is RacingPlayerController racingPlayerController
             ? racingPlayerController.SteeringSensitivityScale
             : 1f;
+    }
+
+    /// <summary>The turn rate of this step in radians per second, positive to the left; reversed in reverse, as a real car turns.</summary>
+    private float UpdateTurnRate(Controller? controller, float steering, float elapsedTime, ArcadeVehicleTuningProfile tuning)
+    {
+        _steering += (steering - _steering) * (1f - MathF.Exp(-elapsedTime / SteeringResponseSeconds));
+        float fullRateSpeed = FullTurnRateMph * ArcadeVehicleTuning.UnitsPerSecondPerMph;
+        float speedScale = Math.Clamp(_speedUnitsPerSecond / fullRateSpeed, -ReverseTurnRateScale, 1f);
+        return _steering * GetSteeringSensitivityScale(controller) * tuning.TurnRateRadiansPerSecond * speedScale;
     }
 
     private void UpdateSpeed(VehicleDynamicsExecutionContext context, float throttle, float elapsedTime, ArcadeVehicleTuningProfile tuning)
@@ -191,14 +206,12 @@ internal sealed class ArcadeVehicleDynamicsSolver : IVehicleDynamicsSolver
             forwardThrottle);
     }
 
-    private void UpdateFallbackMovement(VehicleDynamicsExecutionContext context, float steering, float elapsedTime, ArcadeVehicleTuningProfile tuning)
+    private void UpdateFallbackMovement(VehicleDynamicsExecutionContext context, float turnRate, float elapsedTime)
     {
         Vector3 currentForward = VehicleDynamicsMath.NormalizeOrFallback(VehicleDynamicsMath.GetForward(context.Chassis.Orientation), Vector3.Forward);
-        if (Math.Abs(_speedUnitsPerSecond) > 0.05f && Math.Abs(steering) > 0f)
+        if (turnRate != 0f)
         {
-            float steeringScale = Math.Clamp(_speedUnitsPerSecond / tuning.MaxForwardSpeedUnitsPerSecond, -0.75f, 1f);
-            float turnAmount = steering * GetSteeringSensitivityScale(context.Car.Controller()) * tuning.TurnRateRadiansPerSecond * steeringScale * elapsedTime;
-            Quaternion rotation = Quaternion.CreateFromAxisAngle(Vector3.Up, turnAmount);
+            Quaternion rotation = Quaternion.CreateFromAxisAngle(Vector3.Up, turnRate * elapsedTime);
             currentForward = VehicleDynamicsMath.NormalizeOrFallback(Vector3.Transform(currentForward, rotation), currentForward);
         }
 

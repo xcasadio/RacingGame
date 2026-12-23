@@ -76,11 +76,13 @@ Les lots D, E, F, G, H et la tâche 1.4 avancent en parallèle, chacun dans son 
 
   > **Validation (2026-12-23).** Banc, arcade, trois voitures : accélération, vitesse maximale, freinage, recul et roue libre à moins de 0,1 % des cibles, en déplacement dans le monde. Voiture 2 : 83,07 u/s à 275 mph, et 44,9 u/s en recul au lieu de 12,0. Compteur égal au monde à moins de 1 %. Aiguille à zéro à l'arrêt. À 30 et 144 images par seconde, l'écart est de 1,4 % au plus avec 60. Contrôles : 0 erreur, 0 écart. Les vitesses de 288,75 et 242 mph viennent avec la tâche 7.1.
 
-- [ ] ⏳ 2.2 Suivre le taux de rotation de l'original (décision 4).
+- [x] ✅ 2.2 Suivre le taux de rotation de l'original (décision 4).
 
   Dépend de : 2.1.
   Validation : banc, taux et rayons à 5 % près à 100, 200 et 275 mph ; réponse à 0,25 et 0,5 s à 10 % près ; aucun pivot à l'arrêt ; sens du recul inchangé. Contrôles.
   Commit : `feat(racing-casa): turn the arcade car at the rate of the original`
+
+  > **Validation (2026-12-23).** Banc, trois voitures : 1,625 rad/s à 100, 150, 200 mph et à la vitesse maximale ; rayons de 18,5, 36,8 et 50,4 u à 100, 200 et 275 mph, à moins de 2 % des cibles ; réponse de 1,13 rad/s à 0,25 s et 1,48 à 0,5 s, à 1 % près. Voiture arrêtée : aucun pivot. En recul : 1,21 rad/s dans le sens opposé, comme avant. Contrôles : 0 erreur, 0 écart. Le banc stabilise maintenant la vitesse avant de braquer.
 
 - [ ] ⏳ 2.3 Arrêter la voiture arcade sur un choc de 45° ou plus (décision 5).
 

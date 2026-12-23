@@ -154,6 +154,18 @@ internal sealed class DrivingTrials
             }
 
             _report.AtMost(at, "past the rail units", maximumPenetration, 0.05f);
+            if (angle < 45f)
+            {
+                // The rail is on the left: does the car leave it when the player steers to the right?
+                var leaving = new BenchCar(carIndex, mode, _plain, car.Position, car.Forward);
+                for (int frame = 0; frame < 120; frame++)
+                {
+                    leaving.Step(1f, -1f);
+                }
+
+                _report.Note(at, "off the rail after 2 s units", railOffset - leaving.OuterCornerOffset(out _));
+            }
+
             Vector3 stoppedAt = car.Position;
             if (angle >= 45f)
             {
@@ -353,6 +365,12 @@ internal sealed class DrivingTrials
     {
         BenchCar car = CreateOnPlain(carIndex, VehicleDrivingMode.Arcade);
         Accelerate(car, 40f, entryMph);
+        // The force of the launch outlives the throttle: let the speed settle first.
+        for (int frame = 0; frame < 180; frame++)
+        {
+            car.Step(HoldThrottle(car, entryMph), 0f);
+        }
+
         float rateAtQuarter = 0f;
         float rateAtHalf = 0f;
         float startDistance = 0f;
@@ -361,7 +379,7 @@ internal sealed class DrivingTrials
         for (int frame = 1; frame <= 180; frame++)
         {
             Vector3 before = car.Forward;
-            car.Step(car.MeterMph < entryMph ? 1f : 0f, 1f);
+            car.Step(HoldThrottle(car, entryMph), 1f);
             float change = HeadingChange(before, car.Forward);
             rateAtQuarter = frame == 15 ? change / Frame : rateAtQuarter;
             rateAtHalf = frame == 30 ? change / Frame : rateAtHalf;
@@ -384,6 +402,8 @@ internal sealed class DrivingTrials
         _report.Near(at, "rate rad/s", rate, BenchTargets.TurnRate, 0.05f);
         _report.Near(at, "radius units", speed / rate, entryMph * BenchTargets.UnitsPerSecondPerMph / BenchTargets.TurnRate, 0.05f);
     }
+
+    private static float HoldThrottle(BenchCar car, float mph) => Math.Clamp((mph - car.MeterMph) * 0.2f, -1f, 1f);
 
     // The path does not depend on the speed scale when forces follow it, so the window is a distance and not a time.
     private void RunSimulationTurn(string at, int carIndex, float entryMph, float steering, float targetRadius)
