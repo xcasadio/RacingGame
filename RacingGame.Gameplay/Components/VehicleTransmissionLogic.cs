@@ -38,7 +38,7 @@ internal static class VehicleTransmissionLogic
         state.ShiftTimerSeconds = Math.Max(0f, state.ShiftTimerSeconds - elapsedTime);
         int currentGear = Math.Clamp(state.CurrentGear, 1, definition.ForwardGearCount);
         float clampedThrottle = Math.Clamp(throttle, 0f, 1f);
-        float currentRpm = ComputeForwardEngineRpm(definition, currentGear, drivenWheelAngularSpeedRadiansPerSecond);
+        float currentRpm = ComputeEngineRpm(definition, currentGear, drivenWheelAngularSpeedRadiansPerSecond);
         bool gearChanged = false;
 
         if (state.ShiftTimerSeconds <= 0f)
@@ -48,7 +48,7 @@ internal static class VehicleTransmissionLogic
             {
                 currentGear = targetGear;
                 state.ShiftTimerSeconds = definition.ShiftDurationSeconds;
-                currentRpm = ComputeForwardEngineRpm(definition, currentGear, drivenWheelAngularSpeedRadiansPerSecond);
+                currentRpm = ComputeEngineRpm(definition, currentGear, drivenWheelAngularSpeedRadiansPerSecond);
                 gearChanged = true;
             }
         }
@@ -110,7 +110,7 @@ internal static class VehicleTransmissionLogic
     {
         int currentGear = Math.Clamp(gear, 1, definition.ForwardGearCount);
         float normalizedThrottle = Math.Clamp(throttle, 0f, 1f);
-        float currentRpm = ComputeForwardEngineRpm(definition, currentGear, drivenWheelAngularSpeedRadiansPerSecond);
+        float currentRpm = ComputeEngineRpm(definition, currentGear, drivenWheelAngularSpeedRadiansPerSecond);
         float normalizedRpm = NormalizeRpm(definition, currentRpm);
         float shiftTorqueScale = EvaluateShiftTorqueScale(shiftTimerSeconds, definition.ShiftDurationSeconds);
         float driveForceScale = EvaluateGearForceScale(definition, currentGear)
@@ -138,13 +138,21 @@ internal static class VehicleTransmissionLogic
         return Math.Clamp(engineRpm, definition.IdleRpm, definition.RedlineRpm);
     }
 
+    /// <summary>The engine speed on the reverse gear, which a negative wheel speed selects; the shown gear stays the first.</summary>
     public static float ComputeReverseEngineRpm(
         VehicleTransmissionDefinition definition,
         float drivenWheelAngularSpeedRadiansPerSecond)
     {
         float wheelRpm = Math.Abs(drivenWheelAngularSpeedRadiansPerSecond) * RadiansPerSecondToRpm;
         float engineRpm = wheelRpm * definition.ReverseGearRatio * definition.FinalDriveRatio;
-        return Math.Clamp(engineRpm, definition.IdleRpm, definition.RedlineRpm * 0.72f);
+        return Math.Clamp(engineRpm, definition.IdleRpm, definition.RedlineRpm);
+    }
+
+    private static float ComputeEngineRpm(VehicleTransmissionDefinition definition, int gear, float drivenWheelAngularSpeedRadiansPerSecond)
+    {
+        return drivenWheelAngularSpeedRadiansPerSecond < 0f
+            ? ComputeReverseEngineRpm(definition, drivenWheelAngularSpeedRadiansPerSecond)
+            : ComputeForwardEngineRpm(definition, gear, drivenWheelAngularSpeedRadiansPerSecond);
     }
 
     public static float ComputeDrivenWheelAngularSpeed(IReadOnlyList<VehicleWheelDefinition> wheelDefinitions, float speedUnitsPerSecond)

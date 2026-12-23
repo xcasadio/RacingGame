@@ -70,6 +70,9 @@ internal sealed class DrivingTrials
         _report.Near(name + " reverse top speed", "world mph", car.WorldMph, targets.ReverseTopSpeedMph, BenchTargets.TopSpeedTolerance(mode));
         _report.Note(name + " reverse top speed", "world units/s", car.WorldSpeed);
         WriteMeterGap(name + " reverse top speed", car);
+        float redline = car.Profile.TransmissionDefinition.RedlineRpm;
+        _report.AtLeast(name + " reverse top speed", "rpm / redline", car.EngineRpm / redline, 0.8f);
+        _report.AtMost(name + " reverse top speed", "rpm / redline", car.EngineRpm / redline, 0.95f);
     }
 
     public void RunTurns(int carIndex, VehicleDrivingMode mode)

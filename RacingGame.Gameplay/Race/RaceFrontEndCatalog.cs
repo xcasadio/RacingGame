@@ -98,6 +98,8 @@ internal static class RaceFrontEndCatalog
 
     private static IReadOnlyList<CarPerformanceProfile> CreateCarProfiles()
     {
+        // The reverse ratios, after the forward ones, put the engine at 90% of its redline at the reverse top speeds of 131, 149
+        // and 159 mph. They only feed the revolution counter.
         return
         [
             CreateCarProfile(
@@ -109,7 +111,7 @@ internal static class RaceFrontEndCatalog
                 1015f,
                 4.0f,
                 [3.05f, 2.06f, 1.48f, 1.15f, 0.91f],
-                3.00f,
+                1.80f,
                 950f,
                 5200f,
                 2550f,
@@ -127,7 +129,7 @@ internal static class RaceFrontEndCatalog
                 1175f,
                 6.0f,
                 [3.32f, 2.24f, 1.64f, 1.28f, 1.03f],
-                3.08f,
+                1.71f,
                 950f,
                 6400f,
                 3300f,
@@ -145,7 +147,7 @@ internal static class RaceFrontEndCatalog
                 875f,
                 5.0f,
                 [3.20f, 2.18f, 1.58f, 1.19f, 0.95f],
-                2.98f,
+                1.30f,
                 950f,
                 6700f,
                 3000f,
