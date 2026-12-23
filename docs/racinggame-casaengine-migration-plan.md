@@ -497,7 +497,7 @@ Retrouver le feel RacingGame sans réintroduire l'architecture ancienne.
 
 **Notes**
 
-- La caméra de course suit maintenant le `RacingCarPawn` avec un offset lissé, une orientation inertielle, une distance dynamique liée à la vitesse, un zoom runtime (`PageUp` / `PageDown`, `GamePad X/Y`) et un orbit de fin de course, tout en restant portée par un composant dédié séparé de la physique véhicule.
+- La caméra de course reprend celle de l'original (ADR-0047, qui remplace la première version de cette étape) : elle vise un point 2 m au-dessus de la voiture et garde son haut, sans lissage de l'orientation ; seul le vecteur de ce point à l'œil est lissé. La distance dépend de la vitesse et de la distance de vue (`PageUp` / `PageDown`, `GamePad X/Y`, molette). Une descente accompagne le compte à rebours et une orbite la fin de course. `ChaseCameraRigComponent` la porte, séparé de la physique véhicule.
 
 ## ✅ Étape 12 - Migrer le flow de course
 

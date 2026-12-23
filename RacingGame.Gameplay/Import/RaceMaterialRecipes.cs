@@ -166,8 +166,8 @@ public static class RaceMaterialRecipes
         RacingGamePbrFamily family = RacingGamePbrMaterialMapping.ResolveImportedFamily(importedMaterial);
 
         // A sign carries the material ambient of the original as an emissive: its own texture times the imported ambient colour
-        // (ADR-0033, on the precedent of the tunnel, ADR-0030). lit-pbr has no ambient per material, and without it the signs
-        // were nearly black on the faces turned away from the sun.
+        // (ADR-0033, on the precedent of the tunnel, ADR-0030): lit-pbr had no ambient per material then, and without it the
+        // signs were nearly black on the faces turned away from the sun. The signs do not use the later ambient_color key.
         bool isSignage = family == RacingGamePbrMaterialMapping.Signage;
         bool isHotel01Glass = IsWindowGlass(modelName, importedMaterial.DisplayName, "Hotel01", "39");
         bool isHotel02Glass = IsWindowGlass(modelName, importedMaterial.DisplayName, "Hotel02", "fenster");
@@ -382,8 +382,8 @@ public static class RaceMaterialRecipes
     }
 
     // The tunnel's material ambient A of the original is 182 (Tracks/Track.cs:84-89, "Use mainly ambient color (tunnel uses
-    // lightmaps)"). The original renders texture * (A + D * N.L); lit-pbr has no ambient per material, so the term texture * A is an
-    // emissive: the emissive colour below times the diffuse texture, added by the engine without the shadow tint (LitPbr.fx:521-557).
+    // lightmaps)"). The original renders texture * (A + D * N.L); lit-pbr had no ambient per material when this was written, so the
+    // term texture * A is an emissive: the emissive colour below times the diffuse texture (LitPbr.fx, ShadePbr).
     // The level was the author's choice of 0.5 (2026-11-17, ADR-0030, open point O16 of ai-agent/tasks/rgce-pbr-handover-tasks.md): a
     // neutral grey on the three channels, between A / 255 (182 / 255 = 0.714, the original's ambient, measured too bright) and
     // A / 255 times the original's shadow tint (0.25, 0.26, 0.27), about 0.18 (measured too dark: the tunnel barely changed).

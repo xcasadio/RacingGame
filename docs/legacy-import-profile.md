@@ -6,7 +6,7 @@ This workspace keeps project-specific legacy material interpretation out of Casa
 
 - `CasaEngine.Framework.Assets.Loaders.ILegacyMaterialImportProfile` is the neutral extension point for reinterpreting preserved legacy import metadata.
 - `NeutralLegacyMaterialImportProfile` is the default fallback. It only consumes explicit metadata already present on imported materials.
-- `LegacyImportedMaterialPresentationResolver` is the shared generic mapping from imported hints to render-ready presentation data used by both the editor import path and the RacingGame runtime compatibility path.
+- `LegacyImportedMaterialPresentationResolver` is the shared generic mapping from imported hints to render-ready presentation data used by both the editor import path and the RacingGame material recipes (`RaceMaterialRecipes`), which the asset cooker runs.
 - `EditorAssetImportService.ReadStaticModel(...)` (the import read, with no asset written, CasaEngine ADR-0320) and `EditorAssetImportService.ImportFile(...)` both accept an optional legacy import profile. They read glTF with the runtime reader `GltfRiggedModelReader` and convert it to a static model (CasaEngine ADR-0298, which removed `GltfStaticModelReader`).
 - The engine only reads glTF models: CasaEngine removed its runtime Assimp importer (`StaticModelImporter`), and its glTF reader does not read the legacy `.x` `EffectInstance` metadata.
 
@@ -20,15 +20,15 @@ This workspace keeps project-specific legacy material interpretation out of Casa
 
 - `RacingGame.Gameplay/Import/RacingGameImportProfiles.cs` exposes the project-owned profile instance.
 - `RacingGame.Gameplay/Import/RacingGameLegacyMaterialImportProfile.cs` owns the RacingGame-specific rules:
-  - exact `LegacyTechniqueIndex` reflection mapping,
-  - `Sign` / `Banner` / `Windmill` bright-ambient conventions,
-  - `Alpha` / `Palm` / `Leave` / `Ast` / `plants` alpha-cutout conventions.
+  - reflection for the materials whose legacy effect file is `ReflectionSimpleGlass.fx`,
+  - alpha cutout for the models whose name starts with `Alpha` and the materials whose diffuse texture name contains `Palm`, `Leave`, `Ast` or `plants`.
+- It adds no bright-ambient hint: `Sign`, `Banner` and `Windmill` keep the ambient of their own materials, which the verifier below checks.
 - `scripts/RgceAssetCooker` cooks the converted models through `LegacyGltfModelReader` with that profile (see its README).
 - `scripts/RgceAssetCooker/LegacyImportProfileVerifier.cs` is the bounded regression harness for representative assets, run by the cooker option `--verify-legacy-import-profile`.
 
 ## Isolation guarantees
 
-- CasaEngine preserves raw legacy metadata such as effect path, technique index, reflection textures, and imported hints.
+- CasaEngine's `StaticModelImportedMaterial` has fields for the raw legacy metadata (effect path, technique index, reflection texture) and the imported hints; `LegacyGltfModelReader` fills the metadata from the glTF `extras`.
 - CasaEngine does not hardcode RacingGame asset-name heuristics or RacingGame-specific technique tables.
 - CasaEngine only applies generic consequences of imported hints:
   - alpha-cutout queue, alpha cutoff, and cull-none behavior,

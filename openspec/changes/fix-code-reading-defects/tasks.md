@@ -38,7 +38,7 @@ Chaque tâche cochée correspond à un commit qui inclut la mise à jour de ce f
 
 ## 3. Textes périmés
 
-- [ ] ⏳ 3.1 Corriger les textes sans toucher au comportement :
+- [x] ✅ 3.1 Corriger les textes sans toucher au comportement :
   - commentaires de `RaceMaterialRecipe.cs`, `RaceMaterialRecipes.cs` (panneaux et tunnel), `ChaseCameraRigComponent.cs` (bornes, centre de l'orbite, fin de la descente, `PinScreenAnimations`), `RacingGameImportProfiles.cs`, `RaceFrontEndState.cs` et `RaceGameMode.cs` (`PinScreenAnimations`), `RacingGame.Gameplay.csproj` ;
   - aide de `--check` dans `scripts/RgceAssetCooker/Program.cs`, et message sur les matériaux dans `LegacyGltfModelReader.cs` ;
   - `scripts/RgceAssetCooker/README.md` (ambiante, occlusion, `--check`), `RacingGameCasaEngine/Assets/README.md` (bornes, matériaux `lit-pbr`, entité `Sun`, textures du halo du soleil), `docs/legacy-import-profile.md`, note de l'étape 11 de `docs/racinggame-casaengine-migration-plan.md` ;
@@ -46,6 +46,8 @@ Chaque tâche cochée correspond à un commit qui inclut la mise à jour de ce f
 
   Validation : le diff des `.cs` et du `.csproj` ne contient que des commentaires et des textes de message ; chaque nouvelle phrase est relue contre le code. Contrôles.
   Commit : `docs(racing-casa): correct the comments and guides the code has outgrown`
+
+  > Validation (2026-12-23) : dans les `.cs` et le `.csproj`, seuls des commentaires, l'aide de `--check` et un message d'erreur changent ; chaque phrase est tirée du code (preuves par fichier relevées par l'exécutant). Contrôles à 0. Laissé, car hors de la liste : la section « Car paint » de `RacingGameCasaEngine/Assets/README.md` dit que la peinture se choisit par le nom de l'emplacement, alors que le jeu teste le vernis (`LegacyCarVisualFactory.cs:144`). Les détails périmés des ADR restent ouverts (O5).
 
 ## 4. Contrôle d'ensemble
 

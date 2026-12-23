@@ -43,8 +43,8 @@ internal static class LegacyGltfModelReader
         {
             if (result.Materials[i].MaterialIndex != i)
             {
-                throw new InvalidDataException($"'{filePath}': the engine's glTF reader left out glTF material {i} (see the warning logged above); "
-                    + "the cook needs every material of the model.");
+                throw new InvalidDataException($"'{filePath}': the engine's glTF reader left out glTF material {i} (see the warning logged above) but kept a later one; "
+                    + "the cook links meshes to materials by position, so the list must have no gap.");
             }
         }
         if (result.Materials.Count == 0)

@@ -27,12 +27,13 @@ public enum RaceBaseTextureRole
 /// <summary>
 /// Every value of a <c>lit-pbr</c> material of the race world, computed apart from building the material: no graphics
 /// device and no loaded texture. Textures are named by file path; render states by name, <c>null</c> where the game leaves
-/// the state <c>null</c> (the renderer then applies its default). The builders never set the shadow flags or
+/// the state <c>null</c> (the renderer then applies its default). The builders never set the cast-shadows flag or
 /// <c>IsTransparent</c>, so those keep the material defaults and are not part of the recipe.
 /// <para/>
 /// The surface is described by its PBR family (metallic, roughness, clear coat: <see cref="RacingGamePbrMaterialMapping"/>)
-/// and its base colour; the legacy ambient, specular and reflection settings of the former <c>lit-diffuse</c> materials
-/// are gone (the ambient and the reflections come from the environment).
+/// and its base colour; the specular and reflection settings of the former <c>lit-diffuse</c> materials are gone. The
+/// ambient and the reflections come from the environment, unless a recipe cuts them with a black occlusion texture; a recipe
+/// may carry an ambient of its own (<see cref="AmbientColor"/>, or the emissive colour for the signs and the road tunnel).
 /// </summary>
 public sealed record RaceMaterialRecipe
 {
@@ -64,7 +65,8 @@ public sealed record RaceMaterialRecipe
     /// <summary>
     /// The <c>base_color</c>: the diffuse colour of the legacy material with its alpha forced to 255 (a lower alpha would
     /// move the material to the transparent queue); 210 on every car part but the glass (<c>Model.RenderCar</c> of the
-    /// original).
+    /// original). The car glass, the window glass of Hotel02 and Casino01 and the leaves of the palms have a calibrated colour
+    /// instead (<see cref="RaceMaterialRecipes"/>).
     /// </summary>
     public Color BaseColor { get; init; } = Color.White;
 

@@ -4,8 +4,8 @@ namespace RacingGame.Gameplay.Import;
 
 /// <summary>
 /// Central bootstrap point for game-side import profiles.
-/// Runtime legacy model loading resolves profiles from here so the project can
-/// replace the implementation without touching CasaEngine itself.
+/// The asset cooker (scripts/RgceAssetCooker) takes the profile from here to read the glTF models, so the project can
+/// replace the implementation without touching CasaEngine itself. The game loads the cooked assets and does not use it.
 /// </summary>
 internal static class RacingGameImportProfiles
 {

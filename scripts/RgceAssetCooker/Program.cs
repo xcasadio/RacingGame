@@ -15,8 +15,9 @@ internal static class Program
           (no option)  Writes Content/Models/<Name>.staticModel, Content/Materials/**/*.material and
                        Content/Textures/<Name>.texture, updates their entries in Content/AssetInfos.json,
                        then verifies the files it wrote. A second run changes no byte.
-          --check      Lists the glTF models and the images of cooked materials that have no cooked asset
-                       (or a cooked file outside the plan). Writes nothing. Exits 1 if there is any.
+          --check      Lists the planned models, materials and textures (those of the lens flare included) with no
+                       cooked file or no catalogue entry, and the cooked files outside the plan. Writes nothing.
+                       Exits 1 if there is any.
           --verify     Re-reads every cooked file with the engine loaders and compares it with the glTF read
                        and the material recipes. Writes nothing. Exits 1 on any mismatch.
           --worlds     Writes the five worlds (Content/Worlds/FrontEnd.world, Worlds/Race/Track<Beginner|Advanced|Expert>.world,

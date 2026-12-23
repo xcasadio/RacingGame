@@ -13,12 +13,13 @@ namespace RacingGame.Gameplay.Components;
 /// <item>During the race the target puts the eye d / 1.125 behind the car and 0.8 m above the point it looks at, with
 /// d = (4.25 + 9.75 · speed / top speed) · view distance.</item>
 /// <item>During the start countdown it replays the original's descent: the countdown of 3 s stands for the original's 5000 ms;
-/// while more than 1500 of those ms remain, the eye comes down from about 80 m above and 100 m behind the car, posed without
-/// smoothing while 3000 ms or more remain.</item>
-/// <item>At the finish the eye turns around the car at 30 m, 20 m above it, one turn in 2593 · 2π ms, looking at the car.</item>
+/// the eye comes down from about 80 m above and 100 m behind the car, posed without smoothing, until 3000 ms remain; its
+/// target then stays d behind the car and 0.6 m above the point it looks at, until the race target replaces it at 1500 ms.</item>
+/// <item>At the finish the eye turns on a horizontal circle of 30 m, one turn in 2593 · 2π ms, looking at the car; the centre of
+/// the circle is 20 m above the car and 5 m from it along the world's Z axis.</item>
 /// </list>
-/// The view distance (1 at the start, 0.4 to 1.8) changes with PageUp / PageDown, the X / Y buttons of the pad and the mouse
-/// wheel, as in the original. The collision shake and the collision zoom of the original are not reproduced.
+/// The view distance (1 at the start, at least 0.4, at most 1.8 once the countdown is over) changes with PageUp / PageDown, the
+/// X / Y buttons of the pad and the mouse wheel, as in the original. The collision shake and the collision zoom of the original are not reproduced.
 /// </summary>
 public sealed class ChaseCameraRigComponent : EntityComponent
 {
@@ -49,7 +50,7 @@ public sealed class ChaseCameraRigComponent : EntityComponent
     private const float ViewDistanceKeyRate = 2.0f;
     private const float ViewDistanceWheelDivisor = 500f;
 
-    /// <summary>Player.cs:115-117, converted to the race world by (x, z, -y): the offset above the car and the orbit.</summary>
+    /// <summary>Player.cs:115-117, converted to the race world by (x, z, -y): the offset of the orbit's centre from the car, and the orbit.</summary>
     private static readonly Vector3 FinishOrbitOffset = new(0f, 20f, 5f);
     private const float FinishOrbitRadius = 30f;
     private const float FinishOrbitMillisecondsPerRadian = 2593f;
@@ -60,7 +61,7 @@ public sealed class ChaseCameraRigComponent : EntityComponent
     private float _viewDistance = 1f;
     private float _finishSeconds;
 
-    /// <summary>The view distance of the original (CarPhysics.viewDistance): 1 at the start, 0.4 to 1.8 after the countdown.</summary>
+    /// <summary>The view distance of the original (CarPhysics.viewDistance): 1 at the start, at least 0.4, at most 1.8 once the countdown is over.</summary>
     public float ViewDistance => _viewDistance;
 
     public override EntityComponent Clone()
@@ -167,8 +168,8 @@ public sealed class ChaseCameraRigComponent : EntityComponent
 
     private void UpdateFinishOrbit(PerspectiveCameraComponent camera, Vector3 carPosition, Vector3 carUp, float elapsedTime, bool isPinned)
     {
-        // The original turns with the clock of the game (Player.cs:116): here the angle starts at 0 at the finish. Under the UI
-        // capture it stays 0, so that two runs give the same race-finished image (ADR-0009).
+        // The original turns with the clock of the game (Player.cs:116): here the angle starts at 0 at the finish. While the
+        // capture automation pins the animations it stays 0, so that two runs give the same race-finished image (ADR-0009).
         _finishSeconds = isPinned ? 0f : _finishSeconds + elapsedTime;
         float angle = _finishSeconds * 1000f / FinishOrbitMillisecondsPerRadian;
         Vector3 eye = carPosition + FinishOrbitOffset + Vector3.Transform(new Vector3(FinishOrbitRadius, 0f, 0f), Matrix.CreateRotationY(angle));
