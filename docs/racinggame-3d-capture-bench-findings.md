@@ -66,7 +66,7 @@ Mean absolute difference per channel (0-255), share of the original's edges foun
 
 ## Found while building the bench
 
-- The race world of the port always draws the checkpoint course as light blue debug lines (`RaceCourseDebugComponent`, added in `RaceWorldFactory.cs:248`). The capture removes them; the game still shows them.
+- The race world of the port always draws the checkpoint course as light blue debug lines (`RaceCourseDebugComponent`, added in `RaceWorldFactory.cs:248`). The capture removes them; the game still shows them (since 2026-12-23 the game hides them until F4 is pressed).
 - The chase camera leaves the camera's orientation tilted, and the look-at view matrix takes its up vector from it. The existing `--capture-track-audit` of the port is therefore rolled; the new capture resets the orientation.
 - The existing `--capture-track-audit` does not force a size and keeps the HUD in its pictures.
 
