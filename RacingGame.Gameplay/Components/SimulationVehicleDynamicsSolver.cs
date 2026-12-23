@@ -165,7 +165,9 @@ internal sealed class SimulationVehicleDynamicsSolver : IVehicleDynamicsSolver
             // The brake acts only against the motion: a car that already reverses is driven by the reverse throttle, not braked.
             if (context.Input.Throttle * longitudinalVelocity < 0f && Math.Abs(longitudinalVelocity) > 0.25f)
             {
-                float brakeForce = MathF.Sign(longitudinalVelocity) * tuning.MaxBrakeForce * definition.BrakeForceRatio;
+                // The original brakes harder at speed than near a stop.
+                float speedShare = Math.Clamp(Math.Abs(longitudinalVelocity) / tuning.MaxForwardSpeedUnitsPerSecond, 0f, 1f);
+                float brakeForce = MathF.Sign(longitudinalVelocity) * MathHelper.Lerp(tuning.BrakeForceAtRest, tuning.MaxBrakeForce, speedShare) * definition.BrakeForceRatio;
                 longitudinalForce -= brakeForce;
                 totalBrakeOrRollingForce += Math.Abs(brakeForce);
             }

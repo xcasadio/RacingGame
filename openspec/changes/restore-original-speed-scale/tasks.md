@@ -102,11 +102,15 @@ Les lots D, E, F, G, H et la tâche 1.4 avancent en parallèle, chacun dans son 
 
   > **Validation (2026-12-23).** Banc : l'écart entre le compteur et le monde vient maintenant de la seule échelle ; à la vitesse maximale, les trois voitures avancent des 38/275 u/s par mph prévus, au lieu de 16 % de moins. Hauteur au-dessus de la route, comparée sur les trois pistes, boucles comprises, à la même vitesse dans le monde (18 u/s) : les extrêmes changent de 0,011 u au plus. Contrôles : 0 erreur, 0 écart. Comme la voiture ne perd plus de chemin, ses rayons grandissent de 16 à 24 % ; la tâche 3.3 les ramène au relevé de 1.1.
 
-- [ ] ⏳ 3.2 Appliquer l'échelle et régler la traction, la résistance, le frein, le recul et les valeurs de secours (décision 3), en gardant la structure de `f3a6b6f`.
+- [x] ✅ 3.2 Appliquer l'échelle et régler la traction, la résistance, le frein, le recul et les valeurs de secours (décision 3), en gardant la structure de `f3a6b6f`.
 
   Dépend de : 3.1. L'adhérence de 3.3 peut limiter le freinage : le mesurer de nouveau après 3.3.
   Validation : banc, accélération, vitesse maximale et recul dans les tolérances. Contrôles.
   Commit : `feat(racing-casa): bring the simulated car to the original speed scale`
+
+  > **Validation (2026-12-23).** Banc, simulation, trois voitures, avec l'adhérence de 3.3 posée par-dessus : vitesses et distances avant de 3 à 20 s et freinage à 10 % près, recul à 15 % près dès 2 s, plafonds à 1 % près (278, 275 et 240 mph ; 39,6, 44,9 et 48,2 u/s en recul), compteur égal au monde. Sans 3.3, cette tâche seule reste limitée par l'adhérence : accélération et freinage n'y sont pas dans les tolérances. Contrôles : 0 erreur, 0 écart.
+  > >
+  > > **Correction technique.** Le modèle de départ de la décision 3 oubliait la force de recul, qui s'ajoute au frein. Avec une force de frein constante, aucun réglage ne tient les 10 % demandés jusqu'à 5 % de la vitesse : l'original freine bien plus fort à grande vitesse que près de l'arrêt. Le frein a donc une seconde valeur, `BrakeForceAtRest`, et passe de l'une à l'autre avec la vitesse. Les pneus et la boîte ne changent pas. Valeurs finales : traction 8900, 11800 et 9200 ; recul 7800, 10700 et 8600 ; frein de 4000 à 32800, de 6700 à 35000 et de 5400 à 22700.
 
 - [ ] ⏳ 3.3 Mettre l'adhérence et les amortissements à l'échelle (décision 3).
 
