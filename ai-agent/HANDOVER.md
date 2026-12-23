@@ -351,10 +351,11 @@ Plan `ai-agent/tasks/archive/rgce-lens-flare-tasks.md`, approuvé par l'auteur l
 
 ## 22. Le jeu sur le moteur d'`origin/main` `2a872be57` (2026-12-23)
 
-Plan `ai-agent/tasks/rgce-engine-2a872be57-tasks.md`, approuvé par l'auteur le 2026-12-23 (AUTO). Travail dans le worktree `.claude/worktrees/rgce-original-race-camera`, branche `chantier/rgce-engine-2a872be57`, partie de `remaster` `0072b12`. **Rien n'est poussé.**
+Plan `ai-agent/tasks/rgce-engine-2a872be57-tasks.md`, approuvé par l'auteur le 2026-12-23 (AUTO). Travail dans le worktree `.claude/worktrees/rgce-original-race-camera`, branche `chantier/rgce-engine-2a872be57`, partie de `remaster` `0072b12`. **Poussé le 2026-12-23** à la demande de l'auteur : `origin/remaster` = `125b8e2` (`git ls-remote`) ; le moteur `2a872be57` était déjà sur son `origin/main`.
 
 - **Fusion** (`b8795e0`) : `origin/chantier/rgce-render-on-engine-f1676b747` rejoint la ligne de `remaster`, avec la lecture glTF par le lecteur unique du moteur, dans le cuiseur. Son ADR, numérotée 0047 des deux côtés, devient ADR-0050.
 - **Moteur** (`2b1238c`) : `a5503a5df` → `2a872be57` (686 commits), MGUI `8e119b83`. Aucun code du jeu à changer au-delà de la fusion ; 12917 tests du moteur réussis.
 - **Banc** : nouvelle référence `c4` (`artifacts/original-race-camera/c4/` du worktree, hors version), adoptée par l'auteur le 2026-12-23. Contre `c3` : les lignes pointillées des arêtes du ciel ont disparu, le chrono de `ui-race-hud` affiche un centième de plus, et un grain change ailleurs, presque toujours d'un niveau, jusqu'à 17 sur quelques pixels. Vérification indépendante : code, builds et banc CONFIRMED ; quatre formulations corrigées. Scripts : `artifacts/engine-2a872be57/scripts/`.
 - **Suite demandée par l'auteur** : passer le jeu à OpenSpec, comme le moteur.
-- **Reste à l'auteur** : avance de `remaster` et push ; copie de `c4` dans le checkout principal ; validation des ADR `Proposed`.
+- `c4` est copiée dans `artifacts/original-race-camera/` du checkout principal.
+- **Reste à l'auteur** : validation des ADR `Proposed`.
