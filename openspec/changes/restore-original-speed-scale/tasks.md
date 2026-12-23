@@ -142,11 +142,13 @@ Les lots D, E, F, G, H et la tâche 1.4 avancent en parallèle, chacun dans son 
 
   > **Validation (2026-12-23).** Banc complet : 585 contrôles, 0 manqué. À 60 et 144 images par seconde, toutes les lignes, courses comprises, sont identiques à l'octet à celles d'avant la tâche. À 30, l'écart de distance passe de 1,4 % au plus à 0,0 %, celui de vitesse à moins de 0,1 %. Nouvel essai : une image de 0,5 s à 20 u d'une glissière, à la vitesse maximale (240 à 275 mph), ne la traverse pas, dans les deux modes. Contrôles : 0 erreur, 0 écart.
 
-- [ ] ⏳ 4.2 Tourner les roues visibles comme dans l'original (décision 8).
+- [x] ✅ 4.2 Tourner les roues visibles comme dans l'original (décision 8).
 
   Dépend de : 4.1.
   Validation : à vitesse connue, l'angle visible avance de vitesse / 1,75 par seconde ; angle nul à l'arrêt ; régime du moteur inchangé. Contrôles.
   Commit : `fix(racing-casa): spin the visible wheels at the original rate`
+
+  > **Validation (2026-12-23).** Banc complet : 597 contrôles, 0 manqué. À la vitesse maximale, l'angle visible avance de la distance parcourue / 1,75 à moins de 0,1 % près (48,5 rad/s pour la voiture 1, 47,5 pour la 2, 41,4 pour la 3), dans les deux modes ; il reste nul à l'arrêt. Le régime n'est pas touché : aucun solveur ni la boîte ne change, et ils lisent toujours la roue physique. Les autres lignes du banc sont identiques à l'octet, sauf sept lignes de freinage qui bougent de 0,013 u au plus : le nouvel essai roule une seconde de plus à fond avant de freiner. Contrôles : 0 erreur, 0 écart. L'aspect des roues reste à juger à l'essai (7.4).
 
 ## 5. Piste
 

@@ -32,6 +32,7 @@ internal sealed class DrivingTrials
         BenchCar car = CreateOnPlain(carIndex, mode);
         car.Step(0f, 0f);
         _report.AtMost(name + " rest", "tachometer", car.Tachometer, 0.001f);
+        _report.AtMost(name + " rest", "wheel radians", MathF.Abs(car.Wheels[0].RotationAngleRadians), 0.0001f);
         car = CreateOnPlain(carIndex, mode);
         WriteLaunch(name + " forward", car, 1f, targets.Forward, BenchTargets.ForwardJudgedFrom(mode), BenchTargets.SpeedTolerance(mode), BenchTargets.DistanceTolerance(mode));
         while (car.Time < 60f)
@@ -42,6 +43,16 @@ internal sealed class DrivingTrials
         _report.Near(name + " top speed", "world mph", car.WorldMph, targets.TopSpeedMph, BenchTargets.TopSpeedTolerance(mode));
         _report.Note(name + " top speed", "world units/s", car.WorldSpeed);
         WriteMeterGap(name + " top speed", car);
+        float wheelAngle = VehicleWheelVisualComponent.ComputeVisibleSpinAngle(car.Profile.WheelDefinitions[0], car.Wheels[0]);
+        float wheelDistance = car.Distance;
+        for (int frame = 0; frame < 60; frame++)
+        {
+            car.Step(1f, 0f);
+        }
+
+        wheelAngle = VehicleWheelVisualComponent.ComputeVisibleSpinAngle(car.Profile.WheelDefinitions[0], car.Wheels[0]) - wheelAngle;
+        _report.Near(name + " top speed", "wheel radians in 1 s", wheelAngle, (car.Distance - wheelDistance) / 1.75f, 0.01f);
+        _report.Note(name + " top speed", "engine rpm", car.EngineRpm);
 
         WriteSlowdown(name + " brake", car, -1f, targets.Brake, BenchTargets.DistanceTolerance(mode), judged: true);
 

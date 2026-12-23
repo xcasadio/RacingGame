@@ -5,6 +5,9 @@ namespace RacingGame.Gameplay.Components;
 
 public sealed class VehicleWheelVisualComponent : EntityComponent
 {
+    // RacingGameOriginal/Core/GameLogic/CarPhysics.cs:510 turns the wheels by the speed in metres, 1.75 world units each.
+    private const float UnitsPerVisibleRadian = 1.75f;
+
     private readonly Dictionary<VehicleWheelSlot, WheelVisualBinding> _bindings = new();
     private bool _hasLoggedMissingBindings;
 
@@ -53,9 +56,18 @@ public sealed class VehicleWheelVisualComponent : EntityComponent
                 : Quaternion.Identity;
             binding.SteeringComponent.LocalOrientation = Quaternion.Normalize(binding.BaseSteeringOrientation * steeringRotation);
 
-            Quaternion spinRotation = Quaternion.CreateFromAxisAngle(Vector3.Right, state.RotationAngleRadians * binding.SpinSign);
+            Quaternion spinRotation = Quaternion.CreateFromAxisAngle(Vector3.Right, ComputeVisibleSpinAngle(definition, state) * binding.SpinSign);
             binding.SpinComponent.LocalOrientation = Quaternion.Normalize(binding.BaseSpinOrientation * spinRotation);
         }
+    }
+
+    /// <summary>
+    /// The angle a wheel shows, slower than the physical one: at full speed the physical wheel turns by more than half a turn
+    /// per frame, which the eye sees as turning backwards. The gearbox keeps the physical wheel.
+    /// </summary>
+    internal static float ComputeVisibleSpinAngle(VehicleWheelDefinition definition, VehicleWheelRuntimeState state)
+    {
+        return state.RotationAngleRadians * definition.Radius / UnitsPerVisibleRadian;
     }
 
     private bool TryBindWheelFrames(StaticModelComponent visualComponent, IReadOnlyList<VehicleWheelDefinition> wheelDefinitions)
