@@ -226,6 +226,8 @@ Les lots D, E, F, G, H et la tâche 1.4 avancent en parallèle, chacun dans son 
   Dépend de : 7.3. Reste 🧪 tant que l'auteur n'a pas répondu.
   Commit : `docs(ai-agent): record the author's trial of the speed scale`
 
+  > **Essai, le 2026-12-23, sur `5a4217a`.** L'auteur a accepté la vitesse : « vitesse ok ». Il n'a pas donné d'autre détail. **Reste ouvert :** l'adoption, ou non, de la nouvelle référence d'images et d'audits.
+
 ## 8. Revue indépendante
 
 - [x] ✅ 8.1 Tourner la voiture le long de la glissière, comme l'original, dans les deux modes.

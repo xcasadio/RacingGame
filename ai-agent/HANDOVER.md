@@ -388,4 +388,5 @@ Changement OpenSpec `openspec/changes/restore-original-speed-scale/`, approuvé 
 - **Glissières** : la règle de l'original dans les deux modes (arrêt à 45° ou plus, glissement en dessous). La simulation ne les traverse plus.
 - **Ligne de départ** : la surface de la piste est fermée. La voiture ne s'arrête plus au dernier point et, en simulation, elle ne glisse plus de 1,8 à 1,9 u vers l'avant au départ.
 - **Banc de conduite** : `scripts/RgceDrivingBench` (mode d'emploi dans son README) mesure les voitures par leur déplacement, sans fenêtre. Le compteur ne prouve pas une vitesse : il annonçait 275 mph pour 36 u/s. Dernier passage complet : 1563 contrôles, 0 manqué.
-- **Reste à l'auteur** : l'essai en jeu (tâche 7.4), l'adoption de la référence, l'accord sur la seconde valeur de frein de la simulation (`BrakeForceAtRest`), l'ajout du banc de conduite à `AGENTS.md` §5.
+- **Essai en jeu** : vitesse acceptée par l'auteur le 2026-12-23 (« vitesse ok »), sur `5a4217a`.
+- **Reste à l'auteur** : l'adoption de la référence, l'accord sur la seconde valeur de frein de la simulation (`BrakeForceAtRest`), l'ajout du banc de conduite à `AGENTS.md` §5.
