@@ -1,4 +1,6 @@
 using System.Globalization;
+using System.Runtime.InteropServices;
+using System.Security.Cryptography;
 using Microsoft.Xna.Framework;
 using RacingGame.Gameplay.Components;
 using RacingGame.Gameplay.Track;
@@ -218,6 +220,28 @@ internal sealed class DrivingTrials
             _report.AtLeast(at, "slowest / fastest", slowestAfterLaunch / fastest, 0.6f);
             _report.AtMost(at, "largest jump / speed", largestJump, 1.35f);
         }
+    }
+
+    /// <summary>
+    /// Writes a digest of 10000 road samples of a track, all more than 40 points away from its first point: a change to the
+    /// start line must keep it, and so must any change that claims to keep the surface.
+    /// </summary>
+    public void WriteSurfaceDigest(BenchTrack track)
+    {
+        var random = new Random(1);
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        for (int index = 0; index < 10000; index++)
+        {
+            int point = random.Next(40, track.Centers.Count - 41);
+            Vector3 center = Vector3.Lerp(track.Centers[point], track.Centers[point + 1], random.NextSingle());
+            Vector3 offset = new((random.NextSingle() - 0.5f) * 16f, (random.NextSingle() - 0.5f) * 4f, (random.NextSingle() - 0.5f) * 16f);
+            int hint = (index & 1) == 0 ? point + random.Next(-3, 4) : -1;
+            track.Physics.TrySampleSurface(center + offset, hint, out RaceTrackSurfaceSample sample);
+            hash.AppendData(MemoryMarshal.AsBytes(new ReadOnlySpan<Vector3>([sample.Center, sample.Forward, sample.Up, sample.Right, sample.SupportPoint])));
+            hash.AppendData(MemoryMarshal.AsBytes(new ReadOnlySpan<float>([sample.HalfWidth, sample.LateralOffset, sample.DistanceSquared, sample.SegmentIndex])));
+        }
+
+        _report.Text($"{track.Name} surface", $"{track.Centers.Count} points, 10000 samples {Convert.ToHexString(hash.GetHashAndReset(), 0, 8)}");
     }
 
     private (float Mph, float Units, float BrakeUnits) RunCadence(int carIndex, VehicleDrivingMode mode, int cadence)

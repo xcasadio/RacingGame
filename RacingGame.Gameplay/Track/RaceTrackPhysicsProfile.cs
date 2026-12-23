@@ -6,22 +6,31 @@ namespace RacingGame.Gameplay.Track;
 
 internal sealed class RaceTrackPhysicsProfile
 {
-    private readonly RoadSegment[] _segments;
+    // The segments searched on each side of the hint: about 40 units, when a car covers 1.4 in 1/60 s at its top speed.
+    private const int SearchRadius = 16;
 
-    public RaceTrackPhysicsProfile(IReadOnlyList<RaceTrackPhysicsPoint> points)
+    private readonly RoadSegment[] _segments;
+    private readonly bool _isClosed;
+
+    /// <param name="points">The points of the centre line, in order.</param>
+    /// <param name="isClosed">
+    /// True for a circuit: a last segment joins the last point to the first one, and the search goes on over that joint.
+    /// </param>
+    public RaceTrackPhysicsProfile(IReadOnlyList<RaceTrackPhysicsPoint> points, bool isClosed)
     {
         ArgumentNullException.ThrowIfNull(points);
 
+        _isClosed = isClosed;
         if (points.Count < 2)
         {
             _segments = [];
             return;
         }
 
-        _segments = new RoadSegment[points.Count - 1];
-        for (int index = 0; index < points.Count - 1; index++)
+        _segments = new RoadSegment[isClosed ? points.Count : points.Count - 1];
+        for (int index = 0; index < _segments.Length; index++)
         {
-            _segments[index] = new RoadSegment(index, points[index], points[index + 1]);
+            _segments[index] = new RoadSegment(index, points[index], points[(index + 1) % points.Count]);
         }
     }
 
@@ -33,20 +42,26 @@ internal sealed class RaceTrackPhysicsProfile
             return false;
         }
 
-        if (segmentHint >= 0
-            && segmentHint < _segments.Length
-            && TrySampleRange(
-                position,
-                Math.Max(0, segmentHint - 16),
-                Math.Min(_segments.Length - 1, segmentHint + 16),
-                out sample))
+        if (segmentHint >= 0 && segmentHint < _segments.Length)
         {
-            return true;
+            int start = segmentHint - SearchRadius;
+            int end = segmentHint + SearchRadius;
+            if (!_isClosed || end - start >= _segments.Length)
+            {
+                start = Math.Max(0, start);
+                end = Math.Min(_segments.Length - 1, end);
+            }
+
+            if (TrySampleRange(position, start, end, out sample))
+            {
+                return true;
+            }
         }
 
         return TrySampleRange(position, 0, _segments.Length - 1, out sample);
     }
 
+    // The indices of a closed profile may go past either end; they wrap.
     private bool TrySampleRange(Vector3 position, int startIndex, int endIndex, out RaceTrackSurfaceSample sample)
     {
         bool found = false;
@@ -55,7 +70,8 @@ internal sealed class RaceTrackPhysicsProfile
 
         for (int index = startIndex; index <= endIndex; index++)
         {
-            RaceTrackSurfaceSample candidate = _segments[index].Sample(position);
+            int segmentIndex = index < 0 ? index + _segments.Length : index >= _segments.Length ? index - _segments.Length : index;
+            RaceTrackSurfaceSample candidate = _segments[segmentIndex].Sample(position);
             if (!found || candidate.DistanceSquared < bestDistanceSquared)
             {
                 sample = candidate;

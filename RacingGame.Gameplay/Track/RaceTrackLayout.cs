@@ -395,7 +395,7 @@ internal sealed class RaceTrackLayout
             points[index] = CreateRuntimePhysicsPoint(roadPoints[index], origin);
         }
 
-        return new RaceTrackPhysicsProfile(points);
+        return new RaceTrackPhysicsProfile(points, isClosed: true);
     }
 
     private static RaceTrackPhysicsPoint CreateRuntimePhysicsPoint(RaceTrackRoadPoint point, Vector3 origin)

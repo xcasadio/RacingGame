@@ -39,7 +39,7 @@ internal sealed class BenchTrack
             points[index] = new RaceTrackPhysicsPoint(center, Vector3.Forward, Vector3.Up, Vector3.Cross(Vector3.Up, Vector3.Forward), halfWidth);
         }
 
-        var physics = new RaceTrackPhysicsComponent { TrackPhysicsProfile = new RaceTrackPhysicsProfile(points) };
+        var physics = new RaceTrackPhysicsComponent { TrackPhysicsProfile = new RaceTrackPhysicsProfile(points, isClosed: false) };
         return new BenchTrack("Straight", physics, points.Select(point => point.Center).ToArray(), null);
     }
 

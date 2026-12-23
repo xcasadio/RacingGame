@@ -122,11 +122,13 @@ Les lots D, E, F, G, H et la tâche 1.4 avancent en parallèle, chacun dans son 
 
 ## 5. Piste
 
-- [ ] ⏳ 5.1 Fermer le profil physique de la piste (décision 6) : d'abord montrer le blocage au banc, puis corriger.
+- [x] ✅ 5.1 Fermer le profil physique de la piste (décision 6) : d'abord montrer le blocage au banc, puis corriger.
 
   Dépend de : 1.1. À finir avant que `convert-tracks-to-splines` fige ses références.
   Validation : le banc passe la ligne dans les deux sens et les deux modes, sur les trois pistes ; loin de la ligne, 10 000 échantillons par piste sont identiques au bit avant et après ; si le blocage n'apparaît pas avant correction, l'écrire et s'arrêter. Contrôles.
   Commit : `fix(racing-casa): close the track surface at the start line`
+
+  > **Validation (2026-12-23).** Avant la correction, les 36 passages de la ligne échouent au banc (deux modes, deux sens, trois voitures, trois pistes) : la voiture s'arrête au dernier point. Le blocage déduit du code est donc réel, et il touche aussi la simulation. Après la correction, les 36 passages réussissent, sans arrêt ni saut. 10 000 échantillons par piste, à plus de 40 points de la ligne, ont la même empreinte avant et après : `B031FCC145F40CDF` (Beginner), `A0DB6D8DE5F18379` (Advanced), `FD97F1FCC376192E` (Expert). Le banc écrit ces empreintes à chaque passe. Contrôles : 0 erreur, 0 écart.
 
 ## 6. Audits du jeu
 

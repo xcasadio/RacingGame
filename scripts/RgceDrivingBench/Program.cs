@@ -74,6 +74,12 @@ internal static class Program
         if (sections.Contains("line"))
         {
             BenchTrack[] tracks = TrackNames.Select(BenchTrack.Load).ToArray();
+            report.Section("Road surface");
+            foreach (BenchTrack track in tracks)
+            {
+                trials.WriteSurfaceDigest(track);
+            }
+
             ForEachCar(sections, "line", "Start line", report, (car, mode) =>
             {
                 foreach (BenchTrack track in tracks)
