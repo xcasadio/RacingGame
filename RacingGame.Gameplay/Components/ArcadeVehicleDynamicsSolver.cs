@@ -12,8 +12,10 @@ internal sealed class ArcadeVehicleDynamicsSolver : IVehicleDynamicsSolver
 {
     private const float DebugSampleIntervalSeconds = 0.15f;
     private const float DebugInitialSamplingWindowSeconds = 6.0f;
-    private const float DebugTeleportDistanceThreshold = 1.25f;
+    private const float DebugTeleportDistanceMargin = 0.5f;
+    private const float DebugTeleportDistanceFactor = 1.5f;
 
+    private readonly OriginalLongitudinalModel _longitudinalModel = new();
     private float _speedUnitsPerSecond;
     private Vector3 _movementForward = Vector3.Forward;
     private int _segmentHint = -1;
@@ -33,6 +35,7 @@ internal sealed class ArcadeVehicleDynamicsSolver : IVehicleDynamicsSolver
     public void Reset(VehicleDynamicsExecutionContext context)
     {
         _speedUnitsPerSecond = 0f;
+        _longitudinalModel.Stop();
         _movementForward = VehicleDynamicsMath.NormalizeOrFallback(context.Chassis.MovementForward, Vector3.Forward);
         _segmentHint = context.Chassis.SurfaceSegmentHint;
         _movementBasisInitialized = context.Chassis.HasValidSurface;
@@ -147,7 +150,7 @@ internal sealed class ArcadeVehicleDynamicsSolver : IVehicleDynamicsSolver
         PopulateSharedWheelState(context);
         UpdateTelemetry(context, steering, previousSpeedUnitsPerSecond, elapsedTime, fallbackActive: false, tuning);
         LogBoundsState(session, trackPhysics, nextSurface, barrierContact.OutsideRoadBounds, barrierContact.TouchedBarrier, barrierContact.AllowedCenterHalfWidth);
-        MaybeLogLargeDisplacement(session, startPosition, desiredPosition, resolvedPosition, nextSurface);
+        MaybeLogLargeDisplacement(session, elapsedTime, startPosition, desiredPosition, resolvedPosition, nextSurface);
         MaybeLogMovementSample(session, context, throttle, steering, desiredPosition, resolvedPosition, nextSurface, barrierContact.TouchedBarrier, barrierContact.OutsideRoadBounds);
     }
 
@@ -164,27 +167,21 @@ internal sealed class ArcadeVehicleDynamicsSolver : IVehicleDynamicsSolver
             ? Math.Clamp(throttle, 0f, 1f)
             : 0f;
         float drivenWheelAngularSpeedBefore = VehicleTransmissionLogic.ComputeDrivenWheelAngularSpeed(context.WheelDefinitions, _speedUnitsPerSecond);
-        VehicleTransmissionFrame transmissionFrame = VehicleTransmissionLogic.UpdateAutomaticForward(
+        // The gearbox gives the shown gear and the revolution counter; as in the original, it does not change the force.
+        VehicleTransmissionLogic.UpdateAutomaticForward(
             context.TransmissionState,
             context.TransmissionDefinition,
             drivenWheelAngularSpeedBefore,
             forwardThrottle,
             elapsedTime);
 
-        if (forwardThrottle > 0f)
-        {
-            _speedUnitsPerSecond += tuning.ForwardAcceleration * transmissionFrame.DriveForceScale * forwardThrottle * elapsedTime;
-        }
-        else if (throttle < 0f)
-        {
-            _speedUnitsPerSecond += tuning.ReverseAcceleration * Math.Clamp(throttle, -1f, 0f) * elapsedTime;
-        }
-        else
-        {
-            _speedUnitsPerSecond = ApplyIdleDeceleration(_speedUnitsPerSecond, elapsedTime, tuning.IdleDeceleration);
-        }
-
-        _speedUnitsPerSecond = Math.Clamp(_speedUnitsPerSecond, -tuning.MaxReverseSpeedUnitsPerSecond, tuning.MaxForwardSpeedUnitsPerSecond);
+        _speedUnitsPerSecond = _longitudinalModel.Advance(
+            _speedUnitsPerSecond,
+            Math.Clamp(throttle, -1f, 1f),
+            tuning.MassKilograms,
+            tuning.Acceleration,
+            tuning.MaxForwardSpeedUnitsPerSecond,
+            elapsedTime);
 
         float drivenWheelAngularSpeedAfter = VehicleTransmissionLogic.ComputeDrivenWheelAngularSpeed(context.WheelDefinitions, _speedUnitsPerSecond);
         VehicleTransmissionLogic.SampleCurrentGear(
@@ -289,17 +286,9 @@ internal sealed class ArcadeVehicleDynamicsSolver : IVehicleDynamicsSolver
         if (elapsedTime > 0f)
         {
             float speedDelta = _speedUnitsPerSecond - previousSpeedUnitsPerSecond;
-            float accelerationReference = speedDelta >= 0f
-                ? tuning.ForwardAcceleration
-                : Math.Max(tuning.IdleDeceleration, tuning.ReverseAcceleration);
-            float normalizedAcceleration = 0f;
-
-            if (accelerationReference > 0.0001f)
-            {
-                normalizedAcceleration = Math.Clamp(speedDelta / (accelerationReference * elapsedTime), -0.25f, 1f);
-            }
-
-            float targetTachometer = Math.Clamp((context.TransmissionState.NormalizedRpm * 0.82f) + (Math.Max(0f, normalizedAcceleration) * 0.18f), 0f, 1f);
+            float maximumAcceleration = OriginalLongitudinalModel.MaximumAcceleration(tuning.MassKilograms, tuning.Acceleration);
+            float normalizedAcceleration = Math.Clamp(speedDelta / (maximumAcceleration * elapsedTime), 0f, 1f);
+            float targetTachometer = Math.Clamp((context.TransmissionState.NormalizedRpm * 0.82f) + (normalizedAcceleration * 0.18f), 0f, 1f);
             float smoothingFactor = Math.Clamp(elapsedTime * 10f, 0f, 1f);
             _tachometerAcceleration += (targetTachometer - _tachometerAcceleration) * smoothingFactor;
             _tachometerAcceleration = Math.Clamp(_tachometerAcceleration, -0.25f, 1f);
@@ -377,10 +366,11 @@ internal sealed class ArcadeVehicleDynamicsSolver : IVehicleDynamicsSolver
         _lastOutsideRoadBounds = outsideRoadBounds;
     }
 
-    private void MaybeLogLargeDisplacement(RuntimeRaceSession? session, Vector3 startPosition, Vector3 desiredPosition, Vector3 resolvedPosition, RaceTrackSurfaceSample surface)
+    private void MaybeLogLargeDisplacement(RuntimeRaceSession? session, float elapsedTime, Vector3 startPosition, Vector3 desiredPosition, Vector3 resolvedPosition, RaceTrackSurfaceSample surface)
     {
         float frameDisplacement = Vector3.Distance(startPosition, resolvedPosition);
-        if (session == null || frameDisplacement <= DebugTeleportDistanceThreshold)
+        float expectedDisplacement = Math.Abs(_speedUnitsPerSecond) * elapsedTime;
+        if (session == null || frameDisplacement <= (expectedDisplacement * DebugTeleportDistanceFactor) + DebugTeleportDistanceMargin)
         {
             return;
         }
@@ -441,16 +431,5 @@ internal sealed class ArcadeVehicleDynamicsSolver : IVehicleDynamicsSolver
     private static string FormatVector(Vector3 vector)
     {
         return $"({vector.X:0.000}, {vector.Y:0.000}, {vector.Z:0.000})";
-    }
-
-    private static float ApplyIdleDeceleration(float speed, float elapsedTime, float idleDeceleration)
-    {
-        float delta = idleDeceleration * elapsedTime;
-        if (Math.Abs(speed) <= delta)
-        {
-            return 0f;
-        }
-
-        return speed > 0f ? speed - delta : speed + delta;
     }
 }

@@ -68,11 +68,13 @@ Les lots D, E, F, G, H et la tâche 1.4 avancent en parallèle, chacun dans son 
 
 ## 2. Arcade
 
-- [ ] ⏳ 2.1 Appliquer l'échelle et la formule de l'original (décisions 1 et 2) : `Components/OriginalLongitudinalModel.cs`, masse et accélération d'origine, référence de l'aiguille, seuil du journal de déplacement.
+- [x] ✅ 2.1 Appliquer l'échelle et la formule de l'original (décisions 1 et 2) : `Components/OriginalLongitudinalModel.cs`, masse et accélération d'origine, référence de l'aiguille, seuil du journal de déplacement.
 
   Dépend de : 1.3.
   Validation : banc, essais arcade d'accélération, de vitesse maximale, de freinage, de recul et de roue libre dans les tolérances ; aiguille à zéro à l'arrêt. Contrôles.
   Commit : `feat(racing-casa): drive the arcade car with the original speed law`
+
+  > **Validation (2026-12-23).** Banc, arcade, trois voitures : accélération, vitesse maximale, freinage, recul et roue libre à moins de 0,1 % des cibles, en déplacement dans le monde. Voiture 2 : 83,07 u/s à 275 mph, et 44,9 u/s en recul au lieu de 12,0. Compteur égal au monde à moins de 1 %. Aiguille à zéro à l'arrêt. À 30 et 144 images par seconde, l'écart est de 1,4 % au plus avec 60. Contrôles : 0 erreur, 0 écart. Les vitesses de 288,75 et 242 mph viennent avec la tâche 7.1.
 
 - [ ] ⏳ 2.2 Suivre le taux de rotation de l'original (décision 4).
 
