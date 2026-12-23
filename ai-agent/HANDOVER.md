@@ -361,3 +361,11 @@ Plan `ai-agent/tasks/rgce-engine-2a872be57-tasks.md`, approuvé par l'auteur le 
 - **Suite demandée par l'auteur** : passer le jeu à OpenSpec, comme le moteur.
 - `c4` est copiée dans `artifacts/original-race-camera/` du checkout principal.
 - **Reste à l'auteur** : validation des ADR `Proposed`.
+
+## 23. Le jeu passe à OpenSpec (2026-12-23)
+
+Plan `ai-agent/tasks/rgce-openspec-adoption-tasks.md`, approuvé par l'auteur le 2026-12-23 (AUTO), ADR-0051. Branche `chantier/rgce-openspec-adoption`, partie de `125b8e2`. **Rien n'est poussé.** Aucun code, asset ni image ne change : la référence du banc reste `c4`.
+
+- Un nouveau chantier est un changement dans `openspec/changes/`. Règles : `AGENTS.md` et `openspec/config.yaml`.
+- Quatre specs décrivent le jeu actuel : `race-camera`, `race-rendering`, `screens-and-hud`, `asset-cooking` (71 exigences, contrôlées contre le code par des agents neufs).
+- **Reste à l'auteur** : les points ouverts O1 à O5 du plan (défauts du jeu et textes périmés trouvés à la lecture du code), les ADR `Proposed`, le push.

@@ -4,7 +4,7 @@ Règles pour les agents IA qui travaillent dans ce dépôt. Claude Code les lit 
 
 ## 1. Le dépôt
 
-- `RacingGameOriginal/` : sources du jeu d'origine. Référence du portage, à ne pas modifier.
+- `RacingGameOriginal/` : sources du jeu d'origine, référence du portage. À ne pas modifier, sauf ses modes de capture pour le banc, à la demande de l'auteur (ADR-0015).
 - `RacingGame/`, `RacingGame.Shared/`, `RacingGame.PipelineExtension/` : portage MonoGame historique.
 - `RacingGameCasaEngine/` (exécutable, écrans, contenu) et `RacingGame.Gameplay/` (code de jeu, aussi chargé par l'éditeur) : portage sur CasaEngine, où se fait le travail courant.
 - `scripts/` : outils, dont le cuiseur d'assets `RgceAssetCooker`, hors de la solution.
@@ -33,7 +33,7 @@ Règles pour les agents IA qui travaillent dans ce dépôt. Claude Code les lit 
 - Un commit par tâche, message en anglais `type(area): summary`. `git add` fichier par fichier.
 - Jamais de push ni de fusion sans demande explicite de l'auteur. Le moteur se pousse avant le jeu, qui doit pointer sur un commit présent sur `origin/main` du moteur.
 - Ne jamais indexer `.serena/`, `.codegraph/` ni `log.txt`. Ne pas écraser ni indexer les modifications de l'auteur.
-- `CasaEngine/MGUI` et `CasaEngine/NvgSharp` sont des sous-modules du moteur : ne pas les déplacer hors d'une mise à jour du moteur demandée par l'auteur.
+- `CasaEngine/MGUI` et `CasaEngine/NvgSharp` sont des sous-modules du moteur : ne pas les déplacer hors d'une mise à jour du moteur demandée par l'auteur. Une correction du moteur qui les touche suit `CasaEngine/AGENTS.md` §1.
 
 ## 5. Build et contrôles
 
@@ -63,7 +63,7 @@ python scripts/check_ui_element_names.py
 - Un seul lancement à la fois sur la machine, toutes sessions confondues (jeu, éditeur, démos, tests du moteur), sous le verrou `D:/development/rgce-run.lock` : création exclusive, jamais volé, relâché seulement par son propriétaire. Jamais pendant un build.
 - `RacingGameCasaEngine.exe --smoke-frontend` contrôle le démarrage et les menus. Les modes `--capture-*` et `--export-track-runtime-scene` produisent les sorties du banc ; un seul mode par lancement.
 - Un mode d'automatisation ne doit jamais modifier les réglages du joueur (`%LOCALAPPDATA%/CasaEngine/RacingGameCasaEngine/`).
-- Tout changement visuel se mesure contre la référence du banc, nommée dans la dernière section de `ai-agent/HANDOVER.md`. Un écart est expliqué et montré ; seul l'auteur adopte une nouvelle référence.
+- Tout changement visuel se mesure contre la référence du banc, nommée dans la section la plus récente de `ai-agent/HANDOVER.md` qui en parle. Un écart est expliqué et montré ; seul l'auteur adopte une nouvelle référence.
 
 ## 7. Langue et documents
 

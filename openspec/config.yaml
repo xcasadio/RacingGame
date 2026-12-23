@@ -8,7 +8,8 @@ context: |
   Projet : portage du jeu RacingGame (XNA) sur CasaEngine, moteur C# / MonoGame DesktopGL.
   Code courant : RacingGameCasaEngine/ (exécutable, écrans, contenu) et RacingGame.Gameplay/
   (code de jeu, chargé aussi par l'éditeur). Outils dans scripts/, dont RgceAssetCooker.
-  RacingGameOriginal/ est la référence d'aspect et de comportement ; il ne se modifie pas.
+  RacingGameOriginal/ est la référence d'aspect et de comportement ; il ne se modifie pas,
+  sauf ses modes de capture pour le banc, à la demande de l'auteur (ADR-0015).
   CasaEngine/ est un sous-module git, avec ses propres règles et son propre openspec/.
   Les règles complètes des agents sont dans AGENTS.md ; elles priment sur ce fichier
   en cas de conflit.

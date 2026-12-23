@@ -77,11 +77,23 @@ Branche `chantier/rgce-openspec-adoption`, un commit par tâche avec ce plan à 
 
 > T6 (2026-12-23) : 18 exigences écrites depuis le code, contrôlées par un agent neuf qui a corrigé 3 fautes, relues ; `openspec validate --all` passe.
 
-### ⏳ T7 — Vérification indépendante et clôture
+### ✅ T7 — Vérification indépendante et clôture
 
 - Un vérificateur neuf contrôle les exigences contre le code et les commandes d'`AGENTS.md`. Passation et index à jour.
 - Commit : `docs(ai-agent): close the OpenSpec adoption`
 
+> Validation (2026-12-23) : quatre agents neufs ont contrôlé les specs (14 fautes corrigées), un cinquième les règles : les deux builds et les sept contrôles d'`AGENTS.md` §5 rejoués, à 0 erreur et 0 écart. Trois formulations corrigées : captures dans `RacingGameOriginal/` (ADR-0015), sous-modules du moteur, modèle de plan. Non rejoués, car rien d'exécutable ne change : le jeu, le banc et les tests du moteur.
+
 ## Points ouverts
 
-Aucun.
+Trouvés à la lecture du code, vérifiés par un agent neuf, sans lancer le jeu. Hors du périmètre de ce plan : rien n'est corrigé. Les specs décrivent le comportement actuel.
+
+| Réf | Sujet | Preuve |
+|---|---|---|
+| O1 | Caméra libre (F1) : la vue part en miroir gauche-droite à l'activation, le lacet initial ayant le mauvais signe. | `DebugFreeCameraComponent.InitializeFromCamera` ; formule rejouée sur la DLL de MonoGame |
+| O2 | Un `front-end-options.json` illisible arrête le jeu à chaque démarrage. | `FrontEndOptionsPersistence.Load`, appelé sans protection par le constructeur du jeu ; `display-settings.json` est protégé |
+| O3 | En marche arrière, la caméra s'éloigne (5 à 7 m d'écart) alors que celle de l'original se rapproche. P4 du plan de la caméra demandait la vitesse signée, et sa note de la ligne 214 dit à tort que c'est fait. | `CarPerformanceProfile.cs:125-131` ; `RacingGameOriginal/Core/GameLogic/CarPhysics.cs:1218-1220` |
+| O4 | Textes d'aide incomplets : Échap en fin de course, Back de la manette pour la pause, molette pour la distance de la caméra. | `RaceHudScreen.cs:92`, `Pause.xaml:13`, `RaceFrontEndCatalog.cs` |
+| O5 | Textes périmés : commentaires de `RaceMaterialRecipe.cs`, `RaceMaterialRecipes.cs`, `ChaseCameraRigComponent.cs` et `RacingGameImportProfiles.cs`, `docs/legacy-import-profile.md`, README du cuiseur et des assets, et des détails de plusieurs ADR (0018, 0021, 0024, 0026, 0028, 0042, 0044, 0045, 0047). | Rapports des vérificateurs des specs |
+
+Déjà connus et voulus, ou prévus : l'option Post Screen Effects sans effet (D14 du plan des écrans), la musique non jouée et les meilleurs temps non enregistrés (`docs/racinggame-casaengine-migration-plan.md`, étapes 15.1 et 14).
