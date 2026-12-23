@@ -14,13 +14,13 @@ internal sealed class ArcadeVehicleDynamicsSolver : IVehicleDynamicsSolver
     private const float DebugInitialSamplingWindowSeconds = 6.0f;
     // The steering follows the input with the delay of the original, and turns the car at its full rate from this speed on. The
     // rate follows the speed below it, so a parked car does not turn (ADR-0053).
-    private const float SteeringResponseSeconds = 0.21f;
     private const float FullTurnRateMph = 20f;
     private const float ReverseTurnRateScale = 0.75f;
     private const float DebugTeleportDistanceMargin = 0.5f;
     private const float DebugTeleportDistanceFactor = 1.5f;
 
     private readonly OriginalLongitudinalModel _longitudinalModel = new();
+    private readonly GuardRailDeflection _railDeflection = new();
     private float _speedUnitsPerSecond;
     private float _steering;
     private Vector3 _movementForward = Vector3.Forward;
@@ -42,6 +42,7 @@ internal sealed class ArcadeVehicleDynamicsSolver : IVehicleDynamicsSolver
     {
         _speedUnitsPerSecond = 0f;
         _longitudinalModel.Stop();
+        _railDeflection.Reset();
         _steering = 0f;
         _movementForward = VehicleDynamicsMath.NormalizeOrFallback(context.Chassis.MovementForward, Vector3.Forward);
         _segmentHint = context.Chassis.SurfaceSegmentHint;
@@ -66,7 +67,7 @@ internal sealed class ArcadeVehicleDynamicsSolver : IVehicleDynamicsSolver
 
         float previousSpeedUnitsPerSecond = _speedUnitsPerSecond;
         UpdateSpeed(context, throttle, elapsedTime, tuning);
-        float turnRate = UpdateTurnRate(car.Controller(), steering, elapsedTime, tuning);
+        float turnRate = UpdateTurnRate(car.Controller(), steering, elapsedTime, tuning) + _railDeflection.Advance(elapsedTime);
 
         RaceTrackPhysicsComponent? trackPhysics = context.TrackPhysics;
         if (trackPhysics == null
@@ -134,14 +135,19 @@ internal sealed class ArcadeVehicleDynamicsSolver : IVehicleDynamicsSolver
         if (barrierContact.TouchedBarrier)
         {
             RaceGamepadVibration.ReportPlayerBarrierContact(car, session, barrierContact.ImpactStrength);
-            if (barrierContact.IsFrontalHit(nextMovementForward * _speedUnitsPerSecond))
+            Vector3 velocity = nextMovementForward * _speedUnitsPerSecond;
+            if (barrierContact.IsFrontalHit(velocity))
             {
                 _speedUnitsPerSecond = 0f;
                 _longitudinalModel.Stop();
+                _railDeflection.Reset();
             }
-
-            _speedUnitsPerSecond = TrackBarrierContactResolver.ApplySpeedPenalty(_speedUnitsPerSecond, trackPhysics, barrierContact.ImpactStrength, elapsedTime);
-            nextMovementForward = TrackBarrierContactResolver.ProjectDirectionAlongBarrier(nextMovementForward, barrierContact.BarrierNormal, nextSurface.Up, nextSurface.Forward);
+            else if (barrierContact.MovesIntoRail(velocity))
+            {
+                _speedUnitsPerSecond *= TrackBarrierContactResolver.ComputeSlideSpeedFactor(trackPhysics, barrierContact, velocity, elapsedTime);
+                _longitudinalModel.Stop();
+                _railDeflection.Hit(barrierContact);
+            }
         }
         else if (barrierContact.OutsideRoadBounds)
         {
@@ -176,7 +182,8 @@ internal sealed class ArcadeVehicleDynamicsSolver : IVehicleDynamicsSolver
     /// <summary>The turn rate of this step in radians per second, positive to the left; reversed in reverse, as a real car turns.</summary>
     private float UpdateTurnRate(Controller? controller, float steering, float elapsedTime, ArcadeVehicleTuningProfile tuning)
     {
-        _steering += (steering - _steering) * (1f - MathF.Exp(-elapsedTime / SteeringResponseSeconds));
+        steering = _speedUnitsPerSecond < 0f ? -_railDeflection.LimitSteering(-steering) : _railDeflection.LimitSteering(steering);
+        _steering += (steering - _steering) * (1f - MathF.Exp(-elapsedTime / VehicleDynamicsMath.SteeringResponseSeconds));
         float fullRateSpeed = FullTurnRateMph * ArcadeVehicleTuning.UnitsPerSecondPerMph;
         float speedScale = Math.Clamp(_speedUnitsPerSecond / fullRateSpeed, -ReverseTurnRateScale, 1f);
         return _steering * GetSteeringSensitivityScale(controller) * tuning.TurnRateRadiansPerSecond * speedScale;

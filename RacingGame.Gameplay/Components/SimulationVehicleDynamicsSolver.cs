@@ -14,10 +14,16 @@ internal sealed class SimulationVehicleDynamicsSolver : IVehicleDynamicsSolver
     private const float FallbackSupportCorrectionMinimum = 7.6f;
     private const float MinimumGripForce = 4300f;
 
+    // A rail cuts the drive, which comes back at the pace of the force of the original: that force fades by about 4% per 1/60 s
+    // at 50 mph (OriginalLongitudinalModel), so it builds up in 0.4 s.
+    private const float DriveRecoverySeconds = 0.4f;
+
     // The slip shown by the revolution counter and the debug report; no force reads it.
     private const float SlipForcePerSpeed = 260f;
     private const float SlipMinimumSpeed = 13f;
 
+    private readonly GuardRailDeflection _railDeflection = new();
+    private float _driveShare = 1f;
     private float _debugElapsedSeconds;
     private float _nextDebugSampleSeconds;
     private float _smoothedTachometerAcceleration;
@@ -47,6 +53,8 @@ internal sealed class SimulationVehicleDynamicsSolver : IVehicleDynamicsSolver
             VehicleDynamicsMath.ClearWheelState(definition, state);
         }
 
+        _railDeflection.Reset();
+        _driveShare = 1f;
         _debugElapsedSeconds = 0f;
         _nextDebugSampleSeconds = 0f;
         _smoothedTachometerAcceleration = 0f;
@@ -90,6 +98,10 @@ internal sealed class SimulationVehicleDynamicsSolver : IVehicleDynamicsSolver
         float totalLongitudinalDampingForce = 0f;
         float totalBrakeOrRollingForce = 0f;
         int groundedWheelCount = 0;
+        _driveShare += (1f - _driveShare) * (1f - MathF.Exp(-context.ElapsedTime / DriveRecoverySeconds));
+        float steering = signedForwardSpeedBefore < 0f
+            ? -_railDeflection.LimitSteering(-context.Input.Steering)
+            : _railDeflection.LimitSteering(context.Input.Steering);
 
         for (int index = 0; index < context.WheelDefinitions.Length; index++)
         {
@@ -98,7 +110,7 @@ internal sealed class SimulationVehicleDynamicsSolver : IVehicleDynamicsSolver
             Vector3 wheelOffset = VehicleDynamicsMath.TransformLocalOffset(currentOrientation, definition.LocalAttachmentOffset);
             Vector3 attachmentPoint = context.Chassis.Position + wheelOffset;
             state.AttachmentPointWorld = attachmentPoint;
-            state.SteeringAngleRadians = definition.CanSteer ? context.Input.Steering * definition.MaxSteeringAngleRadians : 0f;
+            state.SteeringAngleRadians = definition.CanSteer ? steering * definition.MaxSteeringAngleRadians : 0f;
 
             if (!TrySampleWheelSurface(
                     context,
@@ -150,6 +162,7 @@ internal sealed class SimulationVehicleDynamicsSolver : IVehicleDynamicsSolver
             float driveForce = forwardThrottle > 0f
                 ? forwardThrottle * tuning.MaxDriveForce * transmissionFrame.DriveForceScale * definition.DriveForceRatio
                 : isAtReverseTopSpeed ? 0f : context.Input.Throttle * tuning.MaxReverseDriveForce * definition.DriveForceRatio;
+            driveForce *= _driveShare;
             float longitudinalDampingForce = longitudinalVelocity * tuning.LongitudinalDamping * definition.StaticLoadRatio;
             float longitudinalForce = driveForce - longitudinalDampingForce;
             totalDriveForce += driveForce;
@@ -253,6 +266,7 @@ internal sealed class SimulationVehicleDynamicsSolver : IVehicleDynamicsSolver
         context.Chassis.SurfaceSegmentHint = ResolveBestSegmentHint(context.WheelStates, context.Chassis.SurfaceSegmentHint);
         context.Chassis.HasValidSurface = true;
 
+        ApplyRailDeflection(context);
         bool touchedGuardRail = KeepInsideGuardRails(context, context.TrackPhysics);
 
         VehicleTransmissionLogic.SampleCurrentGear(
@@ -280,7 +294,7 @@ internal sealed class SimulationVehicleDynamicsSolver : IVehicleDynamicsSolver
 
     /// <summary>Holds the car on its side of the guard rails, as the arcade mode does, and applies the hit to its velocity.</summary>
     /// <returns>True when the car touches a rail.</returns>
-    private static bool KeepInsideGuardRails(VehicleDynamicsExecutionContext context, RaceTrackPhysicsComponent trackPhysics)
+    private bool KeepInsideGuardRails(VehicleDynamicsExecutionContext context, RaceTrackPhysicsComponent trackPhysics)
     {
         VehicleChassisRuntimeState chassis = context.Chassis;
         if (!trackPhysics.TrySampleSurface(chassis.Position, chassis.SurfaceSegmentHint, out RaceTrackSurfaceSample surface))
@@ -300,17 +314,35 @@ internal sealed class SimulationVehicleDynamicsSolver : IVehicleDynamicsSolver
         {
             chassis.LinearVelocity = Vector3.Zero;
             chassis.AngularVelocity = Vector3.Zero;
-            return true;
+            _railDeflection.Reset();
         }
-
-        float speedTowardRoad = Vector3.Dot(chassis.LinearVelocity, contact.BarrierNormal);
-        if (speedTowardRoad < 0f)
+        else if (contact.MovesIntoRail(chassis.LinearVelocity))
         {
-            chassis.LinearVelocity -= contact.BarrierNormal * speedTowardRoad;
+            // As in the original, the car keeps its speed along its nose, less the friction, and the rail turns it.
+            float speedFactor = TrackBarrierContactResolver.ComputeSlideSpeedFactor(trackPhysics, contact, chassis.LinearVelocity, context.ElapsedTime);
+            chassis.LinearVelocity = chassis.MovementForward * (Vector3.Dot(chassis.LinearVelocity, chassis.MovementForward) * speedFactor);
+            chassis.AngularVelocity = Vector3.Zero;
+            _railDeflection.Hit(contact);
+            _driveShare = 0f;
         }
 
-        chassis.LinearVelocity *= TrackBarrierContactResolver.ApplySpeedPenalty(1f, trackPhysics, contact.ImpactStrength, context.ElapsedTime);
         return true;
+    }
+
+    /// <summary>Turns the car and its velocity together, away from the rail it hit: the tyres see no slip.</summary>
+    private void ApplyRailDeflection(VehicleDynamicsExecutionContext context)
+    {
+        float turnRate = _railDeflection.Advance(context.ElapsedTime);
+        if (turnRate == 0f)
+        {
+            return;
+        }
+
+        VehicleChassisRuntimeState chassis = context.Chassis;
+        Quaternion turn = Quaternion.CreateFromAxisAngle(chassis.SurfaceUp, turnRate * context.ElapsedTime);
+        chassis.Orientation = Quaternion.Normalize(Quaternion.Concatenate(chassis.Orientation, turn));
+        chassis.LinearVelocity = Vector3.Transform(chassis.LinearVelocity, turn);
+        chassis.MovementForward = VehicleDynamicsMath.GetForward(chassis.Orientation);
     }
 
     private void ApplyFallback(VehicleDynamicsExecutionContext context, string reason)

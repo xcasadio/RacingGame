@@ -13,7 +13,7 @@ internal static class Program
           --report-only  Records the measurements and exits 0 even when a target is missed.
           --out          Also writes the report to this file.
           --content      The project Content folder (default: RacingGameCasaEngine/Content of the repository).
-          --only         Some of the sections: straight, turn, rail, cadence, line, race.
+          --only         Some of the sections: straight, turn, rail, slide, cadence, line, race.
 
         Exits 1 when a target is missed. Reads no player setting and writes nothing but --out. Two runs give the same bytes.
         """;
@@ -25,7 +25,7 @@ internal static class Program
         string? contentDirectory = null;
         string? outputFile = null;
         bool reportOnly = false;
-        string[] sections = ["straight", "turn", "rail", "cadence", "line", "race"];
+        string[] sections = ["straight", "turn", "rail", "slide", "cadence", "line", "race"];
         for (int index = 0; index < args.Length; index++)
         {
             switch (args[index])
@@ -70,6 +70,7 @@ internal static class Program
         ForEachCar(sections, "straight", "Straight line", report, trials.RunStraightLine);
         ForEachCar(sections, "turn", "Turns", report, trials.RunTurns);
         ForEachCar(sections, "rail", "Guard rails", report, trials.RunGuardRails);
+        ForEachCar(sections, "slide", "Slides along a guard rail", report, trials.RunRailSlides);
         ForEachCar(sections, "cadence", "Frame rates", report, trials.RunCadences);
         BenchTrack[] tracks = sections.Contains("line") || sections.Contains("race") ? TrackNames.Select(BenchTrack.Load).ToArray() : [];
         if (sections.Contains("line"))

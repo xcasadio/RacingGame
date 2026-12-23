@@ -186,7 +186,6 @@ internal sealed class DrivingTrials
                 _report.Note(at, "off the rail after 2 s units", railOffset - leaving.OuterCornerOffset(out _));
             }
 
-            Vector3 stoppedAt = car.Position;
             if (angle >= 45f)
             {
                 // Over a quarter of a second: a car that pushes on the rail is set back by a few hundredths of a unit in one frame.
@@ -199,6 +198,13 @@ internal sealed class DrivingTrials
                 _report.AtLeast(at, "speed after 1 s mph", car.WorldMph, 3f);
             }
 
+            // The car brakes first: the way back counts from the moment it reverses.
+            for (int frame = 0; frame < 600 && car.MeterSpeed >= 0f; frame++)
+            {
+                car.Step(-1f, 0f);
+            }
+
+            Vector3 stoppedAt = car.Position;
             for (int frame = 0; frame < 180; frame++)
             {
                 car.Step(-1f, 0f);
@@ -206,6 +212,133 @@ internal sealed class DrivingTrials
 
             _report.AtLeast(at, "backed away units", Vector3.Distance(stoppedAt, car.Position), 5f);
         }
+    }
+
+    /// <summary>The slide along a rail against the original: both sides, three frame rates, then in reverse and with the wheel held into the rail.</summary>
+    public void RunRailSlides(int carIndex, VehicleDrivingMode mode)
+    {
+        float tolerance = BenchTargets.RailSpeedTolerance;
+        float noseTolerance = BenchTargets.RailNoseTolerance(mode);
+        foreach (RailHit hit in BenchTargets.RailHits)
+        {
+            string at = $"{Name(carIndex, mode)} hit {hit.Mph:0}/{hit.Degrees:0}";
+            RailSlide left = Slide(carIndex, mode, hit.Mph, hit.Degrees, 1, 60);
+            _report.Near(at, "mph after 1 s", left.MphAfter1Second, hit.MphAfter1Second[carIndex], tolerance);
+            _report.Near(at, "mph after 2 s", left.MphAfter2Seconds, hit.MphAfter2Seconds[carIndex], tolerance);
+            _report.AtLeast(at, "nose deg after 2 s", left.Nose, hit.NoseAfter2Seconds - noseTolerance);
+            _report.AtMost(at, "nose deg after 2 s", left.Nose, hit.NoseAfter2Seconds + noseTolerance);
+            WriteSlide(at, left);
+            RailSlide right = Slide(carIndex, mode, hit.Mph, hit.Degrees, -1, 60);
+            _report.Near(at + " right", "mph after 2 s", right.MphAfter2Seconds, left.MphAfter2Seconds, 0.02f);
+            WriteSlide(at + " right", right);
+            foreach (int cadence in new[] { 30, 144 })
+            {
+                RailSlide other = Slide(carIndex, mode, hit.Mph, hit.Degrees, 1, cadence);
+                _report.Near($"{at} {cadence} fps", "mph after 2 s", other.MphAfter2Seconds, left.MphAfter2Seconds, 0.08f);
+                WriteSlide($"{at} {cadence} fps", other);
+            }
+        }
+
+        foreach (float mph in new[] { 100f, 240f })
+        {
+            foreach (int side in new[] { 1, -1 })
+            {
+                string at = $"{Name(carIndex, mode)} hit {mph:0}/45{(side < 0 ? " right" : string.Empty)}";
+                RailSlide stop = Slide(carIndex, mode, mph, 45f, side, 60);
+                _report.AtMost(at, "mph after 1 s", stop.MphAfter1Second, 3f);
+                WriteSlide(at, stop);
+            }
+        }
+
+        foreach (float degrees in new[] { 5f, 20f })
+        {
+            foreach (int side in new[] { 1, -1 })
+            {
+                // Not the original, whose nose turns further away from the road until the car stops (ADR-0053).
+                string at = $"{Name(carIndex, mode)} reverse 100/{degrees:0}{(side < 0 ? " right" : string.Empty)}";
+                RailSlide back = Slide(carIndex, mode, -100f, degrees, side, 60);
+                _report.AtLeast(at, "mph after 1 s", back.MphAfter1Second, 25f);
+                _report.AtLeast(at, "mph after 2 s", back.MphAfter2Seconds, back.MphAfter1Second);
+                _report.AtLeast(at, "off the rail units", back.Gap, 0.1f);
+                WriteSlide(at, back);
+            }
+        }
+
+        RailSlide held = Slide(carIndex, mode, 100f, 20f, 1, 60, 0.5f);
+        string pushing = $"{Name(carIndex, mode)} steered into the rail";
+        _report.AtLeast(pushing, "mph after 2 s", held.MphAfter2Seconds, 10f);
+        _report.AtMost(pushing, "past the rail units", held.PastRail, 0.05f);
+    }
+
+    private readonly record struct RailSlide(float MphAfter1Second, float MphAfter2Seconds, float Nose, float Gap, float PastRail, int Wobbles, float LargestStep);
+
+    private void WriteSlide(string at, RailSlide slide)
+    {
+        _report.AtMost(at, "past the rail units", slide.PastRail, 0.05f);
+        _report.AtMost(at, "wobbles", slide.Wobbles, 2f);
+        _report.AtMost(at, "largest jump units", slide.LargestStep, 0.02f);
+    }
+
+    /// <param name="mph">The speed at the contact, negative in reverse.</param>
+    /// <param name="side">1 for the left rail, -1 for the right one.</param>
+    /// <param name="steeringIntoRail">The share of the lock held toward the rail after the contact.</param>
+    private RailSlide Slide(int carIndex, VehicleDrivingMode mode, float mph, float degrees, int side, int cadence, float steeringIntoRail = 0f)
+    {
+        float direction = MathF.Sign(mph);
+        float frame = 1f / cadence;
+        float radians = MathHelper.ToRadians(degrees);
+        Vector3 left = Vector3.Cross(Vector3.Up, Vector3.Forward);
+        Vector3 travel = Vector3.Transform(Vector3.Forward, Quaternion.CreateFromAxisAngle(Vector3.Up, radians * side));
+
+        // The way the car needs to reach this speed puts the start of the hit at the right distance of the rail.
+        var measure = new BenchCar(carIndex, mode, _plain, Vector3.Zero, travel * direction);
+        while (measure.WorldMph < MathF.Abs(mph) && measure.Time < 60f)
+        {
+            measure.Step(direction, 0f, frame);
+        }
+
+        float extent = (MathF.Cos(radians) * RacingGame.Gameplay.Entities.RaceCarEntityFactory.CollisionWidth * 0.5f)
+            + (MathF.Sin(radians) * RacingGame.Gameplay.Entities.RaceCarEntityFactory.CollisionLength * 0.5f);
+        float railOffset = 2000f - GuardRailInset;
+        Vector3 start = left * (side * (railOffset - 0.06f - extent - (measure.Distance * MathF.Sin(radians))));
+        var car = new BenchCar(carIndex, mode, _plain, start, travel * direction);
+        while (car.Distance < measure.Distance - 0.001f)
+        {
+            car.Step(direction, 0f, frame);
+        }
+
+        float past = float.MinValue;
+        float after1Second = 0f;
+        float largestStep = 0f;
+        int wobbles = 0;
+        int turning = 0;
+        float lastLateral = side * Vector3.Dot(car.Position, left);
+        for (int index = 1; index <= cadence * 2; index++)
+        {
+            Vector3 before = car.Forward;
+            float speedBefore = MathF.Abs(car.MeterSpeed);
+            car.Step(direction, steeringIntoRail * side, frame);
+            past = MathF.Max(past, car.OuterCornerOffset(out _) - railOffset);
+            after1Second = index == cadence ? car.WorldMph : after1Second;
+
+            // A set-back larger than the way the car can cover sideways in the frame would show as a jump.
+            float lateral = side * Vector3.Dot(car.Position, left);
+            float nose = MathF.Abs(Vector3.Dot(car.Forward, left)) + MathF.Abs(HeadingChange(before, car.Forward));
+            float turnedExtent = MathF.Abs(HeadingChange(before, car.Forward)) * 3.1f;
+            largestStep = MathF.Max(largestStep, (lastLateral - lateral) - (speedBefore * frame * nose) - turnedExtent);
+            lastLateral = lateral;
+
+            float change = HeadingChange(before, car.Forward);
+            if (MathF.Abs(change) > 0.0005f)
+            {
+                int sign = MathF.Sign(change);
+                wobbles += turning != 0 && sign != turning ? 1 : 0;
+                turning = sign;
+            }
+        }
+
+        float noseAngle = MathHelper.ToDegrees(MathF.Asin(Math.Clamp(side * Vector3.Dot(car.Forward, left), -1f, 1f)));
+        return new RailSlide(after1Second, car.WorldMph, noseAngle, railOffset - car.OuterCornerOffset(out _), past, wobbles, largestStep);
     }
 
     public void RunCadences(int carIndex, VehicleDrivingMode mode)

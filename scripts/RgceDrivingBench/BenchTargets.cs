@@ -8,6 +8,9 @@ internal readonly record struct LaunchPoint(float Seconds, float Mph, float Unit
 /// <summary>The time and distance needed to fall to a fraction of the starting speed.</summary>
 internal readonly record struct SlowdownPoint(float Fraction, float Seconds, float Units);
 
+/// <summary>A hit on a guard rail: speeds in mph, by car; angles in degrees.</summary>
+internal sealed record RailHit(float Mph, float Degrees, float[] MphAfter1Second, float[] MphAfter2Seconds, float NoseAfter2Seconds);
+
 internal sealed record CarTargets(
     float TopSpeedMph,
     LaunchPoint[] Forward,
@@ -82,6 +85,29 @@ internal static class BenchTargets
         float share = MathF.Log(mph / speeds[next - 1][lockIndex]) / MathF.Log(speeds[next][lockIndex] / speeds[next - 1][lockIndex]);
         return radii[next - 1][lockIndex] * MathF.Pow(radii[next][lockIndex] / radii[next - 1][lockIndex], share);
     }
+
+    /// <summary>
+    /// A hit on a guard rail in the original at full throttle, computed from <c>CarPhysics.cs:560-820</c> and <c>:913-1106</c> at
+    /// 60 frames per second and averaged over the moment of the first contact inside a frame: the entry speed and angle, the speed
+    /// of each car 1 and 2 seconds later, and where its nose then points (negative: away from the rail).
+    /// </summary>
+    public static readonly RailHit[] RailHits =
+    [
+        new(100f, 5f, [99.6f, 103.1f, 105.5f], [123.5f, 132.3f, 138.1f], -1.1f),
+        new(100f, 20f, [48.4f, 51.2f, 53.1f], [78.6f, 87.7f, 93.6f], -7.6f),
+        new(100f, 40f, [29.5f, 31.6f, 33.0f], [60.9f, 69.5f, 75.1f], -7.0f),
+        new(240f, 5f, [158.8f, 161.7f, 163.7f], [174.6f, 182.0f, 186.9f], -5.6f),
+        new(240f, 20f, [73.6f, 76.0f, 77.5f], [99.8f, 107.9f, 113.2f], -10.8f),
+        new(240f, 40f, [40.4f, 42.0f, 43.1f], [69.3f, 77.2f, 82.3f], -10.4f),
+    ];
+
+    /// <summary>
+    /// The tolerance on the speed after a hit. At 5 degrees and 240 mph the original itself varies by 13% with the moment of
+    /// the contact inside a frame.
+    /// </summary>
+    public const float RailSpeedTolerance = 0.15f;
+
+    public static float RailNoseTolerance(VehicleDrivingMode mode) => mode == VehicleDrivingMode.Arcade ? 4f : 6f;
 
     public static readonly CarTargets[] Cars =
     [

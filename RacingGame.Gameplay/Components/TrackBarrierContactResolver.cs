@@ -10,6 +10,10 @@ namespace RacingGame.Gameplay.Components;
 /// </summary>
 internal static class TrackBarrierContactResolver
 {
+    // The original pushes the car a few hundredths of a unit off the rail at each contact, so that it touches again in the next
+    // 1/60 s only above some sideways speed. Below this one, in world units per second, the friction fades with it.
+    private const float FullFrictionSidewaysSpeed = 3f;
+
     public static TrackBarrierContact Resolve(RaceTrackPhysicsComponent trackPhysics, RaceTrackSurfaceSample surface, Vector3 movementForward)
     {
         Vector3 carForward = VehicleDynamicsMath.ProjectDirectionOntoSurface(movementForward, surface.Up, surface.Forward);
@@ -25,22 +29,26 @@ internal static class TrackBarrierContactResolver
         float roadCenterHalfWidth = Math.Max(0f, surface.HalfWidth - lateralExtent);
         float guardRailHalfWidth = Math.Max(0f, surface.HalfWidth - trackPhysics.GuardRailInset);
         float barrierCenterHalfWidth = Math.Max(0f, guardRailHalfWidth - lateralExtent);
-        bool touchedBarrier = Math.Abs(surface.LateralOffset) > barrierCenterHalfWidth;
+        float resolvedCenterHalfWidth = Math.Max(0f, barrierCenterHalfWidth - trackPhysics.BarrierContactMargin);
+        bool touchedBarrier = Math.Abs(surface.LateralOffset) > resolvedCenterHalfWidth;
         bool outsideRoadBounds = Math.Abs(surface.LateralOffset) > roadCenterHalfWidth;
-
-        float resolvedCenterHalfWidth = touchedBarrier
-            ? Math.Max(0f, barrierCenterHalfWidth - trackPhysics.BarrierContactMargin)
-            : barrierCenterHalfWidth;
 
         float resolvedLateralOffset = Math.Clamp(surface.LateralOffset, -resolvedCenterHalfWidth, resolvedCenterHalfWidth);
         Vector3 barrierNormal = Vector3.Zero;
         float impactStrength = 0f;
+        float angleToRail = 0f;
+        bool isFrontCorner = false;
 
         if (touchedBarrier)
         {
             barrierNormal = surface.LateralOffset >= 0f ? -surface.Right : surface.Right;
             barrierNormal = VehicleDynamicsMath.NormalizeOrFallback(barrierNormal, surface.Right);
-            impactStrength = Math.Clamp(Math.Abs(Vector3.Dot(carForward, barrierNormal)), 0f, 1f);
+            float noseTowardRoad = Math.Clamp(Vector3.Dot(carForward, barrierNormal), -1f, 1f);
+            impactStrength = Math.Abs(noseTowardRoad);
+            isFrontCorner = noseTowardRoad < 0f;
+
+            // carRight is on the left of the car: a positive turn moves the nose toward it.
+            angleToRail = -MathF.Asin(noseTowardRoad) * (Vector3.Dot(carRight, barrierNormal) >= 0f ? 1f : -1f);
         }
 
         return new TrackBarrierContact(
@@ -51,31 +59,21 @@ internal static class TrackBarrierContactResolver
             touchedBarrier,
             outsideRoadBounds,
             barrierNormal,
-            impactStrength);
+            impactStrength,
+            angleToRail,
+            isFrontCorner);
     }
 
-    public static float ApplySpeedPenalty(float speed, RaceTrackPhysicsComponent trackPhysics, float impactStrength, float elapsedTime)
+    /// <summary>
+    /// The share of the speed that a slide along the rail leaves after <paramref name="elapsedTime"/> seconds: 0.93 per 1/60 s for
+    /// the front corner and 0.96 for the rear one, as in the original (<c>CarPhysics.cs:980-992</c>).
+    /// </summary>
+    /// <param name="velocity">The velocity of the car, which moves into the rail.</param>
+    public static float ComputeSlideSpeedFactor(RaceTrackPhysicsComponent trackPhysics, TrackBarrierContact contact, Vector3 velocity, float elapsedTime)
     {
-        float retainFactor = MathHelper.Lerp(trackPhysics.BarrierGlancingSpeedRetainFactor, trackPhysics.EdgeSpeedRetainFactor, impactStrength);
-        retainFactor = Math.Clamp(retainFactor, 0f, 1f);
-        float frameRateAdjustedRetainFactor = MathF.Pow(retainFactor, Math.Clamp(elapsedTime * 60f, 0f, 8f));
-        return speed * frameRateAdjustedRetainFactor;
-    }
-
-    public static Vector3 ProjectDirectionAlongBarrier(Vector3 direction, Vector3 barrierNormal, Vector3 surfaceUp, Vector3 fallbackDirection)
-    {
-        if (barrierNormal.LengthSquared() < 0.0001f)
-        {
-            return VehicleDynamicsMath.ProjectDirectionOntoSurface(direction, surfaceUp, fallbackDirection);
-        }
-
-        float penetrationSpeed = Vector3.Dot(direction, barrierNormal);
-        if (penetrationSpeed > 0f)
-        {
-            direction -= barrierNormal * penetrationSpeed;
-        }
-
-        return VehicleDynamicsMath.ProjectDirectionOntoSurface(direction, surfaceUp, fallbackDirection);
+        float retainFactor = Math.Clamp(contact.IsFrontCorner ? trackPhysics.EdgeSpeedRetainFactor : trackPhysics.BarrierGlancingSpeedRetainFactor, 0f, 1f);
+        float contactShare = Math.Clamp(-Vector3.Dot(velocity, contact.BarrierNormal) / FullFrictionSidewaysSpeed, 0f, 1f);
+        return MathF.Pow(retainFactor, Math.Max(0f, elapsedTime * 60f) * contactShare);
     }
 }
 
@@ -87,7 +85,9 @@ internal readonly struct TrackBarrierContact(
     bool touchedBarrier,
     bool outsideRoadBounds,
     Vector3 barrierNormal,
-    float impactStrength)
+    float impactStrength,
+    float angleToRail,
+    bool isFrontCorner)
 {
     // |car forward . rail normal| at 45 degrees, as RaceGamepadVibration.
     private const float FrontalImpactStrength = 0.70710678f;
@@ -108,12 +108,21 @@ internal readonly struct TrackBarrierContact(
 
     public float ImpactStrength { get; } = impactStrength;
 
+    /// <summary>The turn that lines the car up with the rail, in radians, positive to the left.</summary>
+    public float AngleToRail { get; } = angleToRail;
+
+    /// <summary>True when the nose points at the rail, false when the tail does.</summary>
+    public bool IsFrontCorner { get; } = isFrontCorner;
+
+    /// <summary>True when the car touches the rail and moves toward it. A car that moves away from the rail is free to go.</summary>
+    public bool MovesIntoRail(Vector3 velocity) => TouchedBarrier && Vector3.Dot(velocity, BarrierNormal) < 0f;
+
     /// <summary>
     /// True for a hit at 45 degrees or more, which stops the car as in the original
-    /// (<c>RacingGameOriginal/Core/GameLogic/CarPhysics.cs:1008-1023</c>). A car that moves away from the rail is free to go.
+    /// (<c>RacingGameOriginal/Core/GameLogic/CarPhysics.cs:1008-1023</c>).
     /// </summary>
     public bool IsFrontalHit(Vector3 velocity)
     {
-        return TouchedBarrier && ImpactStrength >= FrontalImpactStrength && Vector3.Dot(velocity, BarrierNormal) < 0f;
+        return MovesIntoRail(velocity) && ImpactStrength >= FrontalImpactStrength;
     }
 }

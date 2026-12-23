@@ -31,7 +31,7 @@ internal sealed class OriginalLongitudinalModel
 
     private float _force;
 
-    /// <summary>Drops the force: a car at rest, or one that hit a guard rail.</summary>
+    /// <summary>Drops the force, at a reset and at every contact with a guard rail, frontal or not; the speed is not changed.</summary>
     public void Stop()
     {
         _force = 0f;

@@ -5,6 +5,9 @@ namespace RacingGame.Gameplay.Components;
 
 internal static class VehicleDynamicsMath
 {
+    /// <summary>The delay between a wanted turn rate and the turn of the car in the original (<c>CarPhysics.cs:634-642</c>).</summary>
+    public const float SteeringResponseSeconds = 0.21f;
+
     public static Vector3 GetForward(Quaternion orientation)
     {
         return NormalizeOrFallback(Vector3.Transform(Vector3.Forward, orientation), Vector3.Forward);

@@ -222,9 +222,38 @@ Les lots D, E, F, G, H et la tâche 1.4 avancent en parallèle, chacun dans son 
   Dépend de : 7.3. Reste 🧪 tant que l'auteur n'a pas répondu.
   Commit : `docs(ai-agent): record the author's trial of the speed scale`
 
+## 8. Revue indépendante
+
+- [x] ✅ 8.1 Tourner la voiture le long de la glissière, comme l'original, dans les deux modes.
+
+  Commit : `fix(racing-casa): turn the car along the guard rail as the original does`
+
+  > **Validation (2026-12-23).** Cibles calculées par une transcription de `CarPhysics.cs:560-820` et `:913-1106`, moyennées sur l'instant du premier contact dans l'image. Essais ajoutés avant la correction : 5, 20, 40 et 45°, à 100 et 240 mph, des deux côtés, trois voitures, deux modes, 30, 60 et 144 pas par seconde, marche arrière, volant tenu vers la glissière. Voiture 2, mph deux secondes après le choc :
+  >
+  > | Choc | Original | Arcade avant | Arcade après | Simulation avant | Simulation après |
+  > |---|---|---|---|---|---|
+  > | 100 mph, 5° | 132 | 51 | 125 | 44 | 118 |
+  > | 100 mph, 20° | 88 | 29 | 91 | 11 | 88 |
+  > | 240 mph, 5° | 182 (168 à 204) | 53 | 178 | 31 | 167 |
+  > | 240 mph, 20° | 108 | 30 | 112 | 7 | 104 |
+  >
+  > Tolérance de 15 % ; à 45°, la voiture s'arrête. Aucune traversée, aucun à-coup. Banc complet : 1563 contrôles, 0 manqué, deux passes identiques ; les 18 courses finissent. L'écart à haute vitesse qu'avait la proposition de la revue venait du frottement : l'original garde 0,93 de la vitesse par 1/60 s pour le coin avant, à tout angle sous 45°, et non une valeur entre 0,96 et 0,93. **Non lancés**, car le banc d'images occupait le dossier de sortie du jeu : la solution entière, les contrôles du cooker et le jeu.
+
+- [x] ✅ 8.2 Immobiliser la voiture garée en simulation : elle glissait de 0,04 à 0,40 u en 10 s, et ne bouge plus.
+
+  Commit : `fix(racing-casa): stop the parked simulated car from creeping`
+
+- [x] ✅ 8.3 Donner un rapport de marche arrière au compte-tours : 90 % de la zone rouge au plafond de recul, dans les deux modes.
+
+  Commit : `fix(racing-casa): give the revolution counter a reverse gear`
+
+- [x] ✅ 8.4 Expliquer les coefficients de la simulation, compléter l'ADR-0053, noter les virages à 144 pas par seconde : le jeu garde un pas fixe de 1/60 s, donc cet écart de 3 % n'existe qu'au banc.
+
+  Commit : `docs(racing-casa): explain the simulation coefficients and the rail rule`
+
 ## Points ouverts
 
-1. **Choc de biais, sous 45°.** La règle reste celle d'avant, comme le demande la décision 5 : en arcade, la voiture garde son cap vers la glissière et ralentit fort (275 à 141 mph en 0,25 s, puis 29 mph après 1 s à 20°). L'original tourne la voiture le long de la glissière. De plus, `TrackBarrierContactResolver.ProjectDirectionAlongBarrier` retire la composante qui s'éloigne de la glissière, et non celle qui y entre : le signe semble inversé, et ce défaut existait avant ce changement. Question à l'auteur, après l'essai : faut-il guider la voiture le long de la glissière comme l'original ?
+1. **Choc de biais, sous 45°.** Fermé le 2026-12-23 : la revue indépendante et le coordinateur prennent l'original pour référence. Voir la tâche 8.1.
 2. **Frein en simulation.** Une seconde valeur, `BrakeForceAtRest`, a été ajoutée pour tenir les 10 % de la spécification (tâche 3.2). L'auteur peut le refuser ; il faudrait alors élargir la tolérance.
 
 ## Workflow follow-up
