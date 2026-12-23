@@ -23,6 +23,6 @@
     "GameOverTitle": "Victory! You won.",
     "GameOverLine0": "Lap 1 Time: 0:01.51",
     "GameOverLine1": "Rank: 1",
-    "ExitHint": "Press Space, Enter, A, B, X, click, Start, or Back to return to menu."
+    "ExitHint": "Press Space, Enter, Escape, A, B, X, click, Start, or Back to return to menu."
   }
 }

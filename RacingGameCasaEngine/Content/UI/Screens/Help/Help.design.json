@@ -63,7 +63,7 @@
     },
     "Section2": {
       "Title": "Camera",
-      "Line0": "Use Page Up and Page Down, or GamePad X and Y, to change chase distance during a race.",
+      "Line0": "Use Page Up and Page Down, GamePad X and Y, or the mouse wheel to change chase distance during a race.",
       "Line1": "The chase camera now widens with speed and switches to an orbit view when the race is finished.",
       "TitleText": {
         "Left": 150,
@@ -86,7 +86,7 @@
     },
     "Section3": {
       "Title": "Race Flow",
-      "Line0": "Pause with Escape or GamePad Start once the countdown is over.",
+      "Line0": "Pause with Escape, GamePad Start or Back once the countdown is over.",
       "Line1": "Finish the race to open the result panel, then return to the main menu.",
       "TitleText": {
         "Left": 150,

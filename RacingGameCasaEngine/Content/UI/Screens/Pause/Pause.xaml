@@ -10,7 +10,7 @@
                  HorizontalAlignment="Center" TextAlignment="Center" />
       <TextBlock Name="lblSummary" Text="{dataBinding:MGBinding Path=Summary}" Foreground="rgb(205,212,224)" FontSize="14" WrapText="True" UseResponsiveTextScale="True"
                  HorizontalAlignment="Stretch" TextAlignment="Center" />
-      <TextBlock Name="lblHint" Text="Press Escape or GamePad Start to resume instantly, or use the buttons below."
+      <TextBlock Name="lblHint" Text="Press Escape, GamePad Start or Back to resume instantly, or use the buttons below."
                  Foreground="rgb(205,212,224)" FontSize="14" WrapText="True" UseResponsiveTextScale="True"
                  HorizontalAlignment="Stretch" TextAlignment="Center" />
       <Button Name="btnResume" BorderBrush="Black" BorderThickness="2" Background="rgb(255,156,0)" Padding="18,12,18,12"

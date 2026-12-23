@@ -89,7 +89,7 @@ internal sealed class RaceHudScreen : RaceXamlScreenBase
         _viewModel.GameOverTitle = IsGameOver ? "Victory! You won." : string.Empty;
         _viewModel.SetGameOverLines(GetGameOverLines());
         _viewModel.ExitHint = IsGameOver
-            ? "Press Space, Enter, A, B, X, click, Start, or Back to return to menu."
+            ? "Press Space, Enter, Escape, A, B, X, click, Start, or Back to return to menu."
             : string.Empty;
     }
 

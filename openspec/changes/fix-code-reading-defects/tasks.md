@@ -29,10 +29,12 @@ Chaque tâche cochée correspond à un commit qui inclut la mise à jour de ce f
 
   > Validation (2026-12-23) : le programme jetable lit un fichier absent, vide, tronqué, deux racines qui ne sont pas un objet (`[1]`, `null`), « abc » pour le dernier volume lu, un booléen nul et un fichier valide, plus une clé seule et un mode de conduite inconnu : état par défaut entier, ligne `[Error]` au journal et contenu du fichier inchangé dans les six cas invalides ; un fichier abîmé réécrit par `Save` se relit. Les six cas invalides échouaient avant la correction. Le jeu n'a pas été lancé avec un fichier abîmé. Empreintes des réglages du joueur inchangées. Contrôles à 0.
 
-- [ ] ⏳ 2.2 Compléter les textes des aides (design, décision 4), dans le code, `Pause.xaml` et les fichiers `.design.json` de `Help` et `RaceHud`.
+- [x] ✅ 2.2 Compléter les textes des aides (design, décision 4), dans le code, `Pause.xaml` et les fichiers `.design.json` de `Help` et `RaceHud`.
 
   Validation : `--capture-ui-screens`, deux passes identiques ; contre `c4`, seules `ui-help`, `ui-pause` et `ui-race-finished` changent, dans les seules zones de texte ; aucun débordement ; images montrées à l'auteur. Contrôles.
   Commit : `fix(racing-casa): name every accepted control in the help texts`
+
+  > Validation (2026-12-23), 1920×1080 : `--capture-ui-screens`, deux passes identiques au pixel sur les 10 images ; contre `c4`, sept images identiques et trois changées, dans les seules lignes de texte : `ui-help` (lignes 584 à 605 et 710 à 731), `ui-pause` (502 à 550), `ui-race-finished` (640 à 729). Aucun débordement : la pause et la fin de course restent sur deux lignes dans leur cadre. La ligne de la caméra dans l'aide est désormais la plus longue et finit à x = 1883 sur 1920 ; sa position et son échelle suivent la largeur de la fenêtre, elle tient donc de même aux autres résolutions (déduit du code, non capturé). Images dans `artifacts/engine-2a872be57/t22/ref/ui-a/`, à montrer à l'auteur. Contrôles à 0.
 
 ## 3. Textes périmés
 
