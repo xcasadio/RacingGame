@@ -91,7 +91,7 @@ The game and the editor load every model, material and texture of the race by as
 
 Run-time state that is not cooked:
 
-- **Car paint.** Each car index takes a private copy of `StaticModel.Car`. The slots that sample the car texture (base texture `Texture.RacerCar` in the cooked material) get, in that copy only, a copy of their material with a new id and the painted or unpainted texture of `CarPaint`, which re-colours the `RacerCar*` image for the chosen colour. The painted-or-not rule is the one of the legacy game, applied to the slot name; the cooker's `--verify` checks it against the recipes.
+- **Car paint.** Each car index takes a private copy of `StaticModel.Car`. The slots that sample the car texture (base texture `Texture.RacerCar` in the cooked material) get, in that copy only, a copy of their material with a new id and the painted or unpainted texture of `CarPaint`, which re-colours the `RacerCar*` image for the chosen colour. A slot is painted when its cooked material has a clear coat (`LegacyCarVisualFactory.IsPaintSlot`): the car paint is the only family with one. The cooker's `--verify` checks it against the recipes.
 - **Start light.** `RaceStartLight` switches its component between `StaticModel.StartLight`, `StartLight2` and `StartLight3` during the countdown.
 - **Track generators.** The road, tunnel, terrain, rail and column meshes are still built in code; their material comes from `material_asset_id`, a cooked `Material.Track.<Role>` by default. The tunnels always use `Material.Track.RoadTunnel`, which the road generator holds as a constant, not as a serialized property.
 
