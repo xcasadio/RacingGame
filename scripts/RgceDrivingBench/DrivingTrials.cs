@@ -1,0 +1,400 @@
+using System.Globalization;
+using Microsoft.Xna.Framework;
+using RacingGame.Gameplay.Components;
+using RacingGame.Gameplay.Track;
+
+namespace RgceDrivingBench;
+
+/// <summary>The trials of the bench: each one drives a new car and writes what its position did.</summary>
+internal sealed class DrivingTrials
+{
+    private const float Frame = 1f / 60f;
+    private const float GuardRailInset = 0.25f;
+
+    private readonly BenchReport _report;
+    // Wide enough for every circle and every run up to a guard rail; long enough for a minute at top speed.
+    private readonly BenchTrack _plain = BenchTrack.CreateStraight(6000f, 2000f);
+
+    public DrivingTrials(BenchReport report)
+    {
+        _report = report;
+    }
+
+    public void RunStraightLine(int carIndex, VehicleDrivingMode mode)
+    {
+        CarTargets targets = BenchTargets.Cars[carIndex];
+        string name = Name(carIndex, mode);
+
+        BenchCar car = CreateOnPlain(carIndex, mode);
+        car.Step(0f, 0f);
+        _report.AtMost(name + " rest", "tachometer", car.Tachometer, 0.001f);
+        car = CreateOnPlain(carIndex, mode);
+        WriteLaunch(name + " forward", car, 1f, targets.Forward, BenchTargets.ForwardJudgedFrom(mode), BenchTargets.SpeedTolerance(mode), BenchTargets.DistanceTolerance(mode));
+        while (car.Time < 60f)
+        {
+            car.Step(1f, 0f);
+        }
+
+        _report.Near(name + " top speed", "world mph", car.WorldMph, targets.TopSpeedMph, BenchTargets.TopSpeedTolerance(mode));
+        _report.Note(name + " top speed", "world units/s", car.WorldSpeed);
+        WriteMeterGap(name + " top speed", car);
+
+        WriteSlowdown(name + " brake", car, -1f, targets.Brake, BenchTargets.DistanceTolerance(mode), judged: true);
+
+        car = CreateOnPlain(carIndex, mode, start: 2900f);
+        Accelerate(car, 40f);
+        WriteSlowdown(name + " coast", car, 0f, targets.Coast, BenchTargets.DistanceTolerance(mode), judged: mode == VehicleDrivingMode.Arcade);
+
+        car = CreateOnPlain(carIndex, mode, start: 0f);
+        WriteLaunch(name + " reverse", car, -1f, targets.Reverse, 2f, BenchTargets.ReverseSpeedTolerance(mode), BenchTargets.ReverseDistanceTolerance(mode));
+        while (car.Time < 40f)
+        {
+            car.Step(-1f, 0f);
+        }
+
+        _report.Near(name + " reverse top speed", "world mph", car.WorldMph, targets.ReverseTopSpeedMph, BenchTargets.TopSpeedTolerance(mode));
+        _report.Note(name + " reverse top speed", "world units/s", car.WorldSpeed);
+        WriteMeterGap(name + " reverse top speed", car);
+    }
+
+    public void RunTurns(int carIndex, VehicleDrivingMode mode)
+    {
+        string name = Name(carIndex, mode);
+        float[] entries = [.. BenchTargets.TurnEntryMph, BenchTargets.Cars[carIndex].TopSpeedMph];
+        for (int entry = 0; entry < entries.Length; entry++)
+        {
+            float entryMph = entries[entry];
+            string at = $"{name} turn {entryMph.ToString("0", CultureInfo.InvariantCulture)}";
+            if (mode == VehicleDrivingMode.Arcade)
+            {
+                RunArcadeTurn(at, carIndex, entryMph);
+            }
+            else
+            {
+                for (int index = 0; index < BenchTargets.SimulationTurnLocks.Length; index++)
+                {
+                    float steering = BenchTargets.SimulationTurnLocks[index];
+                    RunSimulationTurn(
+                        $"{at} lock {steering.ToString("0.0", CultureInfo.InvariantCulture)}",
+                        carIndex,
+                        entryMph,
+                        steering,
+                        BenchTargets.SimulationTurnRadius[carIndex][entry][index]);
+                }
+            }
+        }
+
+        BenchCar parked = CreateOnPlain(carIndex, mode);
+        Vector3 heading = parked.Forward;
+        for (int frame = 0; frame < 120; frame++)
+        {
+            parked.Step(0f, 1f);
+        }
+
+        _report.AtMost(name + " parked", "heading change deg", MathF.Abs(HeadingChange(heading, parked.Forward)) * 180f / MathF.PI, 0.01f);
+
+        BenchCar reversing = CreateOnPlain(carIndex, mode);
+        for (int frame = 0; frame < 180; frame++)
+        {
+            reversing.Step(-1f, 0f);
+        }
+
+        float reverseRate = 0f;
+        for (int frame = 0; frame < 60; frame++)
+        {
+            heading = reversing.Forward;
+            reversing.Step(-1f, 1f);
+            reverseRate = HeadingChange(heading, reversing.Forward) / Frame;
+        }
+
+        // Forward, this lock turns left (a positive rate).
+        _report.AtMost(name + " reverse turn", "rate rad/s", reverseRate, -0.05f);
+        if (mode == VehicleDrivingMode.Arcade)
+        {
+            _report.Near(name + " reverse turn", "rate rad/s", reverseRate, -0.75f * BenchTargets.TurnRate, 0.05f);
+        }
+    }
+
+    public void RunGuardRails(int carIndex, VehicleDrivingMode mode)
+    {
+        foreach (float angle in new[] { 20f, 90f })
+        {
+            string at = $"{Name(carIndex, mode)} rail {angle.ToString("0", CultureInfo.InvariantCulture)} deg";
+            float radians = MathHelper.ToRadians(angle);
+            Vector3 heading = Vector3.Transform(Vector3.Forward, Quaternion.CreateFromAxisAngle(Vector3.Up, radians));
+            Vector3 side = Vector3.Cross(Vector3.Up, Vector3.Forward);
+            float runUp = 1500f;
+            Vector3 start = (side * (2000f - (runUp * MathF.Sin(radians)))) + (Vector3.Backward * runUp * 0.5f * MathF.Cos(radians));
+            var car = new BenchCar(carIndex, mode, _plain, start, heading);
+            float railOffset = 2000f - GuardRailInset;
+            float speed = 0f;
+            int frames = 0;
+            while (car.OuterCornerOffset(out _) < railOffset - 1.5f && frames++ < 60 * 90)
+            {
+                speed = car.WorldMph;
+                car.Step(1f, 0f);
+            }
+
+            _report.Note(at, "speed before mph", speed);
+            float outermost = 0f;
+            float maximumPenetration = 0f;
+            for (int frame = 0; frame < 60; frame++)
+            {
+                car.Step(1f, 0f);
+                outermost = car.OuterCornerOffset(out _);
+                maximumPenetration = MathF.Max(maximumPenetration, outermost - railOffset);
+                if (frame == 14)
+                {
+                    _report.Note(at, "speed after 0.25 s mph", car.WorldMph);
+                }
+            }
+
+            _report.AtMost(at, "past the rail units", maximumPenetration, 0.05f);
+            Vector3 stoppedAt = car.Position;
+            if (angle >= 45f)
+            {
+                _report.AtMost(at, "speed after 1 s mph", car.WorldMph, 3f);
+            }
+            else
+            {
+                _report.AtMost(at, "speed after 1 s mph", car.WorldMph, speed * 0.98f);
+                _report.AtLeast(at, "speed after 1 s mph", car.WorldMph, 3f);
+            }
+
+            for (int frame = 0; frame < 180; frame++)
+            {
+                car.Step(-1f, 0f);
+            }
+
+            _report.AtLeast(at, "backed away units", Vector3.Distance(stoppedAt, car.Position), 5f);
+        }
+    }
+
+    public void RunCadences(int carIndex, VehicleDrivingMode mode)
+    {
+        (float Mph, float Units, float BrakeUnits) reference = RunCadence(carIndex, mode, 60);
+        foreach (int cadence in new[] { 30, 144 })
+        {
+            (float Mph, float Units, float BrakeUnits) run = RunCadence(carIndex, mode, cadence);
+            string at = $"{Name(carIndex, mode)} at {cadence} fps";
+            _report.Near(at, "mph after 10 s", run.Mph, reference.Mph, BenchTargets.CadenceTolerance);
+            _report.Near(at, "units after 10 s", run.Units, reference.Units, BenchTargets.CadenceTolerance);
+            _report.Near(at, "units braking 2 s", run.BrakeUnits, reference.BrakeUnits, BenchTargets.CadenceTolerance);
+        }
+    }
+
+    /// <summary>Drives over the end of a track and over its start, in both directions, and asks for steady progress.</summary>
+    public void RunStartLine(BenchTrack track, int carIndex, VehicleDrivingMode mode)
+    {
+        foreach (int direction in new[] { 1, -1 })
+        {
+            string at = $"{Name(carIndex, mode)} {track.Name} {(direction > 0 ? "onward" : "backward")}";
+            int startIndex = track.WrapIndex(direction > 0 ? track.Centers.Count - 20 : 20);
+            RaceTrackSurfaceSample road = track.Sample(track.Centers[startIndex]);
+            var car = new BenchCar(carIndex, mode, track, track.Centers[startIndex], road.Forward * direction);
+            var pilot = new Autopilot(car, direction);
+            float slowestAfterLaunch = float.MaxValue;
+            float fastest = 0f;
+            float largestJump = 0f;
+            for (int frame = 0; frame < 60 * 12; frame++)
+            {
+                car.Step(Autopilot.HoldSpeed(car, 80f), pilot.Steering(14f));
+                if (car.Time > 4f)
+                {
+                    slowestAfterLaunch = MathF.Min(slowestAfterLaunch, car.WorldMph);
+                }
+
+                fastest = MathF.Max(fastest, car.WorldMph);
+
+                largestJump = MathF.Max(largestJump, car.WorldSpeed / MathF.Max(MathF.Abs(car.MeterSpeed), 1f));
+            }
+
+            int reached = track.Sample(car.Position).SegmentIndex;
+            int half = track.Centers.Count / 2;
+            float past = direction > 0
+                ? (reached < half ? reached : reached - track.Centers.Count)
+                : (reached > half ? track.Centers.Count - reached : -reached);
+            _report.AtLeast(at, "points past the line", past, 5f);
+            _report.AtLeast(at, "slowest / fastest", slowestAfterLaunch / fastest, 0.6f);
+            _report.AtMost(at, "largest jump / speed", largestJump, 1.35f);
+        }
+    }
+
+    private (float Mph, float Units, float BrakeUnits) RunCadence(int carIndex, VehicleDrivingMode mode, int cadence)
+    {
+        BenchCar car = CreateOnPlain(carIndex, mode);
+        for (int frame = 0; frame < cadence * 10; frame++)
+        {
+            car.Step(1f, 0f, 1f / cadence);
+        }
+
+        float mph = car.WorldMph;
+        float units = car.Distance;
+        for (int frame = 0; frame < cadence * 2; frame++)
+        {
+            car.Step(-1f, 0f, 1f / cadence);
+        }
+
+        return (mph, units, car.Distance - units);
+    }
+
+    private void RunArcadeTurn(string at, int carIndex, float entryMph)
+    {
+        BenchCar car = CreateOnPlain(carIndex, VehicleDrivingMode.Arcade);
+        Accelerate(car, 40f, entryMph);
+        float rateAtQuarter = 0f;
+        float rateAtHalf = 0f;
+        float startDistance = 0f;
+        float startTime = 0f;
+        float heading = 0f;
+        for (int frame = 1; frame <= 180; frame++)
+        {
+            Vector3 before = car.Forward;
+            car.Step(car.MeterMph < entryMph ? 1f : 0f, 1f);
+            float change = HeadingChange(before, car.Forward);
+            rateAtQuarter = frame == 15 ? change / Frame : rateAtQuarter;
+            rateAtHalf = frame == 30 ? change / Frame : rateAtHalf;
+            if (frame == 120)
+            {
+                startDistance = car.Distance;
+                startTime = car.Time;
+                heading = 0f;
+            }
+            else if (frame > 120)
+            {
+                heading += change;
+            }
+        }
+
+        float rate = heading / (car.Time - startTime);
+        float speed = (car.Distance - startDistance) / (car.Time - startTime);
+        _report.Near(at, "rate at 0.25 s rad/s", rateAtQuarter, BenchTargets.TurnRateAtQuarterSecond, 0.10f);
+        _report.Near(at, "rate at 0.50 s rad/s", rateAtHalf, BenchTargets.TurnRateAtHalfSecond, 0.10f);
+        _report.Near(at, "rate rad/s", rate, BenchTargets.TurnRate, 0.05f);
+        _report.Near(at, "radius units", speed / rate, entryMph * BenchTargets.UnitsPerSecondPerMph / BenchTargets.TurnRate, 0.05f);
+    }
+
+    // The path does not depend on the speed scale when forces follow it, so the window is a distance and not a time.
+    private void RunSimulationTurn(string at, int carIndex, float entryMph, float steering, float targetRadius)
+    {
+        BenchCar car = CreateOnPlain(carIndex, VehicleDrivingMode.Simulation);
+        Accelerate(car, 60f, entryMph * 0.995f);
+        float entered = car.Distance;
+        float heading = 0f;
+        float mph = 0f;
+        int samples = 0;
+        while (car.Distance - entered < 60f && car.Time < 120f && (samples == 0 || car.WorldMph > 1f))
+        {
+            Vector3 before = car.Forward;
+            float distanceBefore = car.Distance;
+            car.Step(car.MeterMph < entryMph ? 1f : 0f, steering);
+            if (distanceBefore - entered >= 20f)
+            {
+                heading += HeadingChange(before, car.Forward) / (car.Distance - distanceBefore);
+                mph += car.MeterMph;
+                samples++;
+            }
+        }
+
+        _report.Note(at, "mph in the turn", mph / samples);
+        _report.Near(at, "radius units", samples / heading, targetRadius, BenchTargets.SimulationTurnRadiusTolerance);
+    }
+
+    private void WriteLaunch(string at, BenchCar car, float throttle, LaunchPoint[] targets, float judgedFrom, float speedTolerance, float distanceTolerance)
+    {
+        float largestGap = 0f;
+        foreach (LaunchPoint target in targets)
+        {
+            int frames = (int)MathF.Round((target.Seconds - car.Time) * 60f);
+            for (int frame = 0; frame < frames; frame++)
+            {
+                car.Step(throttle, 0f);
+                if (car.Time > 1f)
+                {
+                    largestGap = MathF.Max(largestGap, MeterGap(car));
+                }
+            }
+
+            string seconds = target.Seconds.ToString("0", CultureInfo.InvariantCulture) + " s";
+            if (target.Seconds >= judgedFrom)
+            {
+                _report.Near(at, "world mph at " + seconds, car.WorldMph, target.Mph, speedTolerance);
+                _report.Near(at, "units at " + seconds, car.Distance, target.Units, distanceTolerance);
+            }
+            else
+            {
+                _report.Note(at, "world mph at " + seconds, car.WorldMph);
+                _report.Note(at, "units at " + seconds, car.Distance);
+            }
+
+            _report.Note(at, "shown mph at " + seconds, car.MeterMph);
+        }
+
+        _report.AtMost(at, "shown/world gap", largestGap, BenchTargets.MeterTolerance);
+    }
+
+    private void WriteSlowdown(string at, BenchCar car, float throttle, SlowdownPoint[] targets, float tolerance, bool judged)
+    {
+        float from = car.WorldSpeed;
+        float startTime = car.Time;
+        float startDistance = car.Distance;
+        foreach (SlowdownPoint target in targets)
+        {
+            string to = $"to {target.Fraction.ToString("0%", CultureInfo.InvariantCulture)}";
+            float limit = from * target.Fraction;
+            float speedBefore = car.WorldSpeed;
+            while (car.WorldSpeed > limit && car.Time - startTime < 60f)
+            {
+                speedBefore = car.WorldSpeed;
+                car.Step(throttle, 0f);
+            }
+
+            // The moment inside the last frame.
+            float excess = speedBefore > car.WorldSpeed ? (limit - car.WorldSpeed) / (speedBefore - car.WorldSpeed) : 0f;
+            float seconds = car.Time - startTime - (excess * Frame);
+            float units = car.Distance - startDistance - (excess * Frame * car.WorldSpeed);
+            if (judged)
+            {
+                _report.Near(at, "seconds " + to, seconds, target.Seconds, tolerance);
+                _report.Near(at, "units " + to, units, target.Units, tolerance);
+            }
+            else
+            {
+                _report.Note(at, "seconds " + to, seconds);
+                _report.Note(at, "units " + to, units);
+            }
+        }
+    }
+
+    private void WriteMeterGap(string at, BenchCar car)
+    {
+        _report.Note(at, "shown mph", car.MeterMph);
+        _report.AtMost(at, "shown/world gap", MeterGap(car), BenchTargets.MeterTolerance);
+    }
+
+    private static float MeterGap(BenchCar car) => MathF.Abs(car.MeterMph - car.WorldMph) / MathF.Max(car.WorldMph, 0.001f);
+
+    private static void Accelerate(BenchCar car, float seconds, float untilMph = float.MaxValue)
+    {
+        float end = car.Time + seconds;
+        while (car.Time < end && car.MeterMph < untilMph)
+        {
+            car.Step(1f, 0f);
+        }
+    }
+
+    private BenchCar CreateOnPlain(int carIndex, VehicleDrivingMode mode, float start = 2900f)
+    {
+        return new BenchCar(carIndex, mode, _plain, new Vector3(0f, 0f, start), Vector3.Forward);
+    }
+
+    private static float HeadingChange(Vector3 from, Vector3 to)
+    {
+        return MathF.Atan2(Vector3.Cross(from, to).Y, Vector3.Dot(from, to));
+    }
+
+    private static string Name(int carIndex, VehicleDrivingMode mode)
+    {
+        return $"{(mode == VehicleDrivingMode.Arcade ? "arcade" : "sim")} car-{carIndex + 1}";
+    }
+}

@@ -33,11 +33,14 @@ Les lots D, E, F, G, H et la tâche 1.4 avancent en parallèle, chacun dans son 
 
 ## 1. Préparation
 
-- [ ] ⏳ 1.1 Créer le banc `scripts/RgceDrivingBench` (design, décision 9) : ligne droite, trois pistes réelles, essais d'accélération, de vitesse maximale, de freinage, de recul, de roue libre, de virage, de choc et de passage de la ligne de départ, cadences 30, 60 et 144, cibles du design dans un fichier du banc, `--report-only`. Ajouter l'`InternalsVisibleTo` et l'accesseur `internal` de `TrackPhysicsProfile`.
+- [x] ✅ 1.1 Créer le banc `scripts/RgceDrivingBench` (design, décision 9) : ligne droite, trois pistes réelles, essais d'accélération, de vitesse maximale, de freinage, de recul, de roue libre, de virage, de choc et de passage de la ligne de départ, cadences 30, 60 et 144, cibles du design dans un fichier du banc, `--report-only`. Ajouter l'`InternalsVisibleTo` et l'accesseur `internal` de `TrackPhysicsProfile`.
 
   Dépend de : rien.
   Validation : deux passes identiques à l'octet ; aucun fichier écrit hors du dossier de sortie. Sur l'état actuel, le banc relève environ 36 u/s en arcade à 275 mph et montre la perte de 15 à 16 % de la simulation ; il sort en 1 sans `--report-only`. Si une classe ne se construit pas sans fenêtre, écrire laquelle et s'arrêter. Relevé gardé sous `artifacts/restore-original-speed-scale/before/`. Contrôles.
   Commit : `test(racing-casa): measure the driving in world units without a window`
+
+  > **Validation (2026-12-23).** Le banc écrit 501 contrôles, dont 348 manqués sur l'état actuel : il sort en 1, et en 0 avec `--report-only`. Deux passes donnent les mêmes octets ; le seul fichier écrit est celui de `--out`. À 275 mph affichés, la voiture 2 avance de 36,0 u/s en arcade et de 31,7 u/s en simulation, au lieu des 38 attendus : 16 % de perte. En recul, elle avance de 12,0 et 10,1 u/s pour 87 à 92 mph affichés. Relevé : `artifacts/restore-original-speed-scale/before/driving-bench.txt`. Deux builds et contrôles du §5 : 0 erreur, 0 écart.
+  > **Précisions techniques.** Toutes les classes se construisent sans fenêtre. L'accesseur existait déjà en lecture ; il reçoit un `set` `internal`, pour la ligne droite du banc. Celle-ci fait 6000 u et non 4000, car la voiture 1 parcourt plus de 4000 u en 60 s. Les cibles portent deux décimales de plus que les tableaux du design, qu'elles redonnent une fois arrondies : la formule de l'original a été recalculée à part. Le banc relève aussi les rayons de la simulation, que la tâche 3.3 doit garder.
 
 - [ ] ⏳ 1.2 Écrire l'ADR-0053 (échelle unique, loi arcade de l'original, simulation réglée, écarts de la décision 4, dont celui des commandes de frein) et sa ligne d'index.
 

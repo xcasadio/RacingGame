@@ -16,6 +16,8 @@
     <InternalsVisibleTo Include="RacingGameCasaEngine" />
     <!-- The asset cooker (scripts/RgceAssetCooker) uses the game's internal import profile and world constructors. -->
     <InternalsVisibleTo Include="RgceAssetCooker" />
+    <!-- The driving bench (scripts/RgceDrivingBench) runs the vehicle solvers without a window. -->
+    <InternalsVisibleTo Include="RgceDrivingBench" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\CasaEngine\CasaEngine\CasaEngine.csproj" />

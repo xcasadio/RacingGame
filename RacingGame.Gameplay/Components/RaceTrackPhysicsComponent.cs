@@ -37,8 +37,8 @@ public sealed class RaceTrackPhysicsComponent : EntityComponent
         ShoulderDeceleration = other.ShoulderDeceleration;
     }
 
-    /// <summary>The road profile; null until the component is initialized, or when its assets cannot be resolved.</summary>
-    internal RaceTrackPhysicsProfile? TrackPhysicsProfile { get; private set; }
+    /// <summary>The road profile; null until the component is initialized, or when its assets cannot be resolved. The driving bench sets its own.</summary>
+    internal RaceTrackPhysicsProfile? TrackPhysicsProfile { get; set; }
 
     public float ShoulderWidth { get; set; } = 2.5f;
 
