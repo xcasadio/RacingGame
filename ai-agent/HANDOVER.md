@@ -334,7 +334,7 @@ Plan `ai-agent/tasks/rgce-original-race-camera-tasks.md`, approuvé par l'auteur
   - **Jeu** : `3654299` pointe dessus. Les images changent d'un niveau sur quelques centaines de pixels, à cause de l'échantillonnage « seamless » de l'irradiance arrivé en amont.
   - **Référence du banc** : `c2` (`artifacts/original-race-camera/c2/` du worktree), copie de `m1`, adoptée par l'auteur.
   - **Branches** : `main` du moteur avance à `160c8566c` et `remaster` à la tête de `chantier/rgce-original-race-camera`, puis les deux sont poussés.
-  - **Fait le 2026-11-30** : `c2` copiée dans `artifacts/` du checkout principal, et le juge y pointe.
+  - **Fait le 2026-11-30** : `c2` copiée dans `artifacts/` du checkout principal, et le juge de `artifacts/render-on-engine-f1676/` y a été pointé. La référence a changé depuis (`c3`, puis `c4`).
 
 ## 21. Le soleil et son lens flare de l'original, occulté par le moteur (2026-11-30 au 2026-12-02)
 
@@ -355,6 +355,6 @@ Plan `ai-agent/tasks/rgce-engine-2a872be57-tasks.md`, approuvé par l'auteur le 
 
 - **Fusion** (`b8795e0`) : `origin/chantier/rgce-render-on-engine-f1676b747` rejoint la ligne de `remaster`, avec la lecture glTF par le lecteur unique du moteur, dans le cuiseur. Son ADR, numérotée 0047 des deux côtés, devient ADR-0050.
 - **Moteur** (`2b1238c`) : `a5503a5df` → `2a872be57` (686 commits), MGUI `8e119b83`. Aucun code du jeu à changer au-delà de la fusion ; 12917 tests du moteur réussis.
-- **Banc** : nouvelle référence `c4` (`artifacts/original-race-camera/c4/` du worktree, hors version), adoptée par l'auteur le 2026-12-23. Contre `c3` : les lignes pointillées des arêtes du ciel ont disparu, le chrono de `ui-race-hud` affiche un centième de plus, et un grain d'un niveau change ailleurs. Scripts : `artifacts/engine-2a872be57/scripts/`.
+- **Banc** : nouvelle référence `c4` (`artifacts/original-race-camera/c4/` du worktree, hors version), adoptée par l'auteur le 2026-12-23. Contre `c3` : les lignes pointillées des arêtes du ciel ont disparu, le chrono de `ui-race-hud` affiche un centième de plus, et un grain change ailleurs, presque toujours d'un niveau, jusqu'à 17 sur quelques pixels. Vérification indépendante : code, builds et banc CONFIRMED ; quatre formulations corrigées. Scripts : `artifacts/engine-2a872be57/scripts/`.
 - **Suite demandée par l'auteur** : passer le jeu à OpenSpec, comme le moteur.
 - **Reste à l'auteur** : avance de `remaster` et push ; copie de `c4` dans le checkout principal ; validation des ADR `Proposed`.

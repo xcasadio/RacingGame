@@ -10,7 +10,7 @@ Hors périmètre : utiliser les nouveautés du moteur (brouillard, animations d'
 
 ## État vérifié (2026-12-23)
 
-- `origin/remaster` = `0072b12`, moteur `a5503a5df`. `origin/main` du moteur = `2a872be57`, descendant direct : 686 commits, 1098 fichiers ; 15 fichiers de shader changés ou ajoutés sous `CasaEngine/Content/Shaders`, dont `LitPbr.fx`, `ShadowDepth.fx` et `SceneDepth.fx` ; MGUI passe de `2f9773d0` à `8e119b83`.
+- `origin/remaster` = `0072b12`, moteur `a5503a5df`. `origin/main` du moteur = `2a872be57`, descendant direct : 686 commits, 1098 fichiers ; 16 fichiers de shader changés ou ajoutés sous `CasaEngine/Content/Shaders`, dont `LitPbr.fx`, `ShadowDepth.fx` et `SceneDepth.fx` ; MGUI passe de `2f9773d0` à `8e119b83`.
 - Le moteur n'a plus `GltfStaticModelReader`, que `remaster` utilise (`RacingGame.Gameplay/Import/LegacyGltfModelReader.cs:22`) : `remaster` ne peut pas compiler tel quel sur ce moteur.
 - L'adaptation existe déjà : `origin/chantier/rgce-render-on-engine-f1676b747` (`f01137f`, moteur `99903019a`) a 6 commits absents de `remaster` (lecteur glTF unique dans le cuiseur, `picture_scale` des mondes, filtrage « seamless » du ciel dans le moteur). Plan de ce travail : `rgce-engine-single-gltf-reader-tasks.md`.
 - Fusion d'essai (`git merge-tree`) : 3 conflits, `RacingGameCasaEngine/Program.cs`, `ai-agent/README.md`, `docs/decisions/README.md`.
@@ -24,7 +24,7 @@ Hors périmètre : utiliser les nouveautés du moteur (brouillard, animations d'
 |---|---|
 | P1 | Le moteur visé est figé à `2a872be57`, même si `origin/main` avance pendant le travail. |
 | P2 | Fusion de `origin/chantier/rgce-render-on-engine-f1676b747`, sans rebase. |
-| P3 | L'ADR de la lecture glTF devient ADR-0050 ; la caméra garde 0047, déjà citée par 0048, 0049 et le HANDOVER. Seuls le numéro, le nom du fichier et les renvois changent. |
+| P3 | L'ADR de la lecture glTF devient ADR-0050 ; la caméra garde 0047, déjà citée par le HANDOVER, `RacingGameCasaEngine/Assets/README.md` et `ChaseCameraRigComponent.cs`. Seuls le numéro, le nom du fichier et les renvois changent. |
 | P4 | Une rupture du moteur qui se corrige mécaniquement est corrigée dans le jeu. Toute autre rupture, ou un défaut du moteur : ⚠️ et question à l'auteur. |
 | P5 | Une image qui diffère de `c3` : cause cherchée, écart mesuré et montré ; l'auteur décide d'une nouvelle référence. |
 | P6 | Travail dans le worktree `rgce-original-race-camera`, branche `chantier/rgce-engine-2a872be57`. Le checkout principal n'est pas touché. |
@@ -60,17 +60,19 @@ Hors périmètre : utiliser les nouveautés du moteur (brouillard, animations d'
 
 > Mesure (2026-12-23), en attente de la décision de l'auteur (P5, O1). Banc complet sur T1 (moteur `99903019a`) et T2 : `-a` = `-b` partout, aucun avertissement, réglages utilisateur inchangés, audits de voitures identiques à `c3`.
 > - **Contre `c3`** : 70 images sur 76 diffèrent. Écart moyen au plus : vues 0,0018 niveau, tunnels 0,0015, écrans 0,0429, audits de piste 0,0080 ; au plus 0,49 % des pixels d'une image.
-> - **Origine** : presque tout vient de T1. (a) les arêtes du cube du ciel, sans les lignes pointillées de `c3` (filtrage « seamless » du moteur) ; (b) le chrono de `ui-race-hud`, 0:01.01 au lieu de 0:01.00, cause probable et non prouvée : l'interface dessine l'état de l'image courante (ADR-0309 et 0312 du moteur) ; (c) un grain d'un niveau, attribué par hypothèse au même filtrage dans l'éclairage par l'environnement.
+> - **Origine** : presque tout vient de T1. (a) les arêtes du cube du ciel, sans les lignes pointillées de `c3` (filtrage « seamless » du moteur) ; (b) le chrono de `ui-race-hud`, 0:01.01 au lieu de 0:01.00, cause probable et non prouvée : l'interface dessine l'état de l'image courante (ADR-0309 et 0312 du moteur) ; (c) un grain, presque toujours d'un niveau et jusqu'à 17 sur quelques pixels, attribué par hypothèse au même filtrage dans l'éclairage par l'environnement.
 > - **T2 contre T1** : 36 images sur 76 identiques ; ailleurs, au plus 336 pixels, écart moyen 0.0001 et écart maximal 14 (`t2/diff-t1.txt`).
 > - **Export de scène** : identique à `c3` une fois retirés dix champs nouveaux du moteur (transformation des UV, biais de profondeur), tous à leur valeur neutre. `compare_race_scene_exports.py` sort 1 pour cette seule raison.
 > - Planche : `artifacts/engine-2a872be57/t2/ecarts-c3.png`.
 
 > Décision de l'auteur (2026-12-23, « Oui, adopter ») : les images de T2 deviennent la référence `c4` (`artifacts/original-race-camera/c4/` du worktree, hors version). `c3` est gardée. Le juge passe sur `c4` et échoue toujours contre `c3`.
 
-### 🚧 T4 — Vérification indépendante et clôture
+### ✅ T4 — Vérification indépendante et clôture
 
 - Un vérificateur neuf rejoue builds, contrôles du cuiseur et une partie du banc. Passation et index mis à jour, y compris la ligne périmée sur la copie de `c2`.
 - Commit : `docs(ai-agent): close the move to the engine 2a872be57`
+
+> Validation (2026-12-23), vérificateur neuf (opus) : fusion, builds, contrôles et banc **CONFIRMED** (rebuild complet, `views-linear`, `tunnel-linear` et `ui` rejoués : 28 images identiques à `c4` en `-a` et `-b`). Documents **REFUTED** sur quatre formulations, sans P0 à P2, corrigées ensuite dans ce commit : F1 (grain : pas toujours d'un seul niveau), F2 (qui cite l'ADR-0047), F3 (16 fichiers de shader et non 15), F4 (juge et `c2` au passé). Non rejoués par lui : `views-legacy`, `tunnel-legacy`, `audit`, `smoke`, `export`, audits de voitures, tests du moteur.
 
 ## Suite demandée par l'auteur
 
