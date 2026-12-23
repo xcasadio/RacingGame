@@ -196,6 +196,7 @@ internal sealed class DrivingTrials
 
     public void RunCadences(int carIndex, VehicleDrivingMode mode)
     {
+        RunLongFrame(carIndex, mode);
         (float Mph, float Units, float BrakeUnits) reference = RunCadence(carIndex, mode, 60);
         foreach (int cadence in new[] { 30, 144 })
         {
@@ -349,6 +350,24 @@ internal sealed class DrivingTrials
     {
         string[] parts = time.Split(':');
         return (int.Parse(parts[0], CultureInfo.InvariantCulture) * 60) + float.Parse(parts[1], CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>One frame of half a second, 20 units before a guard rail at full speed.</summary>
+    private void RunLongFrame(int carIndex, VehicleDrivingMode mode)
+    {
+        string at = $"{Name(carIndex, mode)} 0.5 s frame";
+        Vector3 side = Vector3.Cross(Vector3.Up, Vector3.Forward);
+        var car = new BenchCar(carIndex, mode, _plain, side * 500f, side);
+        float railOffset = 2000f - GuardRailInset;
+        while (car.OuterCornerOffset(out _) < railOffset - 20f && car.Time < 90f)
+        {
+            car.Step(1f, 0f);
+        }
+
+        _report.Note(at, "speed before mph", car.WorldMph);
+        car.Step(1f, 0f, 0.5f);
+        _report.AtMost(at, "past the rail units", car.OuterCornerOffset(out _) - railOffset, 0.05f);
+        _report.AtMost(at, "shown mph after", car.MeterMph, 3f);
     }
 
     private (float Mph, float Units, float BrakeUnits) RunCadence(int carIndex, VehicleDrivingMode mode, int cadence)

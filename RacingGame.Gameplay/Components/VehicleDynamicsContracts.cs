@@ -278,6 +278,13 @@ internal sealed class VehicleDynamicsExecutionContext
         WheelStates = wheelStates;
     }
 
+    /// <summary>The same car and inputs for a step of another length; the runtime states are shared, not copied.</summary>
+    public VehicleDynamicsExecutionContext WithElapsedTime(float elapsedTime)
+    {
+        return new VehicleDynamicsExecutionContext(
+            Car, State, elapsedTime, Input, TrackPhysics, Session, Profile, Telemetry, TransmissionDefinition, TransmissionState, Chassis, WheelDefinitions, WheelStates);
+    }
+
     public Entity Car { get; }
 
     public RaceCarStateComponent State { get; }

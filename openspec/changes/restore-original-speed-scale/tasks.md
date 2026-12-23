@@ -134,11 +134,13 @@ Les lots D, E, F, G, H et la tâche 1.4 avancent en parallèle, chacun dans son 
 
 ## 4. Pas de calcul et roues
 
-- [ ] ⏳ 4.1 Découper une image longue en pas de 1/60 s au plus (décision 7).
+- [x] ✅ 4.1 Découper une image longue en pas de 1/60 s au plus (décision 7).
 
   Dépend de : 1.3.
   Validation : à 60 images par seconde, sortie du banc identique à l'octet ; à 30, écart de 2 % au plus ; une image de 0,5 s vers une glissière ne la traverse pas. Contrôles.
   Commit : `fix(racing-casa): split long frames into fixed driving steps`
+
+  > **Validation (2026-12-23).** Banc complet : 585 contrôles, 0 manqué. À 60 et 144 images par seconde, toutes les lignes, courses comprises, sont identiques à l'octet à celles d'avant la tâche. À 30, l'écart de distance passe de 1,4 % au plus à 0,0 %, celui de vitesse à moins de 0,1 %. Nouvel essai : une image de 0,5 s à 20 u d'une glissière, à la vitesse maximale (240 à 275 mph), ne la traverse pas, dans les deux modes. Contrôles : 0 erreur, 0 écart.
 
 - [ ] ⏳ 4.2 Tourner les roues visibles comme dans l'original (décision 8).
 
