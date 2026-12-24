@@ -68,11 +68,19 @@ internal static class Program
         var report = new BenchReport();
         var trials = new DrivingTrials(report);
         ForEachCar(sections, "straight", "Straight line", report, trials.RunStraightLine);
-        ForEachCar(sections, "turn", "Turns", report, trials.RunTurns);
+        ForEachCar(sections, "turn", "Turns", report, (car, mode) =>
+        {
+            trials.RunTurns(car, mode);
+            trials.RunOpenRoadSteering(car, mode);
+        });
         ForEachCar(sections, "rail", "Guard rails", report, trials.RunGuardRails);
-        ForEachCar(sections, "slide", "Slides along a guard rail", report, trials.RunRailSlides);
+        BenchTrack[] tracks = sections.Contains("slide") || sections.Contains("line") || sections.Contains("race") ? TrackNames.Select(BenchTrack.Load).ToArray() : [];
+        ForEachCar(sections, "slide", "Slides along a guard rail", report, (car, mode) =>
+        {
+            trials.RunRailSlides(car, mode);
+            trials.RunAuditTurn(tracks[0], car, mode);
+        });
         ForEachCar(sections, "cadence", "Frame rates", report, trials.RunCadences);
-        BenchTrack[] tracks = sections.Contains("line") || sections.Contains("race") ? TrackNames.Select(BenchTrack.Load).ToArray() : [];
         if (sections.Contains("line"))
         {
             report.Section("Road surface");

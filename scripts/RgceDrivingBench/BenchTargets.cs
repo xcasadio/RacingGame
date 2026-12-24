@@ -107,6 +107,33 @@ internal static class BenchTargets
     /// </summary>
     public const float RailSpeedTolerance = 0.15f;
 
+    /// <summary>
+    /// The turn of the car profile audit in the original: three seconds of full throttle from the start of Beginner, then 0.45 of
+    /// the lock to the left and 0.65 of the throttle for 1.75 s. The car meets the left rail, which turns it back. The largest
+    /// heading of each car in degrees, computed from <c>CarPhysics.cs:494-820</c> and <c>:913-1106</c> with the stick of the pad.
+    /// </summary>
+    public static readonly float[] AuditTurnHeading = [12.47f, 9.79f, 7.97f];
+
+    // The car of the port turns about a quarter faster than the original with the stick at 0.45, and faster still in simulation mode.
+    public static float AuditTurnTolerance(VehicleDrivingMode mode) => mode == VehicleDrivingMode.Arcade ? 4f : 7f;
+
+    /// <summary>
+    /// The heading in degrees after 0.5 and 1.5 s of steering on an open road, after three seconds of full throttle: the
+    /// keyboard of the original at full lock. The arcade mode turns in proportion to the lock.
+    /// </summary>
+    public static readonly float[] OpenRoadHeading = [29.2f, 120.4f];
+
+    /// <summary>
+    /// The same in simulation mode, by car, at 0.45 of the lock then at full lock: measured by this bench on commit
+    /// <c>62506fb</c>, before the guard rails could turn the car.
+    /// </summary>
+    public static readonly float[][][] SimulationOpenRoadHeading =
+    [
+        [[24.9f, 79.9f], [41.0f, 127.0f]],
+        [[24.9f, 80.5f], [40.4f, 123.7f]],
+        [[34.9f, 110.2f], [38.3f, 135.2f]],
+    ];
+
     public static float RailNoseTolerance(VehicleDrivingMode mode) => mode == VehicleDrivingMode.Arcade ? 4f : 6f;
 
     public static readonly CarTargets[] Cars =

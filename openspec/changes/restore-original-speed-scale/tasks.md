@@ -223,7 +223,7 @@ Les lots D, E, F, G, H et la tâche 1.4 avancent en parallèle, chacun dans son 
   > >
   > > Sur la piste ouverte, l'appui des roues arrière, à 1,82 u derrière la ligne, était ramené au point 0, et la correction de hauteur tirait la voiture jusqu'à ce que ces roues y soient. La tâche 5.1 donne le bon appui ; la 8.2 retire aussi cette traction. La nouvelle position est la bonne : `PlayerStart` est le point 0, comme `points[0].pos` dans l'original (`Track.cs`, `StartPosition`).
   > >
-  > > **Audits de voiture relancés sur `5a4217a`.** Ligne droite : valeurs du tableau inchangées. Vitesse maximale : 252, 250 et 242 mph. Seul l'essai de virage change nettement depuis `62506fb`, après les corrections de la revue : en arcade, 9 à 15° de cap et 29,6 à 34,2 u parcourues, au lieu de 40 à 41° et 23,5 à 25,4 u. Cooker et contrôles Python : 0 écart. Banc de conduite : 1563 contrôles, 0 manqué.
+  > > **Audits de voiture relancés sur `5a4217a`.** Ligne droite : valeurs du tableau inchangées. Vitesse maximale : 252, 250 et 242 mph. Seul l'essai de virage change nettement depuis `62506fb`, à cause de la règle des glissières (preuve en 8.5) : en arcade, 9 à 15° de cap et 29,6 à 34,2 u parcourues, au lieu de 40 à 41° et 23,5 à 25,4 u. Cooker et contrôles Python : 0 écart. Banc de conduite : 1563 contrôles, 0 manqué.
   > >
   > > Revue par un agent neuf : faite, voir la section 8. Images avant et après : `artifacts/restore-original-speed-scale/bench/compare/`. La nouvelle référence n'est pas adoptée (tâche 7.4).
 
@@ -273,10 +273,32 @@ Les lots D, E, F, G, H et la tâche 1.4 avancent en parallèle, chacun dans son 
 
   Commit : `docs(racing-casa): explain the simulation coefficients and the rail rule`
 
+- [x] ✅ 8.5 Prouver le changement de l'essai de virage de l'audit, et ajouter au banc des contrôles de la direction loin des glissières.
+
+  Commit : `test(racing-casa): check the steering away from the guard rails`
+
+  > **Validation (2026-12-24).** L'essai de l'audit (Beginner, 3 s plein gaz, puis 1,75 s à 0,45 de braquage à gauche et 0,65 de gaz) rejoué sans fenêtre redonne au centième les caps du jeu, avant et après. Un build par commit : `47cb701` et `db7cec9` ne changent pas le virage (0,1 mph au plus) ; `7d9cf29` (8.1) le change, un pas après le premier contact avec la glissière gauche. Jusqu'à ce contact, les deux versions sont identiques. En arcade :
+  >
+  > | Voiture | Contact | Écart de la voiture à l'axe | Vitesse au contact, puis un pas après : avant / après 8.1 | Cap le plus grand, avant 8.1 | Après 8.1 | Original |
+  > |---|---|---|---|---|---|---|
+  > | 1 | pas 31, 0,52 s | 4,20 u | 100,3 ; 94,5 / 92,1 mph | 40,8° | 15,0° | 12,5° |
+  > | 2 | pas 26, 0,43 s | 4,31 u | 115,9 ; 110,7 / 107,8 mph | 40,9° | 11,8° | 9,8° |
+  > | 3 | pas 22, 0,37 s | 4,41 u | 128,1 ; 120,2 / 116,8 mph | 40,4° | 9,3° | 8,0° |
+  >
+  > Au contact, le coin de la voiture est à 0,05 u de la glissière, la marge du jeu. L'original vient d'une transcription de `CarPhysics.cs:494-820` et `:913-1106`, sur la même route et avec les mêmes commandes, au stick. À 1,75 s, il roule à 22 à 26 mph, ou 37 à 42 si la voiture est posée 0,15 u sous la route comme dans son code ; le portage, à 30 à 39 mph ; l'ancienne règle clouait la voiture à 2 mph ou moins, le nez dans la glissière. En simulation : 17,5, 12,9 et 14,3°, au lieu de 30,4, 32,6 et 29,2°. Le nouveau comportement est donc celui de l'original.
+  >
+  > **Route ouverte**, trois voitures, deux modes, 0,45 et 1 de braquage, des deux côtés, 2 s : `62506fb` et `5a4217a` donnent le même cap et la même vitesse à chaque pas (0,01 au plus, l'arrondi du relevé). Au clavier, l'original tourne de 29,1 à 29,2° en 0,5 s et de 120,3 à 120,4° en 1,5 s ; l'arcade, de 29,5 et 120,9°.
+  >
+  > **Écart relevé, antérieur à la revue :** l'arcade prend le clavier de l'original comme plein braquage (1,625 rad/s). Au stick, l'original tourne moins : 1,28 à 1,35 rad/s à fond, et 0,58 à 0,61 à 0,45 contre 0,73 ici, d'où les 1,3 à 2,5° de plus au tableau. Voir le point ouvert 3.
+  >
+  > **Banc** : 120 contrôles ajoutés, 1683 au total, 0 manqué. Ils échouent comme prévu sur le code d'avant 8.1 (voiture clouée), et sur une copie sabotée où la direction reste bloquée après un choc. Aucun code du jeu ne change.
+
 ## Points ouverts
 
 1. **Choc de biais, sous 45°.** Fermé le 2026-12-23 : la revue indépendante et le coordinateur prennent l'original pour référence. Voir la tâche 8.1.
 2. **Frein en simulation.** Une seconde valeur, `BrakeForceAtRest`, a été ajoutée pour tenir les 10 % de la spécification (tâche 3.2). L'auteur peut le refuser ; il faudrait alors élargir la tolérance.
+
+3. **Braquage au stick, en arcade.** Le portage tourne de 20 à 27 % plus vite que l'original au stick, et comme lui au clavier. Garder cette valeur unique, ou distinguer le stick ? À l'auteur de décider (preuve en 8.5).
 
 ## Workflow follow-up
 

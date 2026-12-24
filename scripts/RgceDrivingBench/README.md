@@ -22,9 +22,9 @@ The report has no date: two runs of the same code on the same machine give the s
 | `--only` | What it measures |
 |---|---|
 | `straight` | Acceleration, top speed, braking, coasting and reverse; the shown speed, the wheels and the revolution counter against the displacement |
-| `turn` | Turn rate and radius; the car keeps its heading after a touch of the steering |
+| `turn` | Turn rate and radius; the car keeps its heading after a touch of the steering; the steering on an open road, also after a hit on a rail |
 | `rail` | Hits on a guard rail at 20, 50 and 90 degrees at top speed: the car never goes through and can free itself |
-| `slide` | Speed and nose of the car after a hit at a small angle, on both sides, at 30, 60 and 144 steps per second; reverse, and steering held into the rail |
+| `slide` | Speed and nose of the car after a hit at a small angle, on both sides, at 30, 60 and 144 steps per second; reverse, and steering held into the rail; the turn of the car profile audit of the game, which meets a rail |
 | `cadence` | The same run at 30, 60 and 144 frames per second, and one frame of half a second before a rail |
 | `line` | The passage of the start line in both directions, a parked car at 20 places of each track, and a digest of the road surface |
 | `race` | A whole race on each track with a simple autopilot |

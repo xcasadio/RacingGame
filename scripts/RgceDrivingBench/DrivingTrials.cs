@@ -270,19 +270,116 @@ internal sealed class DrivingTrials
         _report.AtMost(pushing, "past the rail units", held.PastRail, 0.05f);
     }
 
-    private readonly record struct RailSlide(float MphAfter1Second, float MphAfter2Seconds, float Nose, float Gap, float PastRail, int Wobbles, float LargestStep);
-
-    private void WriteSlide(string at, RailSlide slide)
+    /// <summary>
+    /// The steering must not depend on the rails away from them: a turn on an open road at two locks and on both sides, then the
+    /// same turn by a car that hit a rail two seconds before.
+    /// </summary>
+    public void RunOpenRoadSteering(int carIndex, VehicleDrivingMode mode)
     {
-        _report.AtMost(at, "past the rail units", slide.PastRail, 0.05f);
-        _report.AtMost(at, "wobbles", slide.Wobbles, 2f);
-        _report.AtMost(at, "largest jump units", slide.LargestStep, 0.02f);
+        float[] locks = [0.45f, 1f];
+        for (int index = 0; index < locks.Length; index++)
+        {
+            foreach (int side in new[] { 1, -1 })
+            {
+                string at = $"{Name(carIndex, mode)} open road {(side * locks[index]).ToString("0.00", CultureInfo.InvariantCulture)}";
+                BenchCar car = CreateOnPlain(carIndex, mode);
+                for (int frame = 0; frame < 180; frame++)
+                {
+                    car.Step(1f, 0f);
+                }
+
+                float[] target = mode == VehicleDrivingMode.Arcade
+                    ? [BenchTargets.OpenRoadHeading[0] * locks[index], BenchTargets.OpenRoadHeading[1] * locks[index]]
+                    : BenchTargets.SimulationOpenRoadHeading[carIndex][index];
+                float heading = Turn(car, 0.65f, side * locks[index], 30);
+                _report.Near(at, "heading deg at 0.5 s", side * heading, target[0], 0.03f);
+                heading += Turn(car, 0.65f, side * locks[index], 60);
+                _report.Near(at, "heading deg at 1.5 s", side * heading, target[1], 0.03f);
+            }
+        }
+
+        foreach (int side in new[] { 1, -1 })
+        {
+            // Toward the rail it hit, then away from it.
+            string at = $"{Name(carIndex, mode)} after a rail {(side > 0 ? "toward" : "away")}";
+            BenchCar car = CreateBeforeRail(carIndex, mode, 100f, 20f, 1, 60);
+            for (int frame = 0; frame < 120; frame++)
+            {
+                car.Step(1f, 0f);
+            }
+
+            BenchCar free = CreateOnPlain(carIndex, mode);
+            while (free.WorldMph < car.WorldMph && free.Time < 60f)
+            {
+                free.Step(1f, 0f);
+            }
+
+            float heading = Turn(car, 1f, side, 20);
+            _report.AtLeast(at, "off the rail units", 2000f - GuardRailInset - car.OuterCornerOffset(out _), 0.1f);
+            _report.Near(at, "heading deg in 0.33 s", heading, Turn(free, 1f, side, 20), 0.05f);
+        }
     }
 
-    /// <param name="mph">The speed at the contact, negative in reverse.</param>
-    /// <param name="side">1 for the left rail, -1 for the right one.</param>
-    /// <param name="steeringIntoRail">The share of the lock held toward the rail after the contact.</param>
-    private RailSlide Slide(int carIndex, VehicleDrivingMode mode, float mph, float degrees, int side, int cadence, float steeringIntoRail = 0f)
+    /// <summary>
+    /// The turn of the car profile audit of the game, which meets a rail while the steering is held: the rail must turn the car
+    /// back, as in the original, and not pin it.
+    /// </summary>
+    public void RunAuditTurn(BenchTrack track, int carIndex, VehicleDrivingMode mode)
+    {
+        foreach (int side in new[] { 1, -1 })
+        {
+            string at = $"{Name(carIndex, mode)} audit turn{(side < 0 ? " right" : string.Empty)}";
+            var car = new BenchCar(carIndex, mode, track, track.Layout!.PlayerStartPose.Position, track.Layout.PlayerStartPose.Forward);
+            for (int frame = 0; frame < 180; frame++)
+            {
+                car.Step(1f, 0f);
+            }
+
+            float heading = 0f;
+            float largest = 0f;
+            float closest = float.MaxValue;
+            for (int frame = 0; frame < 105; frame++)
+            {
+                heading += Turn(car, 0.65f, 0.45f * side, 1);
+                largest = MathF.Max(largest, side * heading);
+                float outer = car.OuterCornerOffset(out RaceTrackSurfaceSample road);
+                closest = MathF.Min(closest, road.HalfWidth - GuardRailInset - outer);
+            }
+
+            _report.AtMost(at, "closest to the rail units", closest, 0.1f);
+            if (side > 0)
+            {
+                float target = BenchTargets.AuditTurnHeading[carIndex];
+                float tolerance = BenchTargets.AuditTurnTolerance(mode);
+                _report.AtLeast(at, "largest heading deg", largest, target - tolerance);
+                _report.AtMost(at, "largest heading deg", largest, target + tolerance);
+            }
+            else
+            {
+                _report.Note(at, "largest heading deg", largest);
+            }
+
+            _report.AtMost(at, "last heading deg", side * heading, 15f);
+            _report.AtLeast(at, "world mph at the end", car.WorldMph, 20f);
+        }
+    }
+
+    /// <summary>The heading change over some frames, in degrees, positive to the left.</summary>
+    private static float Turn(BenchCar car, float throttle, float steering, int frames)
+    {
+        float heading = 0f;
+        for (int frame = 0; frame < frames; frame++)
+        {
+            Vector3 before = car.Forward;
+            car.Step(throttle, steering);
+            heading += HeadingChange(before, car.Forward);
+        }
+
+        return MathHelper.ToDegrees(heading);
+    }
+
+    /// <summary>A car on the plain, just before it hits a rail at a speed and an angle.</summary>
+    private BenchCar CreateBeforeRail(int carIndex, VehicleDrivingMode mode, float mph, float degrees, int side, int cadence)
     {
         float direction = MathF.Sign(mph);
         float frame = 1f / cadence;
@@ -299,13 +396,36 @@ internal sealed class DrivingTrials
 
         float extent = (MathF.Cos(radians) * RacingGame.Gameplay.Entities.RaceCarEntityFactory.CollisionWidth * 0.5f)
             + (MathF.Sin(radians) * RacingGame.Gameplay.Entities.RaceCarEntityFactory.CollisionLength * 0.5f);
-        float railOffset = 2000f - GuardRailInset;
+        const float railOffset = 2000f - GuardRailInset;
         Vector3 start = left * (side * (railOffset - 0.06f - extent - (measure.Distance * MathF.Sin(radians))));
         var car = new BenchCar(carIndex, mode, _plain, start, travel * direction);
         while (car.Distance < measure.Distance - 0.001f)
         {
             car.Step(direction, 0f, frame);
         }
+
+        return car;
+    }
+
+    private readonly record struct RailSlide(float MphAfter1Second, float MphAfter2Seconds, float Nose, float Gap, float PastRail, int Wobbles, float LargestStep);
+
+    private void WriteSlide(string at, RailSlide slide)
+    {
+        _report.AtMost(at, "past the rail units", slide.PastRail, 0.05f);
+        _report.AtMost(at, "wobbles", slide.Wobbles, 2f);
+        _report.AtMost(at, "largest jump units", slide.LargestStep, 0.02f);
+    }
+
+    /// <param name="mph">The speed at the contact, negative in reverse.</param>
+    /// <param name="side">1 for the left rail, -1 for the right one.</param>
+    /// <param name="steeringIntoRail">The share of the lock held toward the rail after the contact.</param>
+    private RailSlide Slide(int carIndex, VehicleDrivingMode mode, float mph, float degrees, int side, int cadence, float steeringIntoRail = 0f)
+    {
+        float direction = MathF.Sign(mph);
+        float frame = 1f / cadence;
+        Vector3 left = Vector3.Cross(Vector3.Up, Vector3.Forward);
+        const float railOffset = 2000f - GuardRailInset;
+        BenchCar car = CreateBeforeRail(carIndex, mode, mph, degrees, side, cadence);
 
         float past = float.MinValue;
         float after1Second = 0f;
